@@ -30,7 +30,7 @@
     let out = "";
     let last = 0;
     for (const m of text.matchAll(re)) {
-      out += esc(text.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+      out += esc(text.slice(last, m.index)) + '<mark class="rounded bg-warning/40 px-0.5 text-inherit">' + esc(m[0]) + "</mark>";
       last = m.index + m[0].length;
     }
     return out + esc(text.slice(last));
@@ -50,13 +50,12 @@
 
   const renderItem = (e, terms) => {
     const li = document.createElement("li");
-    li.className = "result";
-    li.innerHTML =
-      `<a href="${esc(e.u)}">` +
-      `<span class="result-meta">${esc(e.d)} · ${esc(e.k)}</span>` +
-      `<span class="result-title">${highlight(e.t, terms)}</span>` +
-      (e.x ? `<span class="result-snippet">${highlight(snippet(e.x, terms), terms)}</span>` : "") +
-      `</a>`;
+li.innerHTML =
+      `<a class="card card-border border-base-300 bg-base-100 transition-colors hover:border-primary" href="${esc(e.u)}"><span class="card-body gap-1 p-5">` +
+      `<span class="text-xs text-base-content/60 tabular-nums">${esc(e.d)} · ${esc(e.k)}</span>` +
+      `<span class="font-bold leading-snug">${highlight(e.t, terms)}</span>` +
+      (e.x ? `<span class="text-sm leading-relaxed text-base-content/70">${highlight(snippet(e.x, terms), terms)}</span>` : "") +
+      `</span></a>`;
     return li;
   };
 

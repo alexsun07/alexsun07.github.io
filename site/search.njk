@@ -4,19 +4,19 @@ permalink: "{{ site.base }}/search/index.html"
 title: 搜索
 nav: search
 ---
-<div class="page" data-kind="search">
-<section class="search">
-  <h1>搜索</h1>
-  <form class="search-form" role="search" action="{{ site.base }}/search/" method="get">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    <input id="q" name="q" type="search" placeholder="搜索简报与详细报告，多个关键词用空格分隔" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索关键词">
+<section class="mx-auto max-w-3xl">
+  <h1 class="pt-8 text-4xl font-extrabold sm:text-5xl">搜索</h1>
+  <form class="mt-6" role="search" action="{{ site.base }}/search/" method="get">
+    <label class="input input-lg w-full">
+      <svg class="size-5 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="q" name="q" type="search" class="grow" placeholder="搜索简报与详细报告，多个关键词用空格分隔" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索关键词">
+    </label>
   </form>
-  <p class="search-status" id="search-status" role="status">
-    <noscript>搜索需要启用 JavaScript。也可以从<a href="{{ site.base }}/daily/">日报归档</a>中查找。</noscript>
+  <p class="mt-4 min-h-6 text-sm text-base-content/60" id="search-status" role="status">
+    <noscript>搜索需要启用 JavaScript。也可以从<a class="link" href="{{ site.base }}/daily/">日报归档</a>中查找。</noscript>
   </p>
-  <ol class="results" id="search-results"></ol>
-  <p><button class="more" id="search-more" type="button" hidden>继续搜索更早的内容</button></p>
+  <ol class="mt-2 grid gap-3" id="search-results"></ol>
+  <p class="mt-4"><button class="btn btn-sm" id="search-more" type="button" hidden>继续搜索更早的内容</button></p>
 </section>
-</div>
 <script id="search-manifest" type="application/json">{{ reports.searchManifest | safe }}</script>
 <script src="{{ site.base }}/assets/js/search.js?v={{ build.v }}" defer></script>

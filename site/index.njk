@@ -11,33 +11,34 @@
   },
 }
 ---
+{%- from "period-card.njk" import periodCard %}
 {%- if reports.latestDaily %}
 {%- set entry = reports.latestDaily.page %}
 {% include "article.njk" %}
 {%- set recent = reports.recentDaily %}
-<section class="page home-more" aria-label="更多" data-kind="more">
-  <div class="home-more-inner">
-    {%- if recent.length > 1 %}
-    <h2 class="related-title">近期日报</h2>
-    <ul class="mini-list">
-      {%- for p in recent %}{% if p.url != reports.latestDaily.url %}
-      <li><a href="{{ p.url }}"><span class="mini-date">{{ p.short }}<small>{{ p.sub }}</small></span><span class="mini-text">{% if p.brief %}{% for it in p.brief.items.slice(0, 3) %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if not p.brief.items.length %}{{ p.brief.title }}{% endif %}{% else %}仅有详细报告{% endif %}</span></a></li>
-      {%- endif %}{% endfor %}
-    </ul>
-    {%- endif %}
-    <p class="home-links">
-      <a href="{{ site.base }}/daily/">全部日报</a>
-      {%- for t in reports.types %}{% if t.key != "daily" and t.periods.length %}
-      <a href="{{ t.periods[0].url }}">最新{{ t.label }}<small>{{ t.periods[0].label }}</small></a>
-      {%- endif %}{% endfor %}
-    </p>
+<section class="mt-12" aria-label="更多">
+  {%- if recent.length > 1 %}
+  <h2 class="mb-3 text-sm font-semibold tracking-widest text-base-content/60">近期日报</h2>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {%- for p in recent %}{% if p.url != reports.latestDaily.url %}
+    {{ periodCard(p) }}
+    {%- endif %}{% endfor %}
   </div>
+  {%- endif %}
+  <p class="mt-6 flex flex-wrap gap-2">
+    <a class="btn btn-sm border-base-300 bg-base-100" href="{{ site.base }}/daily/">全部日报</a>
+    {%- for t in reports.types %}{% if t.key != "daily" and t.periods.length %}
+    <a class="btn btn-sm border-base-300 bg-base-100" href="{{ t.periods[0].url }}">最新{{ t.label }}<span class="font-normal text-base-content/60">{{ t.periods[0].label }}</span></a>
+    {%- endif %}{% endfor %}
+  </p>
 </section>
 {%- else %}
-<div class="page">
-  <div class="empty">
-    <h1>{{ site.title }}</h1>
-    <p>还没有任何日报。新的简报生成后会显示在这里。</p>
+<div class="hero min-h-[50vh]">
+  <div class="hero-content text-center">
+    <div>
+      <h1 class="text-4xl font-extrabold">{{ site.title }}</h1>
+      <p class="mt-4 text-base-content/70">还没有任何日报。新的简报生成后会显示在这里。</p>
+    </div>
   </div>
 </div>
 {%- endif %}

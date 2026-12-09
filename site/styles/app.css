@@ -1,0 +1,178 @@
+/* Styles are Tailwind CSS + daisyUI components + the Tailwind typography
+   plugin. This file only configures them: sources to scan, the two colour
+   themes, fonts, and a few adjustments for Chinese long-form text. */
+
+@import "tailwindcss";
+@import "highlight.js/styles/github-dark.css" layer(base);
+
+@plugin "@tailwindcss/typography";
+@plugin "daisyui" {
+  themes: light --default, dark --prefersdark;
+}
+
+@source "../";
+@source "../../lib";
+
+/* Brand colours on top of daisyUI's built-in light and dark themes. */
+@plugin "daisyui/theme" {
+  name: "light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(96.5% 0.006 275);
+  --color-base-300: oklch(91.5% 0.01 275);
+  --color-base-content: oklch(22% 0.02 275);
+  --color-primary: oklch(51% 0.24 277);
+  --color-primary-content: oklch(98% 0.01 277);
+  --color-secondary: oklch(60% 0.118 185);
+  --color-secondary-content: oklch(99% 0.01 185);
+  --color-accent: oklch(70% 0.17 55);
+  --color-accent-content: oklch(22% 0.05 55);
+  --color-neutral: oklch(21% 0.02 275);
+  --color-neutral-content: oklch(96% 0.005 275);
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 1.5rem;
+  --depth: 0;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(23% 0.018 275);
+  --color-base-200: oklch(17.5% 0.016 275);
+  --color-base-300: oklch(30% 0.02 275);
+  --color-base-content: oklch(93% 0.008 275);
+  --color-primary: oklch(58% 0.22 277);
+  --color-primary-content: oklch(98% 0.01 277);
+  --color-secondary: oklch(74% 0.12 185);
+  --color-secondary-content: oklch(20% 0.04 185);
+  --color-accent: oklch(78% 0.15 65);
+  --color-accent-content: oklch(22% 0.05 55);
+  --color-neutral: oklch(30% 0.025 275);
+  --color-neutral-content: oklch(95% 0.005 275);
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 1.5rem;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Latin text uses self-hosted Inter / JetBrains Mono; Chinese falls through to
+   the system font. The unicode-range leaves curly quotes, the em dash and the
+   ellipsis to the Chinese font so they keep their full-width forms. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2190-2193, U+2212, U+2215;
+}
+
+@theme {
+  --font-sans: "Inter Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC",
+    "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Noto Color Emoji";
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "PingFang SC",
+    "Noto Sans CJK SC", "Microsoft YaHei", monospace;
+}
+
+@layer base {
+  body {
+    text-autospace: normal;
+    line-break: strict;
+    overflow-wrap: break-word;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Typography plugin defaults that do not suit Chinese text or this content. */
+@layer components {
+  .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    font-style: normal;
+    font-weight: inherit;
+    quotes: none;
+  }
+  .prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::before,
+  .prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::after {
+    content: none;
+  }
+  .prose :where(:not(pre) > code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    padding: 0.15em 0.4em;
+    border-radius: 0.4em;
+    background: var(--color-base-200);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .prose :where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+    border-radius: 1rem;
+  }
+  .prose :where(iframe) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 1rem;
+  }
+  .katex-block {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .prose .katex-display {
+    margin: 0;
+  }
+  .prose :where(a.btn, a.badge) {
+    text-decoration: none;
+  }
+  pre.mermaid svg {
+    display: inline;
+    max-width: 100%;
+    height: auto;
+  }
+  :target {
+    animation: target-flash 2.4s ease-out 0.2s backwards;
+  }
+  @keyframes target-flash {
+    from {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 6px;
+    }
+    to {
+      outline: 3px solid transparent;
+      outline-offset: 6px;
+    }
+  }
+}
+
+/* Code blocks are always dark and use the highlight.js "GitHub Dark" palette. */
+.prose {
+  --tw-prose-pre-bg: #0d1117;
+  --tw-prose-pre-code: #c9d1d9;
+}
+.prose pre code.hljs {
+  padding: 0;
+  background: none;
+}

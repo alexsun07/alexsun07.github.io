@@ -9,44 +9,24 @@
   },
 }
 ---
-<div class="page" data-kind="archive">
-<section class="archive">
-  <header class="archive-head">
-    <h1>{{ type.label }}</h1>
-    <p class="archive-count">{% if type.periods.length %}共 {{ type.periods.length }} 期，按时间倒序{% else %}暂无内容{% endif %}</p>
+{%- from "period-card.njk" import periodCard %}
+<section>
+  <header class="pt-8 pb-2">
+    <h1 class="text-4xl font-extrabold sm:text-5xl">{{ type.label }}</h1>
+    <p class="mt-2 text-sm text-base-content/60">{% if type.periods.length %}共 {{ type.periods.length }} 期，按时间倒序{% else %}暂无内容{% endif %}</p>
   </header>
   {%- if not type.periods.length %}
-  <div class="empty">
-    <p>还没有{{ type.label }}。第一期生成后会出现在这里。</p>
-    <p><a href="{{ site.base }}/">返回今日简报</a></p>
+  <div role="alert" class="alert mt-6">
+    <span>还没有{{ type.label }}。第一期生成后会出现在这里。</span>
+    <a class="btn btn-sm btn-primary" href="{{ site.base }}/">返回今日简报</a>
   </div>
   {%- endif %}
   {%- for group, periods in type.periods | groupby("group") %}
-  <h2 class="archive-group">{{ group }}</h2>
-  <ol class="entries">
+  <h2 class="mt-8 mb-3 text-sm font-semibold tracking-widest text-base-content/60">{{ group }}</h2>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {%- for p in periods %}
-    <li class="entry">
-      <a class="entry-main" href="{{ p.url }}">
-        <span class="entry-date"><span class="entry-id">{{ p.id }}</span><span class="entry-day">{{ p.short }}{% if p.sub %}<small>{{ p.sub }}</small>{% endif %}</span></span>
-        <span class="entry-body">
-          <span class="entry-title">{{ p.brief.title if p.brief else (p.typeLabel + " · " + p.label) }}</span>
-          {%- if p.brief and p.brief.items.length %}
-          <span class="entry-items">{% for it in p.brief.items.slice(0, 4) %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if p.brief.items.length > 4 %} 等 {{ p.brief.items.length }} 条{% endif %}</span>
-          {%- elif not p.brief %}
-          <span class="entry-items">简报尚未生成</span>
-          {%- endif %}
-        </span>
-      </a>
-      {%- if p.details.length %}
-      <span class="entry-links">
-        {%- for d in p.details %}
-        <a href="{{ d.url }}"><span class="tab-kicker">详细</span>{{ d.author }}</a>
-        {%- endfor %}
-      </span>
-      {%- endif %}
-    </li>
+    {{ periodCard(p) }}
     {%- endfor %}
-  </ol>
+  </div>
   {%- endfor %}
 </section>
-</div>

@@ -77,23 +77,24 @@ npm run build   # 构建到 _site/
 
 ```
 reports/                    报告内容（Markdown 与媒体文件）
-site/                       页面模板与主题
+site/                       页面模板与样式
   _includes/base.njk        页面骨架：页头、导航、页脚
   _includes/article.njk     单篇报告的版式
+  _includes/period-card.njk 列表里的一期（卡片）
   index.njk                 简报首页（最新日报简报）
   landing.njk               根路径 `/` 的入口页
   report.njk                每个简报 / 详细报告一个页面
   archive.njk               日报 / 周报 / 月报 / 季报归档
   search.njk, search-index.njk, feed.njk, 404.njk
-  assets/css/main.css       全部样式（三种视觉方向，浅色 / 深色）
-  assets/js/site.js         主题与样式切换、代码复制、目录高亮、Mermaid 加载
+  styles/app.css            样式入口：Tailwind CSS、daisyUI 主题与少量调整
+  assets/js/site.js         主题切换、目录高亮、Mermaid 加载
   assets/js/search.js       站内搜索
 lib/
   reports.js                扫描 reports/，生成页面、导航、搜索索引和订阅数据
   markdown.js               Markdown 渲染规则
   dates.js                  日期与时间窗口格式化（固定 UTC+8）
   config.js                 站点路径前缀（`/ai-feed`）与站点地址
-eleventy.config.js          Eleventy 配置
+eleventy.config.js          Eleventy 配置（构建时同时编译样式）
 .github/workflows/deploy.yml  构建并发布到 GitHub Pages
 ```
 
@@ -101,15 +102,6 @@ eleventy.config.js          Eleventy 配置
 
 - [Eleventy](https://www.11ty.dev/) 负责模板、分页和静态资源；
 - [markdown-it](https://github.com/markdown-it/markdown-it) 及少量插件负责 Markdown；[highlight.js](https://highlightjs.org/) 做构建时语法高亮，[KaTeX](https://katex.org/) 做构建时公式渲染；
+- 样式基于 [Tailwind CSS](https://tailwindcss.com/)、组件库 [daisyUI](https://daisyui.com/) 和 Tailwind 的 typography 插件：页面由现成组件（导航、卡片、标签页、徽章、按钮、提示框等）拼成，长文排版用 `prose`，浅色 / 深色是两套 daisyUI 主题；
 - [Mermaid](https://mermaid.js.org/) 只在包含图表的页面按需加载；
 - 字体、样式和脚本全部随站点自托管，页面不请求任何第三方资源（报告里引用的外部图片和视频嵌入除外）。
-
-## 视觉方向（试用中）
-
-页面底部有一个临时的“样式”切换器，可以在三种视觉方向之间切换，选择会记在浏览器里：
-
-- **纸刊**：衬线标题、暖色纸张、报头式页眉，条目按编号单栏排列；
-- **卡片**：大色块页眉与超大日期，条目是两栏圆角卡片，每个栏目一种颜色；
-- **终端**：等宽字体标签、粗线框、方角，页眉像一张规格表，条目按行排成清单。
-
-定稿后会只保留一种并移除切换器。

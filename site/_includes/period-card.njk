@@ -1,0 +1,21 @@
+{#- One period (a day, week, month or quarter) as a card in a listing. -#}
+{%- macro periodCard(p) %}
+<article class="card card-border relative border-base-300 bg-base-100 transition-colors hover:border-primary">
+  <div class="card-body gap-2 p-5">
+    <span class="badge badge-soft badge-primary font-semibold tabular-nums">{{ p.short }}{% if p.sub %}<span class="font-normal opacity-70">{{ p.sub }}</span>{% endif %}</span>
+    <h3 class="card-title text-base leading-snug"><a class="after:absolute after:inset-0" href="{{ p.url }}">{{ p.brief.title if p.brief else (p.typeLabel + " · " + p.label) }}</a></h3>
+    {%- if p.brief and p.brief.items.length %}
+    <p class="line-clamp-3 text-sm leading-relaxed text-base-content/70">{% for it in p.brief.items.slice(0, 4) %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if p.brief.items.length > 4 %} 等 {{ p.brief.items.length }} 条{% endif %}</p>
+    {%- elif not p.brief %}
+    <p class="text-sm text-base-content/70">简报尚未生成</p>
+    {%- endif %}
+    {%- if p.details.length %}
+    <div class="card-actions relative z-10 mt-auto pt-1">
+      {%- for d in p.details %}
+      <a class="btn btn-xs btn-soft" href="{{ d.url }}"><span class="font-normal opacity-60">详细</span>{{ d.author }}</a>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+</article>
+{%- endmacro %}

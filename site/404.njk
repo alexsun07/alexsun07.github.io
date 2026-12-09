@@ -3,10 +3,16 @@ layout: base.njk
 permalink: /404.html
 title: 页面不存在
 ---
-<div class="page" data-kind="empty">
-  <div class="empty">
-    <h1>404</h1>
-    <p>这个页面不存在，可能是报告已被移除或链接有误。</p>
-    <p><a href="{{ site.base }}/">返回今日简报</a> · <a href="{{ site.base }}/daily/">日报归档</a> · <a href="{{ site.base }}/search/">搜索</a></p>
+<div class="hero min-h-[50vh]">
+  <div class="hero-content text-center">
+    <div>
+      <h1 class="text-7xl font-extrabold">404</h1>
+      <p class="mt-4 text-base-content/70">这个页面不存在，可能是报告已被移除或链接有误。</p>
+      <p class="mt-6 flex flex-wrap justify-center gap-2">
+        <a class="btn btn-primary" href="{{ site.base }}/">返回今日简报</a>
+        <a class="btn" href="{{ site.base }}/daily/">日报归档</a>
+        <a class="btn" href="{{ site.base }}/search/">搜索</a>
+      </p>
+    </div>
   </div>
 </div>

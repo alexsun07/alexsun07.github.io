@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ site.lang }}" data-style="bento">
+<html lang="{{ site.lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,63 +7,63 @@
 <title>{% if pageTitle == site.title or site.title in pageTitle %}{{ pageTitle }}{% else %}{{ pageTitle }} · {{ site.title }}{% endif %}</title>
 <meta name="description" content="{{ description or site.description }}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f4f5f8">
 <link rel="canonical" href="{{ (canonical or page.url) | absUrl }}">
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ site.base }}/feed.xml">
 <link rel="icon" href="{{ site.base }}/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{{ site.base }}/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style");if(t==="light"||t==="dark")d.dataset.theme=t;if(s==="paper"||s==="bento"||s==="mono")d.dataset.style=s}catch(e){}</script>
-<link rel="stylesheet" href="{{ site.base }}/assets/css/main.css?v={{ build.v }}">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="{{ site.base }}/assets/css/app.css?v={{ build.v }}">
 {%- if hasMath %}
 <link rel="stylesheet" href="{{ site.base }}/assets/vendor/katex/katex.min.css">
 {%- endif %}
 <script src="{{ site.base }}/assets/js/site.js?v={{ build.v }}" defer></script>
 </head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header">
-  <div class="site-bar">
-    <a class="brand" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
-      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
-      <span class="brand-name">{{ site.title }}</span>
-    </a>
-    <nav class="site-nav" aria-label="栏目">
-      <a href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a>
-      {%- for t in reports.types %}
-      <a href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a>
-      {%- endfor %}
-    </nav>
-    <div class="site-tools">
-      <a class="tool" href="{{ site.base }}/search/" aria-label="搜索" title="搜索"{% if nav == "search" %} aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+{%- macro navItems() %}
+  <li><a class="rounded-full font-medium" href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
+  {%- for t in reports.types %}
+  <li><a class="rounded-full font-medium" href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
+  {%- endfor %}
+{%- endmacro %}
+<body class="flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
+<a class="btn btn-neutral btn-sm absolute -top-20 left-2 z-50 focus:top-2" href="#main">跳到正文</a>
+<header class="mx-auto w-full max-w-6xl px-4">
+  <div class="navbar min-h-14 gap-2 px-0">
+    <div class="navbar-start">
+      <a class="flex items-center gap-2 text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
+        <svg class="size-7" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill-primary" width="24" height="24" rx="7"/><path class="stroke-primary-content" d="M7 8h10M7 12h10M7 16h6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>{{ site.title }}</span>
       </a>
-      <button class="tool theme-toggle" type="button" data-theme-toggle hidden>
-        <svg class="i-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg>
-        <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
-        <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    </div>
+    <nav class="navbar-center hidden md:flex" aria-label="栏目">
+      <ul class="menu menu-horizontal gap-1 rounded-full border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
+    </nav>
+    <div class="navbar-end gap-1">
+      <a class="btn btn-ghost btn-circle" href="{{ site.base }}/search/" aria-label="搜索" title="搜索">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </a>
+      <button class="btn btn-ghost btn-circle" type="button" data-theme-toggle hidden>
+        <svg class="size-5" data-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg>
+        <svg class="size-5" data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <svg class="size-5" data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
       </button>
     </div>
   </div>
+  <nav class="pb-2 md:hidden" aria-label="栏目">
+    <ul class="menu menu-horizontal w-full flex-nowrap justify-between gap-1 rounded-full border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
+  </nav>
 </header>
-<main id="main">
+<main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">
 {{ content | safe }}
 </main>
-<footer class="site-footer">
-  <div class="site-footer-inner">
+<footer class="border-t border-base-300">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-base-content/60">
     <span>{{ site.title }}</span>
-    <nav aria-label="页脚">
-      <a href="{{ site.base }}/feed.xml">订阅 Atom</a>
-      <a href="{{ site.base }}/search/">搜索</a>
-      <a href="#main">回到顶部</a>
+    <nav class="flex gap-5" aria-label="页脚">
+      <a class="link link-hover" href="{{ site.base }}/feed.xml">订阅 Atom</a>
+      <a class="link link-hover" href="{{ site.base }}/search/">搜索</a>
+      <a class="link link-hover" href="#main">回到顶部</a>
     </nav>
   </div>
 </footer>
-{#- Temporary: lets the reader compare the three visual directions. -#}
-<div class="style-picker" data-style-picker role="group" aria-label="页面样式" hidden>
-  <span class="style-picker-label">样式</span>
-  <button type="button" data-style-value="paper">纸刊</button>
-  <button type="button" data-style-value="bento">卡片</button>
-  <button type="button" data-style-value="mono">终端</button>
-</div>
 </body>
 </html>
