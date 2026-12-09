@@ -1,8 +1,17 @@
 // Progressive enhancements only: the pages read fine without this file.
 (() => {
   const root = document.documentElement;
+  const assets = new URL("..", document.currentScript.src); // …/assets/
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : dark.matches);
+  // Theme tokens are written with light-dark(); resolve one to a concrete colour.
+  const probe = document.createElement("i");
+  probe.hidden = true;
+  const token = (name) => {
+    if (!probe.isConnected) document.body.append(probe);
+    probe.style.color = `var(${name})`;
+    return getComputedStyle(probe).color;
+  };
 
   // ---- Theme: follow the system, or pin light / dark --------------------
   const toggle = document.querySelector("[data-theme-toggle]");
@@ -26,8 +35,7 @@
       toggle.title = label;
       toggle.setAttribute("aria-label", label);
     }
-    const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => (m.content = bg));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => (m.content = token("--bg")));
     themeListeners.forEach((fn) => fn());
   };
   if (toggle) {
@@ -43,6 +51,25 @@
   }
   applyTheme(stored());
   dark.addEventListener("change", () => applyTheme(stored()));
+
+  // ---- Temporary style picker: compare the visual directions -------------
+  const picker = document.querySelector("[data-style-picker]");
+  if (picker) {
+    const buttons = [...picker.querySelectorAll("[data-style-value]")];
+    const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.styleValue === root.dataset.style)));
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        root.dataset.style = b.dataset.styleValue;
+        try {
+          localStorage.setItem("style", b.dataset.styleValue);
+        } catch {}
+        mark();
+        applyTheme(stored());
+      }),
+    );
+    mark();
+    picker.hidden = false;
+  }
 
   // ---- Copy buttons on code blocks ---------------------------------------
   if (navigator.clipboard) {
@@ -127,9 +154,8 @@
     diagrams.forEach((el) => (el.dataset.src = el.textContent));
     let mermaid = null;
     const render = async () => {
-      if (!mermaid) mermaid = (await import("/assets/vendor/mermaid/mermaid.esm.min.mjs")).default;
-      const css = getComputedStyle(root);
-      const v = (name) => css.getPropertyValue(name).trim();
+      if (!mermaid) mermaid = (await import(new URL("vendor/mermaid/mermaid.esm.min.mjs", assets).href)).default;
+      const v = token;
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: "strict",
@@ -141,30 +167,30 @@
         themeVariables: {
           darkMode: isDark(),
           background: v("--bg"),
-          primaryColor: v("--bg-soft"),
+          primaryColor: v("--surface"),
           primaryTextColor: v("--text"),
           primaryBorderColor: v("--border-strong"),
           secondaryColor: v("--accent-soft"),
           secondaryTextColor: v("--text"),
           secondaryBorderColor: v("--accent"),
-          tertiaryColor: v("--bg-code"),
+          tertiaryColor: v("--surface-2"),
           tertiaryTextColor: v("--text"),
           tertiaryBorderColor: v("--border"),
           lineColor: v("--text-3"),
           textColor: v("--text"),
-          mainBkg: v("--bg-soft"),
+          mainBkg: v("--surface"),
           nodeBorder: v("--border-strong"),
-          clusterBkg: v("--bg-code"),
+          clusterBkg: v("--surface-2"),
           clusterBorder: v("--border"),
           edgeLabelBackground: v("--bg"),
           noteBkgColor: v("--accent-soft"),
           noteTextColor: v("--text"),
           noteBorderColor: v("--accent"),
-          actorBkg: v("--bg-soft"),
+          actorBkg: v("--surface"),
           actorBorder: v("--border-strong"),
           signalColor: v("--text-2"),
           signalTextColor: v("--text"),
-          labelBoxBkgColor: v("--bg-soft"),
+          labelBoxBkgColor: v("--surface"),
           labelBoxBorderColor: v("--border-strong"),
           fontSize: "15px",
         },

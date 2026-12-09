@@ -15,7 +15,7 @@
     if (!cache.has(id))
       cache.set(
         id,
-        fetch(`/search/${id}.json`)
+        fetch(new URL(`${id}.json`, location.href))
           .then((r) => (r.ok ? r.json() : []))
           .catch(() => []),
       );

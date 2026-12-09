@@ -2,14 +2,14 @@
 {
   layout: "base.njk",
   pagination: { data: "reports.types", size: 1, alias: "type" },
-  permalink: (data) => `/${data.type.key}/index.html`,
+  permalink: (data) => `${data.site.base}/${data.type.key}/index.html`,
   eleventyComputed: {
     title: (data) => data.type.label,
     nav: (data) => data.type.key,
   },
 }
 ---
-<div class="page">
+<div class="page" data-kind="archive">
 <section class="archive">
   <header class="archive-head">
     <h1>{{ type.label }}</h1>
@@ -18,7 +18,7 @@
   {%- if not type.periods.length %}
   <div class="empty">
     <p>还没有{{ type.label }}。第一期生成后会出现在这里。</p>
-    <p><a href="/">返回今日简报</a></p>
+    <p><a href="{{ site.base }}/">返回今日简报</a></p>
   </div>
   {%- endif %}
   {%- for group, periods in type.periods | groupby("group") %}
@@ -27,7 +27,7 @@
     {%- for p in periods %}
     <li class="entry">
       <a class="entry-main" href="{{ p.url }}">
-        <span class="entry-date">{{ p.short }}{% if p.sub %}<small>{{ p.sub }}</small>{% endif %}</span>
+        <span class="entry-date"><span class="entry-id">{{ p.id }}</span><span class="entry-day">{{ p.short }}{% if p.sub %}<small>{{ p.sub }}</small>{% endif %}</span></span>
         <span class="entry-body">
           <span class="entry-title">{{ p.brief.title if p.brief else (p.typeLabel + " · " + p.label) }}</span>
           {%- if p.brief and p.brief.items.length %}

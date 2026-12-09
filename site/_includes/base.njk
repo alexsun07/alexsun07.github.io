@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ site.lang }}">
+<html lang="{{ site.lang }}" data-style="bento">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,36 +7,34 @@
 <title>{% if pageTitle == site.title or site.title in pageTitle %}{{ pageTitle }}{% else %}{{ pageTitle }} · {{ site.title }}{% endif %}</title>
 <meta name="description" content="{{ description or site.description }}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f5f8">
 <link rel="canonical" href="{{ (canonical or page.url) | absUrl }}">
-<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/main.css?v={{ build.v }}">
+<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ site.base }}/feed.xml">
+<link rel="icon" href="{{ site.base }}/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{{ site.base }}/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style");if(t==="light"||t==="dark")d.dataset.theme=t;if(s==="paper"||s==="bento"||s==="mono")d.dataset.style=s}catch(e){}</script>
+<link rel="stylesheet" href="{{ site.base }}/assets/css/main.css?v={{ build.v }}">
 {%- if hasMath %}
-<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{ site.base }}/assets/vendor/katex/katex.min.css">
 {%- endif %}
-<script src="/assets/js/site.js?v={{ build.v }}" defer></script>
-{%- block head %}{% endblock %}
+<script src="{{ site.base }}/assets/js/site.js?v={{ build.v }}" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="site-header">
   <div class="site-bar">
-    <a class="brand" href="/" aria-label="{{ site.title }} 首页">
+    <a class="brand" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
-      <span>{{ site.title }}</span>
+      <span class="brand-name">{{ site.title }}</span>
     </a>
     <nav class="site-nav" aria-label="栏目">
-      <a href="/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a>
+      <a href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a>
       {%- for t in reports.types %}
       <a href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a>
       {%- endfor %}
     </nav>
     <div class="site-tools">
-      <a class="tool" href="/search/" aria-label="搜索" title="搜索"{% if nav == "search" %} aria-current="page"{% endif %}>
+      <a class="tool" href="{{ site.base }}/search/" aria-label="搜索" title="搜索"{% if nav == "search" %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       </a>
       <button class="tool theme-toggle" type="button" data-theme-toggle hidden>
@@ -54,11 +52,18 @@
   <div class="site-footer-inner">
     <span>{{ site.title }}</span>
     <nav aria-label="页脚">
-      <a href="/feed.xml">订阅 Atom</a>
-      <a href="/search/">搜索</a>
+      <a href="{{ site.base }}/feed.xml">订阅 Atom</a>
+      <a href="{{ site.base }}/search/">搜索</a>
       <a href="#main">回到顶部</a>
     </nav>
   </div>
 </footer>
+{#- Temporary: lets the reader compare the three visual directions. -#}
+<div class="style-picker" data-style-picker role="group" aria-label="页面样式" hidden>
+  <span class="style-picker-label">样式</span>
+  <button type="button" data-style-value="paper">纸刊</button>
+  <button type="button" data-style-value="bento">卡片</button>
+  <button type="button" data-style-value="mono">终端</button>
+</div>
 </body>
 </html>

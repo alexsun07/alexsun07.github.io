@@ -3,7 +3,7 @@ pagination:
   data: reports.searchShards
   size: 1
   alias: shard
-permalink: "/search/{{ shard.id }}.json"
+permalink: "{{ site.base }}/search/{{ shard.id }}.json"
 eleventyExcludeFromCollections: true
 ---
 {{ shard.json | safe }}

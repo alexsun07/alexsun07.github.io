@@ -1,8 +1,8 @@
 # AI 技术简报
 
-每日、每周、每月、每季的 AI 技术动态简报，发布在 <https://alexsun07.github.io/>。
+每日、每周、每月、每季的 AI 技术动态简报，发布在 <https://alexsun07.github.io/ai-feed/>。
 
-这个仓库是一个静态站点：把 Markdown 文件放到 `reports/` 下，推送到 `main`，GitHub Actions 会自动构建并发布到 GitHub Pages。首页始终显示最新一期日报的简报。
+这个仓库是一个静态站点：把 Markdown 文件放到 `reports/` 下，推送到 `main`，GitHub Actions 会自动构建并发布到 GitHub Pages。`/ai-feed/` 首页始终显示最新一期日报的简报；站点根路径 `/` 只是一个指向它的简单入口页。
 
 ## 内容放在哪里
 
@@ -38,12 +38,13 @@ model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
 
 | 文件 | 页面 |
 | :-- | :-- |
-| `reports/daily/2026-12-10/brief.md` | `/daily/2026-12-10/` |
-| `reports/daily/2026-12-10/detail-claude.md` | `/daily/2026-12-10/detail-claude/` |
-| `reports/daily/2026-12-10/media/x.png` | `/daily/2026-12-10/media/x.png` |
-| 最新一期日报简报 | `/` |
-| 归档 | `/daily/` `/weekly/` `/monthly/` `/quarterly/` |
-| 搜索、订阅 | `/search/` `/feed.xml` |
+| `reports/daily/2026-12-10/brief.md` | `/ai-feed/daily/2026-12-10/` |
+| `reports/daily/2026-12-10/detail-claude.md` | `/ai-feed/daily/2026-12-10/detail-claude/` |
+| `reports/daily/2026-12-10/media/x.png` | `/ai-feed/daily/2026-12-10/media/x.png` |
+| 最新一期日报简报 | `/ai-feed/` |
+| 归档 | `/ai-feed/daily/` `/ai-feed/weekly/` `/ai-feed/monthly/` `/ai-feed/quarterly/` |
+| 搜索、订阅 | `/ai-feed/search/` `/ai-feed/feed.xml` |
+| 入口页 | `/` |
 
 ### 支持的 Markdown
 
@@ -68,7 +69,7 @@ model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
 
 ```bash
 npm ci          # 安装依赖
-npm run dev     # 本地预览：http://localhost:8080，修改后自动刷新
+npm run dev     # 本地预览：http://localhost:8080/ai-feed/，修改后自动刷新
 npm run build   # 构建到 _site/
 ```
 
@@ -79,17 +80,19 @@ reports/                    报告内容（Markdown 与媒体文件）
 site/                       页面模板与主题
   _includes/base.njk        页面骨架：页头、导航、页脚
   _includes/article.njk     单篇报告的版式
-  index.njk                 首页（最新日报简报）
+  index.njk                 简报首页（最新日报简报）
+  landing.njk               根路径 `/` 的入口页
   report.njk                每个简报 / 详细报告一个页面
   archive.njk               日报 / 周报 / 月报 / 季报归档
   search.njk, search-index.njk, feed.njk, 404.njk
-  assets/css/main.css       全部样式（浅色 / 深色）
-  assets/js/site.js         主题切换、代码复制、目录高亮、Mermaid 加载
+  assets/css/main.css       全部样式（三种视觉方向，浅色 / 深色）
+  assets/js/site.js         主题与样式切换、代码复制、目录高亮、Mermaid 加载
   assets/js/search.js       站内搜索
 lib/
   reports.js                扫描 reports/，生成页面、导航、搜索索引和订阅数据
   markdown.js               Markdown 渲染规则
   dates.js                  日期与时间窗口格式化（固定 UTC+8）
+  config.js                 站点路径前缀（`/ai-feed`）与站点地址
 eleventy.config.js          Eleventy 配置
 .github/workflows/deploy.yml  构建并发布到 GitHub Pages
 ```
@@ -100,3 +103,13 @@ eleventy.config.js          Eleventy 配置
 - [markdown-it](https://github.com/markdown-it/markdown-it) 及少量插件负责 Markdown；[highlight.js](https://highlightjs.org/) 做构建时语法高亮，[KaTeX](https://katex.org/) 做构建时公式渲染；
 - [Mermaid](https://mermaid.js.org/) 只在包含图表的页面按需加载；
 - 字体、样式和脚本全部随站点自托管，页面不请求任何第三方资源（报告里引用的外部图片和视频嵌入除外）。
+
+## 视觉方向（试用中）
+
+页面底部有一个临时的“样式”切换器，可以在三种视觉方向之间切换，选择会记在浏览器里：
+
+- **纸刊**：衬线标题、暖色纸张、报头式页眉，条目按编号单栏排列；
+- **卡片**：大色块页眉与超大日期，条目是两栏圆角卡片，每个栏目一种颜色；
+- **终端**：等宽字体标签、粗线框、方角，页眉像一张规格表，条目按行排成清单。
+
+定稿后会只保留一种并移除切换器。

@@ -1,7 +1,7 @@
 ---js
 {
   layout: "base.njk",
-  permalink: "/index.html",
+  permalink: (data) => `${data.site.base}/index.html`,
   nav: "home",
   eleventyComputed: {
     title: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.title : data.site.title),
@@ -15,7 +15,7 @@
 {%- set entry = reports.latestDaily.page %}
 {% include "article.njk" %}
 {%- set recent = reports.recentDaily %}
-<section class="page home-more" aria-label="更多">
+<section class="page home-more" aria-label="更多" data-kind="more">
   <div class="home-more-inner">
     {%- if recent.length > 1 %}
     <h2 class="related-title">近期日报</h2>
@@ -26,7 +26,7 @@
     </ul>
     {%- endif %}
     <p class="home-links">
-      <a href="/daily/">全部日报</a>
+      <a href="{{ site.base }}/daily/">全部日报</a>
       {%- for t in reports.types %}{% if t.key != "daily" and t.periods.length %}
       <a href="{{ t.periods[0].url }}">最新{{ t.label }}<small>{{ t.periods[0].label }}</small></a>
       {%- endif %}{% endfor %}
