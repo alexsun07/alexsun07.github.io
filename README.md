@@ -1,5 +1,102 @@
 # AI 技术简报
 
-每日、每周、每月的 AI 技术动态简报。
+每日、每周、每月、每季的 AI 技术动态简报，发布在 <https://alexsun07.github.io/>。
 
-建设中。
+这个仓库是一个静态站点：把 Markdown 文件放到 `reports/` 下，推送到 `main`，GitHub Actions 会自动构建并发布到 GitHub Pages。首页始终显示最新一期日报的简报。
+
+## 内容放在哪里
+
+```
+reports/
+  daily/YYYY-MM-DD/        例如 daily/2026-12-10/
+    brief.md               简报
+    detail-<writer>.md     零个或多个详细报告，例如 detail-claude.md
+    media/                 可选：报告引用的本地图片、视频、音频
+  weekly/YYYY-Www/         ISO 周，例如 weekly/2026-W50/
+  monthly/YYYY-MM/
+  quarterly/YYYY-Qn/       例如 quarterly/2026-Q4/
+```
+
+每个文件以 YAML front matter 开头：
+
+```yaml
+---
+title: "AI 技术简报 · 2026-12-10"
+period: daily              # daily | weekly | monthly | quarterly
+kind: brief                # brief | detail
+date: 2026-12-10           # 发布日期（UTC+8）
+window_start: 2026-12-09T06:00:00+08:00
+window_end: 2026-12-10T06:00:00+08:00
+writer: claude             # 撰写者；详细报告与文件名 detail-<writer>.md 对应
+model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
+---
+```
+
+站点只依赖目录名和文件名来决定页面归属；front matter 用于显示标题、时间窗口和作者，缺失时会退回到合理的默认值，不会让构建失败。
+
+### 页面地址
+
+| 文件 | 页面 |
+| :-- | :-- |
+| `reports/daily/2026-12-10/brief.md` | `/daily/2026-12-10/` |
+| `reports/daily/2026-12-10/detail-claude.md` | `/daily/2026-12-10/detail-claude/` |
+| `reports/daily/2026-12-10/media/x.png` | `/daily/2026-12-10/media/x.png` |
+| 最新一期日报简报 | `/` |
+| 归档 | `/daily/` `/weekly/` `/monthly/` `/quarterly/` |
+| 搜索、订阅 | `/search/` `/feed.xml` |
+
+### 支持的 Markdown
+
+正文是普通的 Markdown，不需要任何站点专用语法：
+
+- CommonMark + GFM：表格、任务列表、删除线、自动链接、脚注；
+- 标题锚点：`### 标题 {#a1}` 会生成 `id="a1"`，没有显式 id 的标题自动生成；
+- 报告之间的链接直接写相对路径，例如 `[详细](detail-claude.md#a3)`、`[之前的报道](../2026-12-08/brief.md#a2)`，构建时会改写成对应页面地址并保留锚点；
+- 代码块语法高亮（围栏代码块标注语言即可）；
+- 数学公式：行内 `$…$`，块级 `$$…$$`（构建时用 KaTeX 渲染）；
+- Mermaid 图：语言标注为 `mermaid` 的围栏代码块；
+- 提示块：`> [!NOTE]`、`> [!TIP]`、`> [!IMPORTANT]`、`> [!WARNING]`、`> [!CAUTION]`；
+- 图片：相对路径（`media/x.png`）或绝对地址；写了标题（`![alt](src "标题")`）会显示为图注；
+- 视频与音频：图片语法指向 `.mp4` / `.webm` / `.mp3` 等文件时渲染为播放器，也可以直接写 `<video>` / `<audio>`；
+- 原生 HTML，包括 `<iframe>` 嵌入（自动变成响应式）。
+
+中文与英文、数字之间如果没有空格，构建时会自动补一个空格（代码和网址不受影响）。正文中的字面美元符号建议写成 `\$`，以免被当作公式分隔符。
+
+## 本地构建与预览
+
+需要 Node.js 22.12 或更高版本。
+
+```bash
+npm ci          # 安装依赖
+npm run dev     # 本地预览：http://localhost:8080，修改后自动刷新
+npm run build   # 构建到 _site/
+```
+
+## 目录结构
+
+```
+reports/                    报告内容（Markdown 与媒体文件）
+site/                       页面模板与主题
+  _includes/base.njk        页面骨架：页头、导航、页脚
+  _includes/article.njk     单篇报告的版式
+  index.njk                 首页（最新日报简报）
+  report.njk                每个简报 / 详细报告一个页面
+  archive.njk               日报 / 周报 / 月报 / 季报归档
+  search.njk, search-index.njk, feed.njk, 404.njk
+  assets/css/main.css       全部样式（浅色 / 深色）
+  assets/js/site.js         主题切换、代码复制、目录高亮、Mermaid 加载
+  assets/js/search.js       站内搜索
+lib/
+  reports.js                扫描 reports/，生成页面、导航、搜索索引和订阅数据
+  markdown.js               Markdown 渲染规则
+  dates.js                  日期与时间窗口格式化（固定 UTC+8）
+eleventy.config.js          Eleventy 配置
+.github/workflows/deploy.yml  构建并发布到 GitHub Pages
+```
+
+## 技术栈
+
+- [Eleventy](https://www.11ty.dev/) 负责模板、分页和静态资源；
+- [markdown-it](https://github.com/markdown-it/markdown-it) 及少量插件负责 Markdown；[highlight.js](https://highlightjs.org/) 做构建时语法高亮，[KaTeX](https://katex.org/) 做构建时公式渲染；
+- [Mermaid](https://mermaid.js.org/) 只在包含图表的页面按需加载；
+- 字体、样式和脚本全部随站点自托管，页面不请求任何第三方资源（报告里引用的外部图片和视频嵌入除外）。

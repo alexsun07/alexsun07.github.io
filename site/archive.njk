@@ -1,0 +1,52 @@
+---js
+{
+  layout: "base.njk",
+  pagination: { data: "reports.types", size: 1, alias: "type" },
+  permalink: (data) => `/${data.type.key}/index.html`,
+  eleventyComputed: {
+    title: (data) => data.type.label,
+    nav: (data) => data.type.key,
+  },
+}
+---
+<div class="page">
+<section class="archive">
+  <header class="archive-head">
+    <h1>{{ type.label }}</h1>
+    <p class="archive-count">{% if type.periods.length %}共 {{ type.periods.length }} 期，按时间倒序{% else %}暂无内容{% endif %}</p>
+  </header>
+  {%- if not type.periods.length %}
+  <div class="empty">
+    <p>还没有{{ type.label }}。第一期生成后会出现在这里。</p>
+    <p><a href="/">返回今日简报</a></p>
+  </div>
+  {%- endif %}
+  {%- for group, periods in type.periods | groupby("group") %}
+  <h2 class="archive-group">{{ group }}</h2>
+  <ol class="entries">
+    {%- for p in periods %}
+    <li class="entry">
+      <a class="entry-main" href="{{ p.url }}">
+        <span class="entry-date">{{ p.short }}{% if p.sub %}<small>{{ p.sub }}</small>{% endif %}</span>
+        <span class="entry-body">
+          <span class="entry-title">{{ p.brief.title if p.brief else (p.typeLabel + " · " + p.label) }}</span>
+          {%- if p.brief and p.brief.items.length %}
+          <span class="entry-items">{% for it in p.brief.items.slice(0, 4) %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if p.brief.items.length > 4 %} 等 {{ p.brief.items.length }} 条{% endif %}</span>
+          {%- elif not p.brief %}
+          <span class="entry-items">简报尚未生成</span>
+          {%- endif %}
+        </span>
+      </a>
+      {%- if p.details.length %}
+      <span class="entry-links">
+        {%- for d in p.details %}
+        <a href="{{ d.url }}"><span class="tab-kicker">详细</span>{{ d.author }}</a>
+        {%- endfor %}
+      </span>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ol>
+  {%- endfor %}
+</section>
+</div>

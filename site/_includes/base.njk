@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{%- set pageTitle = title or site.title %}
+<title>{% if pageTitle == site.title or site.title in pageTitle %}{{ pageTitle }}{% else %}{{ pageTitle }} · {{ site.title }}{% endif %}</title>
+<meta name="description" content="{{ description or site.description }}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="{{ (canonical or page.url) | absUrl }}">
+<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="/feed.xml">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/main.css?v={{ build.v }}">
+{%- if hasMath %}
+<link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+{%- endif %}
+<script src="/assets/js/site.js?v={{ build.v }}" defer></script>
+{%- block head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" href="/" aria-label="{{ site.title }} 首页">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      <span>{{ site.title }}</span>
+    </a>
+    <nav class="site-nav" aria-label="栏目">
+      <a href="/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a>
+      {%- for t in reports.types %}
+      <a href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a>
+      {%- endfor %}
+    </nav>
+    <div class="site-tools">
+      <a class="tool" href="/search/" aria-label="搜索" title="搜索"{% if nav == "search" %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </a>
+      <button class="tool theme-toggle" type="button" data-theme-toggle hidden>
+        <svg class="i-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg>
+        <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+{{ content | safe }}
+</main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>{{ site.title }}</span>
+    <nav aria-label="页脚">
+      <a href="/feed.xml">订阅 Atom</a>
+      <a href="/search/">搜索</a>
+      <a href="#main">回到顶部</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

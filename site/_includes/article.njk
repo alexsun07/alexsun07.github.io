@@ -1,0 +1,112 @@
+{#- Renders one report page. Expects `entry` (a page object from reports.pages). -#}
+{%- set doc = entry.doc %}
+{%- set period = entry.period %}
+{%- set showToc = doc and doc.toc.length >= 4 %}
+<div class="page{% if showToc %} has-toc{% endif %}">
+<article class="report">
+  <header class="report-head">
+    <div class="eyebrow">
+      <a class="eyebrow-type" href="/{{ period.type }}/">{{ period.typeLabel }}</a>
+      <span class="stepper">
+        {%- if entry.older %}
+        <a class="step" href="{{ entry.older.url }}" rel="prev" title="上一期：{{ entry.older.label }}" aria-label="上一期：{{ entry.older.label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></a>
+        {%- else %}
+        <span class="step is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></span>
+        {%- endif %}
+        <span class="stepper-label">{{ period.label }}{% if period.type != "daily" and period.sub %}<span class="stepper-sub">{{ period.sub }}</span>{% endif %}</span>
+        {%- if entry.newer %}
+        <a class="step" href="{{ entry.newer.url }}" rel="next" title="下一期：{{ entry.newer.label }}" aria-label="下一期：{{ entry.newer.label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></a>
+        {%- else %}
+        <span class="step is-disabled" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></span>
+        {%- endif %}
+      </span>
+    </div>
+    {%- if doc %}
+    <h1 class="report-title">{{ doc.title | nobreak | safe }}</h1>
+    <dl class="meta">
+      {%- if doc.kind == "detail" %}
+      <div class="meta-author"><dt>撰写</dt><dd>{{ doc.model or doc.writer }}{% if doc.model and doc.writer %}<span class="meta-writer">{{ doc.writer }}</span>{% endif %}</dd></div>
+      {%- endif %}
+      {%- if doc.window %}
+      <div><dt>覆盖</dt><dd><time datetime="{{ doc.windowStart }}">{{ doc.window.split(" – ")[0] }}</time> – <time datetime="{{ doc.windowEnd }}">{{ doc.window.split(" – ")[1] }}</time></dd></div>
+      {%- endif %}
+      <div><dt>篇幅</dt><dd>{% if doc.items.length %}{{ doc.items.length }} 条 · {% endif %}约 {{ doc.chars | num }} 字 · {{ doc.minutes }} 分钟</dd></div>
+      {%- if doc.kind == "brief" and (doc.model or doc.writer) %}
+      <div><dt>编辑</dt><dd>{{ doc.model or doc.writer }}</dd></div>
+      {%- endif %}
+    </dl>
+    {%- else %}
+    <h1 class="report-title">{{ period.typeLabel }} · {{ period.label }}</h1>
+    {%- endif %}
+    {%- if entry.tabs.length > 1 %}
+    <nav class="tabs" aria-label="本期报告">
+      {%- for tab in entry.tabs %}
+      <a href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{% if tab.kicker %}<span class="tab-kicker">{{ tab.kicker }}</span>{% endif %}{{ tab.label }}</a>
+      {%- endfor %}
+    </nav>
+    {%- endif %}
+  </header>
+
+  {%- if doc %}
+  {%- if showToc %}
+  <details class="toc-inline">
+    <summary>目录<span class="toc-count">{{ doc.toc.length }}</span></summary>
+    <ol>
+      {%- for h in doc.toc %}
+      <li class="toc-l{{ h.level }}"><a href="#{{ h.id }}">{{ h.text }}</a></li>
+      {%- endfor %}
+    </ol>
+  </details>
+  {%- endif %}
+  <div class="prose">
+{{ doc.html | safe }}
+  </div>
+  {%- else %}
+  <p class="notice">本期简报尚未生成，可以先阅读下面的详细报告。</p>
+  {%- endif %}
+
+  <footer class="report-foot">
+    {%- if entry.others.length or (doc and doc.kind == "detail" and entry.briefUrl) %}
+    <section class="related" aria-label="本期其他报告">
+      <h2 class="related-title">{% if doc and doc.kind == "detail" %}本期其他报告{% else %}详细报告{% endif %}</h2>
+      <div class="cards">
+        {%- if doc and doc.kind == "detail" and entry.briefUrl %}
+        <a class="card" href="{{ entry.briefUrl }}">
+          <span class="card-kicker">简报</span>
+          <span class="card-title">返回本期简报</span>
+          <span class="card-meta">{{ period.label }}</span>
+        </a>
+        {%- endif %}
+        {%- for o in entry.others %}
+        <a class="card" href="{{ o.url }}">
+          <span class="card-kicker">详细报告</span>
+          <span class="card-title">{{ o.author }}</span>
+          <span class="card-meta">{% if o.model and o.writer %}{{ o.writer }} · {% endif %}{% if o.items %}{{ o.items }} 条 · {% endif %}约 {{ o.chars | num }} 字</span>
+        </a>
+        {%- endfor %}
+      </div>
+    </section>
+    {%- endif %}
+    {%- if entry.older or entry.newer %}
+    <nav class="pager" aria-label="相邻{{ period.typeLabel }}">
+      {%- if entry.older %}
+      <a class="pager-prev" href="{{ entry.older.url }}" rel="prev"><span class="pager-dir">上一期</span><span class="pager-label">{{ entry.older.label }}</span></a>
+      {%- else %}<span></span>{% endif %}
+      {%- if entry.newer %}
+      <a class="pager-next" href="{{ entry.newer.url }}" rel="next"><span class="pager-dir">下一期</span><span class="pager-label">{{ entry.newer.label }}</span></a>
+      {%- endif %}
+    </nav>
+    {%- endif %}
+  </footer>
+</article>
+{%- if showToc %}
+<aside class="toc" aria-label="目录">
+  <p class="toc-title">目录</p>
+  <ol>
+    {%- for h in doc.toc %}
+    <li class="toc-l{{ h.level }}"><a href="#{{ h.id }}">{{ h.text }}</a></li>
+    {%- endfor %}
+  </ol>
+</aside>
+{%- endif %}
+</div>

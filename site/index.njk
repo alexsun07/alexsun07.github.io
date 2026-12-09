@@ -1,0 +1,43 @@
+---js
+{
+  layout: "base.njk",
+  permalink: "/index.html",
+  nav: "home",
+  eleventyComputed: {
+    title: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.title : data.site.title),
+    description: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.excerpt : ""),
+    canonical: (data) => (data.reports.latestDaily ? data.reports.latestDaily.url : "/"),
+    hasMath: (data) => Boolean(data.reports.latestDaily && data.reports.latestDaily.brief.hasMath),
+  },
+}
+---
+{%- if reports.latestDaily %}
+{%- set entry = reports.latestDaily.page %}
+{% include "article.njk" %}
+{%- set recent = reports.recentDaily %}
+<section class="page home-more" aria-label="更多">
+  <div class="home-more-inner">
+    {%- if recent.length > 1 %}
+    <h2 class="related-title">近期日报</h2>
+    <ul class="mini-list">
+      {%- for p in recent %}{% if p.url != reports.latestDaily.url %}
+      <li><a href="{{ p.url }}"><span class="mini-date">{{ p.short }}<small>{{ p.sub }}</small></span><span class="mini-text">{% if p.brief %}{% for it in p.brief.items.slice(0, 3) %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if not p.brief.items.length %}{{ p.brief.title }}{% endif %}{% else %}仅有详细报告{% endif %}</span></a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+    {%- endif %}
+    <p class="home-links">
+      <a href="/daily/">全部日报</a>
+      {%- for t in reports.types %}{% if t.key != "daily" and t.periods.length %}
+      <a href="{{ t.periods[0].url }}">最新{{ t.label }}<small>{{ t.periods[0].label }}</small></a>
+      {%- endif %}{% endfor %}
+    </p>
+  </div>
+</section>
+{%- else %}
+<div class="page">
+  <div class="empty">
+    <h1>{{ site.title }}</h1>
+    <p>还没有任何日报。新的简报生成后会显示在这里。</p>
+  </div>
+</div>
+{%- endif %}

@@ -1,0 +1,14 @@
+---js
+{
+  layout: "base.njk",
+  pagination: { data: "reports.pages", size: 1, alias: "entry" },
+  permalink: (data) => `${data.entry.url}index.html`,
+  eleventyComputed: {
+    title: (data) => (data.entry.doc ? data.entry.doc.title : `${data.entry.period.typeLabel} · ${data.entry.period.label}`),
+    description: (data) => (data.entry.doc ? data.entry.doc.excerpt : ""),
+    nav: (data) => data.entry.period.type,
+    hasMath: (data) => Boolean(data.entry.doc && data.entry.doc.hasMath),
+  },
+}
+---
+{% include "article.njk" %}
