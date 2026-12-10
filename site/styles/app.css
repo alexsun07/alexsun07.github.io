@@ -388,6 +388,7 @@
   --cjk-serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "Noto Serif SC",
     "Microsoft YaHei", serif;
   --display-weight: 600;
+  --item-title: 1.125rem;
   --logo-fs: 1.6rem;
   --logo-hem: 0.826;
   --k0: 1.62;
@@ -400,6 +401,7 @@
   --font-display: "Playfair Display Variable", var(--cjk-serif);
   --font-sans: "Newsreader Variable", var(--cjk-serif);
   --display-weight: 800;
+  --item-title: 1.1875rem;
   --logo-fs: 1.5rem;
   --logo-hem: 0.929;
   --k0: 1.9;
@@ -411,6 +413,7 @@
 [data-style="terminal"] {
   --font-display: var(--font-mono);
   --display-weight: 700;
+  --item-title: 1.0625rem;
   --logo-fs: 1.25rem;
   --logo-hem: 1.08;
   --k0: 1.7;
@@ -423,6 +426,7 @@
   --font-display: "Inter Tight Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC",
     "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   --display-weight: 700;
+  --item-title: 1rem;
   --logo-fs: 1.35rem;
   --logo-hem: 1.215;
   --k0: 2.05;
@@ -433,6 +437,22 @@
 }
 .font-display {
   font-weight: var(--display-weight);
+}
+
+/* Headlines of the items in a brief. --item-title is set per style; the first
+   item of a section is larger, and larger again on wide screens. */
+.item-title {
+  font-size: var(--item-title);
+  line-height: 1.4;
+}
+.featured .item-title {
+  font-size: calc(var(--item-title) + 0.1875rem);
+}
+@media (width >= 48rem) {
+  .featured .item-title {
+    font-size: 1.5rem;
+    line-height: 1.375;
+  }
 }
 
 @layer base {
