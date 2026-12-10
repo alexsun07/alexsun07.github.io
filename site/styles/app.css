@@ -430,7 +430,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Page-to-page: a short cross-fade; the masthead and tabs morph in place. */
+  /* Page-to-page: a short cross-fade; the report header and tabs morph in place. */
   @view-transition {
     navigation: auto;
   }
@@ -490,7 +490,7 @@
   }
   html.js:not(.arrived) .wm-c > span {
     animation: wm-rise 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i) * 75ms + 60ms);
+    animation-delay: calc(var(--i) * 55ms + 60ms);
   }
   @keyframes wm-rise {
     from {
@@ -502,24 +502,13 @@
     animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both;
   }
 
-  /* The masthead decoration drifts very slowly. */
-  .drift {
-    animation: drift 22s ease-in-out infinite alternate;
-  }
-  .drift-slow {
-    animation: drift 30s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes drift {
-    to {
-      transform: translate3d(-3%, 4%, 0) scale(1.06);
-    }
-  }
 }
 
 /* --------------------------------------------------------------------------
-   Wordmark. On pages that open with it, "AI 技术简报" is set large under the
+   Wordmark. On pages that open with it, "AI News Feed" is set large under the
    header. It is part of the sticky header and is drawn at full size, then
-   scaled down into the brand slot beside the logo as the page scrolls:
+   scaled down into the brand slot beside the logo as the page scrolls, while
+   "News" folds away so the compact form reads "AI Feed":
    scroll-linked where the browser supports it, otherwise a short transition
    once the page has moved (class "docked", set by site.js). Without
    JavaScript the title is ordinary text that scrolls away.
@@ -576,7 +565,17 @@ html.js .wm {
 }
 .wm-gap {
   display: inline-block;
-  width: 0.22em;
+  width: 0.24em;
+}
+/* --wm-news is the width of "News " in em; site.js measures it once the font
+   has loaded, the value here is a close estimate. */
+.wm {
+  --wm-news: 2.72em;
+}
+.wm-news,
+.wm-feed {
+  display: inline-block;
+  transform-origin: 0 50%;
 }
 .wm-rule {
   display: block;
@@ -597,6 +596,16 @@ html.js .wm {
     animation-timeline: scroll(root);
     animation-range: 0 3rem;
   }
+  html.js .wm-news {
+    animation: wm-news-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 1rem calc(1.125rem * var(--wm-k) + 2.5rem);
+  }
+  html.js .wm-feed {
+    animation: wm-feed-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 1rem calc(1.125rem * var(--wm-k) + 2.5rem);
+  }
 }
 @supports not (animation-timeline: scroll()) {
   html.js .wm {
@@ -611,6 +620,19 @@ html.js .wm {
   html.js.docked .wm-rule {
     opacity: 0;
   }
+  html.js .wm-news,
+  html.js .wm-feed {
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.2s;
+  }
+  html.js.docked .wm-news {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  html.js.docked .wm-feed {
+    transform: translateX(calc(-1 * var(--wm-news)));
+  }
 }
 @keyframes wm-dock {
   /* Slide clear of the logo first, then finish shrinking into the slot. */
@@ -619,6 +641,20 @@ html.js .wm {
   }
   to {
     transform: var(--wm-docked);
+  }
+}
+@keyframes wm-news-out {
+  45% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes wm-feed-in {
+  to {
+    transform: translateX(calc(-1 * var(--wm-news)));
   }
 }
 @keyframes wm-rule-out {

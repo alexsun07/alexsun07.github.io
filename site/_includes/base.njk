@@ -10,6 +10,9 @@
 <link rel="canonical" href="{{ (canonical or page.url) | absUrl }}">
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ site.base }}/feed.xml">
 <link rel="icon" href="{{ site.base }}/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ site.base }}/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ site.base }}/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="{{ site.base }}/site.webmanifest">
 <link rel="preload" href="{{ site.base }}/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style"),m=t==="light"||t==="dark"?t:"";d.classList.add("js");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("arrived")});if(s==="paper"||s==="mono"||s==="mint"){d.dataset.style=s;d.dataset.theme=s+"-"+(m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}else if(m)d.dataset.theme=m}catch(e){}</script>
 <link rel="stylesheet" href="{{ site.base }}/assets/css/app.css?v={{ build.v }}">
@@ -35,8 +38,8 @@
   <div class="navbar min-h-14 gap-2 px-0">
     <div class="navbar-start">
       <a class="flex items-center gap-2 font-display text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
-        <svg class="size-7" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill-primary" width="24" height="24" rx="7"/><path class="stroke-primary-content" d="M7 8h10M7 12h10M7 16h6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-        <span{% if wordmark %} class="wm-slot"{% endif %}>{{ site.title }}</span>
+        <svg class="size-7 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><rect class="fill-primary" width="64" height="64" rx="15"/><path class="stroke-primary-content" d="M17 47 32 17l15 30" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle class="fill-primary-content" cx="32" cy="44" r="4.6"/></svg>
+        <span{% if wordmark %} class="wm-slot"{% endif %}>{{ site.shortTitle }}</span>
       </a>
     </div>
     <nav class="navbar-center hidden md:flex" aria-label="栏目">
@@ -65,10 +68,9 @@
     {%- if wordmark %}
     {#- The large wordmark. It belongs to the sticky header and is drawn below it at
         full size; scrolling shrinks it into the brand slot next to the logo. -#}
-    <div class="wm font-display font-extrabold" aria-hidden="true">
+    <div class="wm font-display font-extrabold tracking-tight" aria-hidden="true">
       <span class="wm-line">
-        <span class="wm-c text-primary" style="--i:0"><span>A</span></span><span class="wm-c text-primary" style="--i:1"><span>I</span></span><span class="wm-gap"></span>
-        {%- for ch in ["技", "术", "简", "报"] %}<span class="wm-c" style="--i:{{ loop.index + 1 }}"><span>{{ ch }}</span></span>{% endfor %}
+        <span class="text-primary">{% for ch in ["A", "I"] %}<span class="wm-c" style="--i:{{ loop.index0 }}"><span>{{ ch }}</span></span>{% endfor %}</span><span class="wm-gap"></span><span class="wm-news">{% for ch in ["N", "e", "w", "s"] %}<span class="wm-c" style="--i:{{ loop.index0 + 2 }}"><span>{{ ch }}</span></span>{% endfor %}<span class="wm-gap"></span></span><span class="wm-feed">{% for ch in ["F", "e", "e", "d"] %}<span class="wm-c" style="--i:{{ loop.index0 + 6 }}"><span>{{ ch }}</span></span>{% endfor %}</span>
       </span>
       <span class="wm-rule bg-linear-to-r from-primary via-secondary to-transparent"></span>
     </div>

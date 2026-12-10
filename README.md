@@ -1,4 +1,4 @@
-# AI 技术简报
+# AI News Feed
 
 每日、每周、每月、每季的 AI 技术动态简报，发布在 <https://alexsun07.github.io/ai-feed/>。
 
@@ -21,7 +21,7 @@ reports/
 
 ```yaml
 ---
-title: "AI 技术简报 · 2026-12-10"
+title: "AI News Feed · 2026-12-10"
 period: daily              # daily | weekly | monthly | quarterly
 kind: brief                # brief | detail
 date: 2026-12-10           # 发布日期（UTC+8）
@@ -89,6 +89,8 @@ site/                       页面模板与样式
   styles/app.css            样式入口：Tailwind CSS、daisyUI 主题与少量调整
   assets/js/site.js         主题切换、目录高亮、Mermaid 加载
   assets/js/search.js       站内搜索
+  assets/favicon.svg        站点图标（SVG）；assets/icons/ 下是 PNG、ICO 和 apple-touch-icon
+  manifest.njk              Web App Manifest
 lib/
   reports.js                扫描 reports/，生成页面、导航、搜索索引和订阅数据
   markdown.js               Markdown 渲染规则

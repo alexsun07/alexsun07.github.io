@@ -20,6 +20,7 @@ export default function (eleventyConfig) {
 
   // Scripts and icons
   eleventyConfig.addPassthroughCopy({ "site/assets": `${OUT}/assets` });
+  eleventyConfig.addPassthroughCopy({ "site/assets/icons/favicon.ico": "favicon.ico" });
 
   // Everything that is not markdown under reports/ (media folders etc.) keeps its path.
   eleventyConfig.addPassthroughCopy({ reports: OUT }, { filter: (file) => !/\.md$/i.test(file) });
@@ -47,7 +48,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addWatchTarget("./lib/");
 
   eleventyConfig.addGlobalData("site", {
-    title: "AI 技术简报",
+    title: "AI News Feed",
+    shortTitle: "AI Feed",
     description: "每日、每周、每月、每季的 AI 技术动态简报。",
     url: SITE_URL,
     base: BASE,

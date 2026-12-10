@@ -20,9 +20,21 @@
   const storedStyle = () => (STYLES.includes(read("style")) ? read("style") : "indigo");
   const isDark = () => (stored() === "auto" ? dark.matches : stored() === "dark");
 
+  // ---- Wordmark: tell the CSS how wide "News " is, so "Feed" can close the gap.
+  const wm = document.querySelector(".wm");
+  if (wm) {
+    const measure = () => {
+      const news = wm.querySelector(".wm-news");
+      const size = parseFloat(getComputedStyle(wm).fontSize);
+      if (news && size) wm.style.setProperty("--wm-news", `${(news.offsetWidth / size).toFixed(3)}em`);
+    };
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  }
+
   // ---- Wordmark: where scroll-linked animation is missing, dock it once the
   // page has moved (the CSS turns the class into a short transition).
-  if (document.querySelector(".wm") && !(window.CSS && CSS.supports("animation-timeline: scroll()"))) {
+  if (wm && !(window.CSS && CSS.supports("animation-timeline: scroll()"))) {
     const dock = () => root.classList.toggle("docked", window.scrollY > 24);
     window.addEventListener("scroll", dock, { passive: true });
     dock();

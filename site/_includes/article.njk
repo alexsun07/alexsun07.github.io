@@ -4,63 +4,57 @@
 {%- set kind = doc.kind if doc else "brief" %}
 {%- set showToc = doc and kind == "detail" and doc.toc.length >= 4 %}
 {%- macro chevron(dir) %}<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ 'm14.5 6-6 6 6 6' if dir == 'prev' else 'm9.5 6 6 6-6 6' }}"/></svg>{% endmacro %}
-{%- set ghost = "border-0 bg-current/15 text-inherit" %}
-{%- set solid = "bg-neutral-content text-neutral" if kind == "detail" else "bg-primary-content text-primary" %}
 <article data-kind="{{ kind }}">
   {%- if kind == "detail" %}
   <div class="progress fixed inset-x-0 top-0 z-40 h-0.5 bg-primary" aria-hidden="true"></div>
   {%- endif %}
-  <header class="mt-1">
-    <div class="vt-masthead enter card relative overflow-hidden shadow-xl ring-1 ring-white/10 ring-inset {{ 'bg-linear-to-br from-neutral to-[color-mix(in_oklab,var(--color-neutral)_72%,var(--color-primary))] text-neutral-content shadow-neutral/20' if kind == 'detail' else 'bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--color-primary)_66%,black)] text-primary-content shadow-primary/25' }}">
-      <div class="pointer-events-none absolute inset-0 bg-radial-[at_12%_0%] from-white/25 to-transparent to-55%" aria-hidden="true"></div>
-      <div class="drift pointer-events-none absolute -right-20 -bottom-32 size-80 rounded-full bg-radial {{ 'from-primary/60' if kind == 'detail' else 'from-secondary/70' }} to-transparent to-70%" aria-hidden="true"></div>
-      <div class="drift-slow pointer-events-none absolute -top-28 right-1/4 size-64 rounded-full bg-radial from-accent/40 to-transparent to-70%" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-0 [background-image:radial-gradient(currentColor_1px,transparent_1.5px)] [background-size:16px_16px] opacity-[0.1] [mask-image:linear-gradient(to_bottom_left,black,transparent_60%)]" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute -top-10 -right-10 size-44 rounded-full border-[1.25rem] border-current/10" aria-hidden="true"></div>
-      <div class="card-body relative gap-4 p-5 sm:p-7">
-        <div class="flex items-center gap-2">
-          <a class="badge border-0 font-semibold {{ solid }}" href="{{ site.base }}/{{ period.type }}/">{{ period.typeLabel }}</a>
-          <span class="badge {{ ghost }}">{{ "详细报告" if kind == "detail" else "简报" }}</span>
-          <div class="ml-auto flex items-center gap-2">
-            {%- if entry.older %}
-            <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-current/30" href="{{ entry.older.url }}" rel="prev" title="上一期：{{ entry.older.label }}" aria-label="上一期：{{ entry.older.label }}">{{ chevron("prev") }}</a>
-            {%- else %}
-            <span class="btn btn-circle btn-sm {{ ghost }} pointer-events-none opacity-30" aria-hidden="true">{{ chevron("prev") }}</span>
-            {%- endif %}
-            {%- if entry.newer %}
-            <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-current/30" href="{{ entry.newer.url }}" rel="next" title="下一期：{{ entry.newer.label }}" aria-label="下一期：{{ entry.newer.label }}">{{ chevron("next") }}</a>
-            {%- else %}
-            <span class="btn btn-circle btn-sm {{ ghost }} pointer-events-none opacity-30" aria-hidden="true">{{ chevron("next") }}</span>
-            {%- endif %}
-          </div>
-        </div>
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span class="font-display text-3xl leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl sm:leading-tight">{{ period.short }}</span>
-          {%- if period.sub %}<span class="text-base font-medium opacity-90 sm:text-xl">{{ period.sub }}</span>{% endif %}
-          <span class="text-sm tabular-nums opacity-70 sm:text-base">{{ period.id.slice(0, 4) }}</span>
-        </div>
-        <h1 class="sr-only">{% if doc %}{{ doc.title }}{% else %}{{ period.typeLabel }} · {{ period.label }}{% endif %}</h1>
-        {%- if doc %}
-        <dl class="flex flex-wrap gap-2 text-sm">
-          {%- if doc.kind == "detail" %}
-          <div class="badge h-auto min-h-7 gap-2 py-1 {{ ghost }}"><dt class="opacity-70">撰写</dt><dd class="font-semibold">{{ doc.model or doc.writer }}{% if doc.model and doc.writer %}<span class="ml-2 font-mono text-xs font-normal opacity-70">{{ doc.writer }}</span>{% endif %}</dd></div>
-          {%- endif %}
-          {%- if doc.window %}
-          <div class="badge h-auto min-h-7 gap-2 py-1 tabular-nums {{ ghost }}"><dt class="opacity-70">覆盖</dt><dd><time datetime="{{ doc.windowStart }}">{{ doc.window.split(" – ")[0] }}</time> – <time datetime="{{ doc.windowEnd }}">{{ doc.window.split(" – ")[1] }}</time></dd></div>
-          {%- endif %}
-          {%- if doc.items.length %}
-          <div class="badge h-auto min-h-7 gap-2 py-1 {{ ghost }}"><dt class="opacity-70">条目</dt><dd>{{ doc.items.length }} 条</dd></div>
-          {%- endif %}
-          <div class="badge h-auto min-h-7 gap-2 py-1 {{ ghost }}"><dt class="opacity-70">篇幅</dt><dd>约 {{ doc.chars | num }} 字 · {{ doc.minutes }} 分钟</dd></div>
-          {%- if doc.kind == "brief" and (doc.model or doc.writer) %}
-          <div class="badge hidden h-auto min-h-7 gap-2 py-1 sm:inline-flex {{ ghost }}"><dt class="opacity-70">编辑</dt><dd>{{ doc.model or doc.writer }}</dd></div>
-          {%- endif %}
-        </dl>
+  <header class="vt-masthead enter pt-3 sm:pt-5">
+    <div class="flex items-start gap-4">
+      <div class="min-w-0 flex-1">
+        <p class="flex items-center gap-2 text-sm font-semibold">
+          <a class="link text-primary link-hover" href="{{ site.base }}/{{ period.type }}/">{{ period.typeLabel }}</a>
+          <span class="text-base-content/30" aria-hidden="true">/</span>
+          <span class="text-base-content/60">{{ "详细报告" if kind == "detail" else "简报" }}</span>
+        </p>
+        <p class="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span class="font-display text-2xl leading-tight font-extrabold tracking-tight tabular-nums sm:text-3xl sm:leading-tight">{{ period.short }}</span>
+          {%- if period.sub %}<span class="text-base font-medium text-base-content/70 sm:text-lg">{{ period.sub }}</span>{% endif %}
+          <span class="text-sm text-base-content/50 tabular-nums">{{ period.id.slice(0, 4) }}</span>
+        </p>
+      </div>
+      <div class="join mt-0.5 shrink-0">
+        {%- if entry.older %}
+        <a class="btn join-item btn-square border-base-300 bg-base-100 btn-sm" href="{{ entry.older.url }}" rel="prev" title="上一期：{{ entry.older.label }}" aria-label="上一期：{{ entry.older.label }}">{{ chevron("prev") }}</a>
+        {%- else %}
+        <span class="btn join-item btn-square btn-disabled btn-sm" aria-hidden="true">{{ chevron("prev") }}</span>
+        {%- endif %}
+        {%- if entry.newer %}
+        <a class="btn join-item btn-square border-base-300 bg-base-100 btn-sm" href="{{ entry.newer.url }}" rel="next" title="下一期：{{ entry.newer.label }}" aria-label="下一期：{{ entry.newer.label }}">{{ chevron("next") }}</a>
+        {%- else %}
+        <span class="btn join-item btn-square btn-disabled btn-sm" aria-hidden="true">{{ chevron("next") }}</span>
         {%- endif %}
       </div>
     </div>
+    <h1 class="sr-only">{% if doc %}{{ doc.title }}{% else %}{{ period.typeLabel }} · {{ period.label }}{% endif %}</h1>
+    {%- if doc %}
+    <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-base-content/70">
+      {%- if doc.kind == "detail" %}
+      <div class="flex gap-1.5"><dt class="text-base-content/45">撰写</dt><dd class="font-medium text-base-content">{{ doc.model or doc.writer }}{% if doc.model and doc.writer %}<span class="ml-1.5 font-mono text-xs font-normal text-base-content/50">{{ doc.writer }}</span>{% endif %}</dd></div>
+      {%- endif %}
+      {%- if doc.window %}
+      <div class="flex gap-1.5 tabular-nums"><dt class="text-base-content/45">覆盖</dt><dd><time datetime="{{ doc.windowStart }}">{{ doc.window.split(" – ")[0] }}</time> – <time datetime="{{ doc.windowEnd }}">{{ doc.window.split(" – ")[1] }}</time></dd></div>
+      {%- endif %}
+      {%- if doc.items.length %}
+      <div class="flex gap-1.5 tabular-nums"><dt class="text-base-content/45">条目</dt><dd>{{ doc.items.length }} 条</dd></div>
+      {%- endif %}
+      <div class="flex gap-1.5 tabular-nums"><dt class="text-base-content/45">篇幅</dt><dd>约 {{ doc.chars | num }} 字 · {{ doc.minutes }} 分钟</dd></div>
+      {%- if doc.kind == "brief" and (doc.model or doc.writer) %}
+      <div class="flex gap-1.5"><dt class="text-base-content/45">编辑</dt><dd>{{ doc.model or doc.writer }}</dd></div>
+      {%- endif %}
+    </dl>
+    {%- endif %}
     {%- if entry.tabs.length > 1 %}
-    <nav role="tablist" class="vt-tabs enter tabs tabs-box mt-4 w-fit [--d:1] max-w-full flex-nowrap overflow-x-auto bg-base-content/10" aria-label="本期报告">
+    <nav role="tablist" class="vt-tabs tabs tabs-box mt-5 w-fit max-w-full flex-nowrap overflow-x-auto bg-base-content/10" aria-label="本期报告">
       {%- for tab in entry.tabs %}
       <a role="tab" class="tab gap-1.5 font-medium whitespace-nowrap transition-colors duration-200{% if tab.current %} tab-active{% endif %}" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{% if tab.kicker %}<span class="hidden text-xs opacity-60 sm:inline">{{ tab.kicker }}</span>{% endif %}{{ tab.label }}</a>
       {%- endfor %}
