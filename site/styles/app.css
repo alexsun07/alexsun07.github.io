@@ -220,24 +220,25 @@
   --logo-accent: #3fb950;
 }
 
-/* 色块: white, black and one red; very bold grotesque, black outlines, hard shadows. */
+/* 色块: the logo is white, black and one red at full strength; the pages around it use
+   the same three, toned down: soft black text, grey outlines, pale hard shadows. */
 @plugin "daisyui/theme" {
   name: "block-light";
   default: false;
   prefersdark: false;
   color-scheme: light;
   --color-base-100: #ffffff;
-  --color-base-200: #f3f3f0;
-  --color-base-300: #0b0b0b;
-  --color-base-content: #0b0b0b;
-  --color-primary: #e8341c;
+  --color-base-200: #f4f4f1;
+  --color-base-300: #d9d9d3;
+  --color-base-content: #1c1c1c;
+  --color-primary: #d5341f;
   --color-primary-content: #ffffff;
-  --color-secondary: #0b0b0b;
+  --color-secondary: #33332f;
   --color-secondary-content: #ffffff;
-  --color-accent: #5c5c5c;
+  --color-accent: #6b6b66;
   --color-accent-content: #ffffff;
-  --color-neutral: #0b0b0b;
-  --color-neutral-content: #ffffff;
+  --color-neutral: #1c1c1c;
+  --color-neutral-content: #f4f4f1;
   --color-info: oklch(55% 0.17 255);
   --color-info-content: oklch(98% 0.01 240);
   --color-success: oklch(55% 0.15 150);
@@ -251,7 +252,7 @@
   --radius-box: 0.375rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
-  --border: 2px;
+  --border: 1px;
   --depth: 0;
   --noise: 0;
   --logo-accent: #e8341c;
@@ -261,18 +262,18 @@
   default: false;
   prefersdark: false;
   color-scheme: dark;
-  --color-base-100: #171717;
-  --color-base-200: #0b0b0b;
-  --color-base-300: #f3f3f0;
-  --color-base-content: #ffffff;
-  --color-primary: #ff4a30;
-  --color-primary-content: #ffffff;
-  --color-secondary: #ffffff;
-  --color-secondary-content: #0b0b0b;
-  --color-accent: #a8a8a8;
-  --color-accent-content: #0b0b0b;
-  --color-neutral: #262626;
-  --color-neutral-content: #ffffff;
+  --color-base-100: #1e1e1e;
+  --color-base-200: #141414;
+  --color-base-300: #3b3b3b;
+  --color-base-content: #e9e9e6;
+  --color-primary: #ff6149;
+  --color-primary-content: #1a0905;
+  --color-secondary: #d6d6d1;
+  --color-secondary-content: #141414;
+  --color-accent: #a3a39e;
+  --color-accent-content: #141414;
+  --color-neutral: #2b2b2b;
+  --color-neutral-content: #e9e9e6;
   --color-info: oklch(72% 0.14 245);
   --color-info-content: oklch(20% 0.04 240);
   --color-success: oklch(74% 0.16 150);
@@ -286,7 +287,7 @@
   --radius-box: 0.375rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
-  --border: 2px;
+  --border: 1px;
   --depth: 0;
   --noise: 0;
   --logo-accent: #ff4a30;
@@ -421,7 +422,7 @@
 [data-style="block"] {
   --font-display: "Inter Tight Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC",
     "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --display-weight: 800;
+  --display-weight: 700;
   --logo-fs: 1.35rem;
   --logo-hem: 1.215;
   --k0: 2.05;
@@ -721,6 +722,31 @@ html.js .wm {
     transform: var(--wm-docked);
   }
 }
+/* Styles that rule off the header draw that line only after the logo has moved
+   into the header, so the two never cross on the way. */
+@supports (animation-timeline: scroll()) {
+  html.js .has-wm {
+    animation: header-line linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(var(--wm-h) + var(--wm-top) + 1.5rem) calc(var(--wm-h) + var(--wm-top) + 2rem);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  html.js .has-wm {
+    transition: border-color 0.2s linear;
+  }
+  html.js:not(.docked) .has-wm {
+    border-bottom-color: transparent;
+  }
+  html.js.docked .has-wm {
+    transition-delay: 0.45s;
+  }
+}
+@keyframes header-line {
+  from {
+    border-bottom-color: transparent;
+  }
+}
 
 /* Long name → short name. Lengths inside the logos are in the units of their
    own drawing (a font size of 100), which is what `px` means on SVG shapes. */
@@ -756,47 +782,47 @@ html.docked .lg-terminal .lg-n {
   /* Opening up again: "Feed" makes room first, then the letters grow back from left to right. */
   .lg-n {
     transition:
-      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.11s + var(--i) * 42ms),
-      opacity 0.12s linear calc(0.11s + var(--i) * 42ms);
+      transform 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.22s + var(--i) * 80ms),
+      opacity 0.2s linear calc(0.22s + var(--i) * 80ms);
   }
   .lg-f {
     transition:
-      transform 0.42s cubic-bezier(0.25, 0.75, 0.2, 1),
-      opacity 0.14s linear 0.16s;
+      transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+      opacity 0.22s linear 0.3s;
   }
   .lg-alt {
     transition:
-      transform 0.42s cubic-bezier(0.25, 0.75, 0.2, 1),
-      opacity 0.1s linear 0.05s;
+      transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+      opacity 0.18s linear 0.12s;
   }
   /* Shortening: starting with the one next to "Feed", each letter is squeezed
      towards its left edge and gone before "Feed" arrives over it. */
   html.docked .lg-n {
     transition:
-      transform 0.16s cubic-bezier(0.5, 0, 0.9, 0.5) calc((3 - var(--i)) * 30ms),
-      opacity 0.08s linear calc(0.05s + (3 - var(--i)) * 30ms);
+      transform 0.34s cubic-bezier(0.5, 0, 0.9, 0.5) calc((3 - var(--i)) * 70ms),
+      opacity 0.16s linear calc(0.12s + (3 - var(--i)) * 70ms);
   }
   html.docked .lg-f {
     transition:
-      transform 0.4s cubic-bezier(0.45, 0.2, 0.2, 1) 0.09s,
-      opacity 0.1s linear 0.1s;
+      transform 0.72s cubic-bezier(0.45, 0.2, 0.2, 1) 0.14s,
+      opacity 0.18s linear 0.2s;
   }
   html.docked .lg-alt {
     transition:
-      transform 0.4s cubic-bezier(0.45, 0.2, 0.2, 1) 0.09s,
-      opacity 0.14s linear 0.2s;
+      transform 0.72s cubic-bezier(0.45, 0.2, 0.2, 1) 0.14s,
+      opacity 0.24s linear 0.4s;
   }
   /* Terminal: characters are deleted from the right and typed from the left,
      one step per character, and "feed" moves over by one character each time. */
   .lg-terminal .lg-n {
-    transition: opacity 0s linear calc(var(--i) * 60ms);
+    transition: opacity 0s linear calc(var(--i) * 110ms);
   }
   .lg-terminal .lg-f,
   html.docked .lg-terminal .lg-f {
-    transition: transform 0.3s steps(5, jump-start);
+    transition: transform 0.55s steps(5, jump-start);
   }
   html.docked .lg-terminal .lg-n {
-    transition: opacity 0s linear calc((4 - var(--i)) * 60ms);
+    transition: opacity 0s linear calc((4 - var(--i)) * 110ms);
   }
 
   /* On arrival the name opens from the short form once. */
@@ -804,10 +830,10 @@ html.docked .lg-terminal .lg-n {
     animation: lg-fade 0.5s ease-out backwards;
   }
   html.js:not(.arrived) .wm .lg-n {
-    animation: lg-n-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.78s + var(--i) * 45ms) backwards;
+    animation: lg-n-in 0.46s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.95s + var(--i) * 80ms) backwards;
   }
   html.js:not(.arrived) .wm .lg-f {
-    animation: lg-f-in 0.5s cubic-bezier(0.25, 0.75, 0.2, 1) 0.65s backwards;
+    animation: lg-f-in 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.7s backwards;
   }
   html.js:not(.arrived) .wm .lg-swap {
     animation-name: lg-f-in, lg-hide;
@@ -816,10 +842,10 @@ html.docked .lg-terminal .lg-n {
     animation-name: lg-f-in, lg-show;
   }
   html.js:not(.arrived) .wm .lg-terminal .lg-n {
-    animation: lg-hide 0s linear calc(0.75s + var(--i) * 70ms) backwards;
+    animation: lg-hide 0s linear calc(0.8s + var(--i) * 110ms) backwards;
   }
   html.js:not(.arrived) .wm .lg-terminal .lg-f {
-    animation: lg-f-in 0.35s steps(5, jump-start) 0.75s backwards;
+    animation: lg-f-in 0.55s steps(5, jump-start) 0.8s backwards;
   }
   @keyframes lg-fade {
     from {
@@ -970,26 +996,38 @@ html:not(.js)[data-style="masthead"] .wm-stage {
   border: 1px solid var(--color-primary);
 }
 
-/* 色块: black outlines and hard shadows, three columns on wide screens. */
+/* 色块: outlines and hard shadows, three columns on wide screens. The header keeps the
+   full contrast of the logo; the reading area is quieter, and a card only takes the
+   black outline and shadow while it is pointed at. */
+[data-style="block"] {
+  --hard: color-mix(in oklab, var(--color-base-content) 11%, transparent);
+}
 [data-style="block"] .vt-header {
   border-bottom: 2px solid var(--color-base-content);
 }
 [data-style="block"] .card {
-  border: 2px solid var(--color-base-content);
-  box-shadow: 0.3rem 0.3rem 0 var(--color-base-content);
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 24%, transparent);
+  box-shadow: 0.25rem 0.25rem 0 var(--hard);
 }
 [data-style="block"] :is(a.card, .card:has(a)):hover {
   border-color: var(--color-base-content);
-  box-shadow: 0.5rem 0.5rem 0 var(--color-base-content);
-  translate: -0.1rem -0.1rem;
+  box-shadow: 0.3rem 0.3rem 0 var(--color-base-content);
+  translate: -0.05rem -0.05rem;
+}
+[data-style="block"] article[data-kind="detail"] .card:hover {
+  border-color: color-mix(in oklab, var(--color-base-content) 24%, transparent);
+  box-shadow: 0.25rem 0.25rem 0 var(--hard);
+  translate: none;
 }
 [data-style="block"] .item.featured {
-  border-top-width: 0.5rem;
-  border-top-color: var(--color-primary);
+  border-top: 0.25rem solid var(--color-primary);
   background: var(--color-base-100);
 }
+[data-style="block"] .item.featured:hover {
+  border-top-color: var(--color-primary);
+}
 [data-style="block"] .items {
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 @media (width >= 64rem) {
   [data-style="block"] .items {
@@ -1001,8 +1039,7 @@ html:not(.js)[data-style="masthead"] .wm-stage {
 }
 [data-style="block"] .sec > h2 {
   padding-bottom: 0.5rem;
-  border-bottom: 4px solid var(--color-base-content);
-  text-transform: uppercase;
+  border-bottom: 2px solid color-mix(in oklab, var(--color-base-content) 80%, transparent);
 }
 [data-style="block"] .sec > h2 > .status {
   border-radius: 0;
@@ -1010,7 +1047,10 @@ html:not(.js)[data-style="masthead"] .wm-stage {
 [data-style="block"] .sec > h2 > .h-px {
   display: none;
 }
-[data-style="block"] .btn-primary:not(.btn-soft),
+/* Links at the foot of an item are plain grey buttons; red is left for the item numbers. */
+[data-style="block"] .item-links .btn {
+  --btn-color: var(--color-base-content);
+}
 [data-style="block"] ul.menu-horizontal {
-  box-shadow: 0.15rem 0.15rem 0 var(--color-base-content);
+  box-shadow: 0.15rem 0.15rem 0 var(--hard);
 }

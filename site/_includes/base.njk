@@ -30,7 +30,7 @@
 {%- endmacro %}
 <body class="relative flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
 <a class="btn btn-neutral btn-sm absolute -top-20 left-2 z-50 focus:top-2" href="#main">跳到正文</a>
-<header class="vt-header sticky top-0 z-30 w-full bg-base-200/75 backdrop-blur-md">
+<header class="vt-header{% if wordmark %} has-wm{% endif %} sticky top-0 z-30 w-full bg-base-200/75 backdrop-blur-md">
 <div class="relative mx-auto w-full max-w-6xl px-4">
   <div class="navbar min-h-14 gap-2 px-0">
     <div class="navbar-start">
