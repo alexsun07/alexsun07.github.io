@@ -59,6 +59,225 @@
   --noise: 0;
 }
 
+
+/* Extra styles offered by the 样式 menu. Each is a light/dark pair of themes;
+   the names are "<style>-light" and "<style>-dark". */
+
+/* 纸刊: warm paper, vermilion, serif headings, small radii. */
+@plugin "daisyui/theme" {
+  name: "paper-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(98.6% 0.012 85);
+  --color-base-200: oklch(95.6% 0.022 85);
+  --color-base-300: oklch(86.5% 0.03 80);
+  --color-base-content: oklch(24% 0.02 60);
+  --color-primary: oklch(50% 0.175 30);
+  --color-primary-content: oklch(98% 0.015 85);
+  --color-secondary: oklch(45% 0.08 205);
+  --color-secondary-content: oklch(98% 0.01 205);
+  --color-accent: oklch(64% 0.13 75);
+  --color-accent-content: oklch(22% 0.04 75);
+  --color-neutral: oklch(26% 0.02 60);
+  --color-neutral-content: oklch(95% 0.02 85);
+  --color-info: oklch(62% 0.15 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(60% 0.15 155);
+  --color-success-content: oklch(98% 0.01 155);
+  --color-warning: oklch(72% 0.16 75);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(58% 0.21 25);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "paper-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: oklch(24.5% 0.012 70);
+  --color-base-200: oklch(19.5% 0.012 70);
+  --color-base-300: oklch(34% 0.016 70);
+  --color-base-content: oklch(91% 0.02 85);
+  --color-primary: oklch(66% 0.17 32);
+  --color-primary-content: oklch(17% 0.03 30);
+  --color-secondary: oklch(74% 0.08 205);
+  --color-secondary-content: oklch(20% 0.03 205);
+  --color-accent: oklch(78% 0.12 80);
+  --color-accent-content: oklch(22% 0.04 75);
+  --color-neutral: oklch(33% 0.016 70);
+  --color-neutral-content: oklch(93% 0.02 85);
+  --color-info: oklch(72% 0.14 235);
+  --color-info-content: oklch(20% 0.04 240);
+  --color-success: oklch(74% 0.16 155);
+  --color-success-content: oklch(20% 0.04 155);
+  --color-warning: oklch(80% 0.15 80);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(68% 0.19 22);
+  --color-error-content: oklch(18% 0.04 25);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* 终端: black and white with terminal green, monospace headings, square, 2px lines. */
+@plugin "daisyui/theme" {
+  name: "mono-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(96.5% 0.003 140);
+  --color-base-300: oklch(24% 0.005 140);
+  --color-base-content: oklch(18% 0.005 140);
+  --color-primary: oklch(47% 0.15 150);
+  --color-primary-content: oklch(98% 0.02 150);
+  --color-secondary: oklch(52% 0.2 290);
+  --color-secondary-content: oklch(98% 0.01 290);
+  --color-accent: oklch(62% 0.19 45);
+  --color-accent-content: oklch(98% 0.01 45);
+  --color-neutral: oklch(18% 0.005 140);
+  --color-neutral-content: oklch(97% 0.003 140);
+  --color-info: oklch(62% 0.15 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(60% 0.15 155);
+  --color-success-content: oklch(98% 0.01 155);
+  --color-warning: oklch(72% 0.16 75);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(58% 0.21 25);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "mono-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: oklch(17% 0.004 140);
+  --color-base-200: oklch(11% 0.004 140);
+  --color-base-300: oklch(80% 0.01 140);
+  --color-base-content: oklch(94% 0.01 140);
+  --color-primary: oklch(86% 0.23 142);
+  --color-primary-content: oklch(18% 0.06 142);
+  --color-secondary: oklch(80% 0.12 290);
+  --color-secondary-content: oklch(18% 0.05 290);
+  --color-accent: oklch(80% 0.15 60);
+  --color-accent-content: oklch(20% 0.05 60);
+  --color-neutral: oklch(90% 0.01 140);
+  --color-neutral-content: oklch(15% 0.004 140);
+  --color-info: oklch(72% 0.14 235);
+  --color-info-content: oklch(20% 0.04 240);
+  --color-success: oklch(74% 0.16 155);
+  --color-success-content: oklch(20% 0.04 155);
+  --color-warning: oklch(80% 0.15 80);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(68% 0.19 22);
+  --color-error-content: oklch(18% 0.04 25);
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* 薄荷: airy mint and violet, fully rounded, soft depth. */
+@plugin "daisyui/theme" {
+  name: "mint-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97% 0.016 172);
+  --color-base-300: oklch(91% 0.032 172);
+  --color-base-content: oklch(26% 0.03 200);
+  --color-primary: oklch(58% 0.125 172);
+  --color-primary-content: oklch(99% 0.01 172);
+  --color-secondary: oklch(58% 0.19 300);
+  --color-secondary-content: oklch(98% 0.01 300);
+  --color-accent: oklch(76% 0.15 80);
+  --color-accent-content: oklch(24% 0.05 80);
+  --color-neutral: oklch(28% 0.04 200);
+  --color-neutral-content: oklch(96% 0.015 172);
+  --color-info: oklch(62% 0.15 240);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(60% 0.15 155);
+  --color-success-content: oklch(98% 0.01 155);
+  --color-warning: oklch(72% 0.16 75);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(58% 0.21 25);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 2rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "mint-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: oklch(25.5% 0.026 200);
+  --color-base-200: oklch(20% 0.026 200);
+  --color-base-300: oklch(33% 0.032 200);
+  --color-base-content: oklch(94% 0.016 172);
+  --color-primary: oklch(77% 0.13 172);
+  --color-primary-content: oklch(18% 0.04 172);
+  --color-secondary: oklch(76% 0.14 300);
+  --color-secondary-content: oklch(18% 0.05 300);
+  --color-accent: oklch(80% 0.14 80);
+  --color-accent-content: oklch(24% 0.05 80);
+  --color-neutral: oklch(34% 0.035 200);
+  --color-neutral-content: oklch(95% 0.015 172);
+  --color-info: oklch(72% 0.14 235);
+  --color-info-content: oklch(20% 0.04 240);
+  --color-success: oklch(74% 0.16 155);
+  --color-success-content: oklch(20% 0.04 155);
+  --color-warning: oklch(80% 0.15 80);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(68% 0.19 22);
+  --color-error-content: oklch(18% 0.04 25);
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 2rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* Layout hooks for the styles: `rows:` = brief items as one column of divided
+   rows instead of cards (纸刊); `trio:` = three columns on wide screens (薄荷). */
+@custom-variant rows (&:where([data-style="paper"] *));
+@custom-variant trio (&:where([data-style="mint"] *));
+
 /* Latin text uses self-hosted Inter / JetBrains Mono; Chinese falls through to
    the system font. The unicode-range leaves curly quotes, the em dash and the
    ellipsis to the Chinese font so they keep their full-width forms. */
@@ -96,6 +315,16 @@
     "Segoe UI Emoji", "Noto Color Emoji";
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "PingFang SC",
     "Noto Sans CJK SC", "Microsoft YaHei", monospace;
+  /* Headings; a style may point this at another stack. */
+  --font-display: var(--font-sans);
+}
+
+[data-style="paper"] {
+  --font-display: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN",
+    "Noto Serif SC", "Microsoft YaHei", serif;
+}
+[data-style="mono"] {
+  --font-display: var(--font-mono);
 }
 
 @layer base {

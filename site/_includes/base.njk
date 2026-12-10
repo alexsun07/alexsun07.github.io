@@ -11,7 +11,7 @@
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ site.base }}/feed.xml">
 <link rel="icon" href="{{ site.base }}/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{{ site.base }}/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style"),m=t==="light"||t==="dark"?t:"";if(s==="paper"||s==="mono"||s==="mint"){d.dataset.style=s;d.dataset.theme=s+"-"+(m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}else if(m)d.dataset.theme=m}catch(e){}</script>
 <link rel="stylesheet" href="{{ site.base }}/assets/css/app.css?v={{ build.v }}">
 {%- if hasMath %}
 <link rel="stylesheet" href="{{ site.base }}/assets/vendor/katex/katex.min.css">
@@ -19,9 +19,9 @@
 <script src="{{ site.base }}/assets/js/site.js?v={{ build.v }}" defer></script>
 </head>
 {%- macro navItems() %}
-  <li><a class="rounded-full font-medium" href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
+  <li><a class="rounded-field font-medium" href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
   {%- for t in reports.types %}
-  <li><a class="rounded-full font-medium" href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
+  <li><a class="rounded-field font-medium" href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
   {%- endfor %}
 {%- endmacro %}
 <body class="flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
@@ -29,19 +29,28 @@
 <header class="mx-auto w-full max-w-6xl px-4">
   <div class="navbar min-h-14 gap-2 px-0">
     <div class="navbar-start">
-      <a class="flex items-center gap-2 text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
+      <a class="flex items-center gap-2 font-display text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
         <svg class="size-7" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill-primary" width="24" height="24" rx="7"/><path class="stroke-primary-content" d="M7 8h10M7 12h10M7 16h6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
         <span>{{ site.title }}</span>
       </a>
     </div>
     <nav class="navbar-center hidden md:flex" aria-label="栏目">
-      <ul class="menu menu-horizontal gap-1 rounded-full border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
+      <ul class="menu menu-horizontal gap-1 rounded-field border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
     </nav>
     <div class="navbar-end gap-1">
-      <a class="btn btn-ghost btn-circle" href="{{ site.base }}/search/" aria-label="搜索" title="搜索">
+      <a class="btn btn-ghost btn-circle btn-sm sm:btn-md" href="{{ site.base }}/search/" aria-label="搜索" title="搜索">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       </a>
-      <button class="btn btn-ghost btn-circle" type="button" data-theme-toggle hidden>
+      <details class="dropdown dropdown-end" data-style-picker hidden>
+        <summary class="btn btn-ghost btn-sm gap-1 px-2 font-medium" aria-label="选择页面样式">样式<svg class="size-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="menu dropdown-content z-20 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2">
+          <li><button type="button" data-style-value="indigo"><span class="size-3 rounded-full" style="background:#4f46e5"></span>靛蓝<span class="text-xs opacity-60">卡片</span></button></li>
+          <li><button type="button" data-style-value="paper"><span class="size-3 rounded-full" style="background:#b8402a"></span>纸刊<span class="text-xs opacity-60">列表</span></button></li>
+          <li><button type="button" data-style-value="mono"><span class="size-3 rounded-full" style="background:#1f9d55"></span>终端<span class="text-xs opacity-60">方格</span></button></li>
+          <li><button type="button" data-style-value="mint"><span class="size-3 rounded-full" style="background:#2bb39b"></span>薄荷<span class="text-xs opacity-60">单栏</span></button></li>
+        </ul>
+      </details>
+      <button class="btn btn-ghost btn-circle btn-sm sm:btn-md" type="button" data-theme-toggle hidden>
         <svg class="size-5" data-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg>
         <svg class="size-5" data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
         <svg class="size-5" data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
@@ -49,7 +58,7 @@
     </div>
   </div>
   <nav class="pb-2 md:hidden" aria-label="栏目">
-    <ul class="menu menu-horizontal w-full flex-nowrap justify-between gap-1 rounded-full border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
+    <ul class="menu menu-horizontal w-full flex-nowrap justify-between gap-1 rounded-field border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
   </nav>
 </header>
 <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">

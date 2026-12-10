@@ -3,24 +3,44 @@
   const root = document.documentElement;
   const assets = new URL("..", document.currentScript.src); // …/assets/
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
-  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : dark.matches);
+  const read = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const write = (key, value) => {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch {}
+  };
+  const STYLES = ["indigo", "paper", "mono", "mint"]; // "indigo" is the default look
+  const storedStyle = () => (STYLES.includes(read("style")) ? read("style") : "indigo");
+  const isDark = () => (stored() === "auto" ? dark.matches : stored() === "dark");
 
   // ---- Theme: follow the system, or pin light / dark --------------------
   const toggle = document.querySelector("[data-theme-toggle]");
   const MODES = ["auto", "light", "dark"];
   const LABELS = { auto: "跟随系统", light: "浅色", dark: "深色" };
   const stored = () => {
-    try {
-      const v = localStorage.getItem("theme");
-      return v === "light" || v === "dark" ? v : "auto";
-    } catch {
-      return "auto";
-    }
+    const v = read("theme");
+    return v === "light" || v === "dark" ? v : "auto";
   };
   const themeListeners = [];
   const applyTheme = (mode) => {
-    if (mode === "auto") delete root.dataset.theme;
-    else root.dataset.theme = mode;
+    // The default style uses daisyUI's "light"/"dark" themes and can follow the
+    // system on its own; the other styles are "<style>-light" / "<style>-dark".
+    const style = storedStyle();
+    if (style === "indigo") {
+      delete root.dataset.style;
+      if (mode === "auto") delete root.dataset.theme;
+      else root.dataset.theme = mode;
+    } else {
+      root.dataset.style = style;
+      root.dataset.theme = `${style}-${isDark() ? "dark" : "light"}`;
+    }
     if (toggle) {
       toggle.dataset.mode = mode;
       const label = `主题：${LABELS[mode]}（点击切换）`;
@@ -34,15 +54,32 @@
     toggle.hidden = false;
     toggle.addEventListener("click", () => {
       const next = MODES[(MODES.indexOf(stored()) + 1) % MODES.length];
-      try {
-        if (next === "auto") localStorage.removeItem("theme");
-        else localStorage.setItem("theme", next);
-      } catch {}
+      write("theme", next === "auto" ? "" : next);
       applyTheme(next);
     });
   }
   applyTheme(stored());
   dark.addEventListener("change", () => applyTheme(stored()));
+
+  // ---- Style menu: pick one of the looks, remembered per browser ----------
+  const picker = document.querySelector("[data-style-picker]");
+  if (picker) {
+    const buttons = [...picker.querySelectorAll("[data-style-value]")];
+    const mark = () => buttons.forEach((b) => b.classList.toggle("menu-active", b.dataset.styleValue === storedStyle()));
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        write("style", b.dataset.styleValue === "indigo" ? "" : b.dataset.styleValue);
+        applyTheme(stored());
+        mark();
+        picker.open = false;
+      }),
+    );
+    document.addEventListener("click", (ev) => {
+      if (picker.open && !picker.contains(ev.target)) picker.open = false;
+    });
+    mark();
+    picker.hidden = false;
+  }
 
   // ---- Table of contents: highlight the section being read ---------------
   const toc = document.querySelector("[data-toc]");

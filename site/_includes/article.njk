@@ -4,25 +4,26 @@
 {%- set kind = doc.kind if doc else "brief" %}
 {%- set showToc = doc and kind == "detail" and doc.toc.length >= 4 %}
 {%- macro chevron(dir) %}<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ 'm14.5 6-6 6 6 6' if dir == 'prev' else 'm9.5 6 6 6-6 6' }}"/></svg>{% endmacro %}
-{%- set ghost = "border-0 bg-white/15 text-inherit" %}
+{%- set ghost = "border-0 bg-current/15 text-inherit" %}
+{%- set solid = "bg-neutral-content text-neutral" if kind == "detail" else "bg-primary-content text-primary" %}
 <article data-kind="{{ kind }}">
   <header class="mt-1">
     <div class="card relative overflow-hidden {{ 'bg-neutral text-neutral-content' if kind == 'detail' else 'bg-primary text-primary-content' }}">
-      <div class="pointer-events-none absolute -top-36 -right-28 size-96 rounded-full bg-white/10" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute right-24 -bottom-44 size-72 rounded-full border-[2.75rem] border-white/5" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -top-36 -right-28 size-96 rounded-full bg-current/10" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute right-24 -bottom-44 size-72 rounded-full border-[2.75rem] border-current/5" aria-hidden="true"></div>
       <div class="card-body relative gap-5 p-5 sm:gap-7 sm:p-9">
         <div class="flex items-center gap-2">
-          <a class="badge badge-lg border-0 bg-white font-semibold text-neutral" href="{{ site.base }}/{{ period.type }}/">{{ period.typeLabel }}</a>
+          <a class="badge badge-lg border-0 font-semibold {{ solid }}" href="{{ site.base }}/{{ period.type }}/">{{ period.typeLabel }}</a>
           <span class="badge badge-lg {{ ghost }}">{{ "详细报告" if kind == "detail" else "简报" }}</span>
           <div class="ml-auto flex items-center gap-2">
             {%- if entry.older %}
-            <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-white hover:text-neutral" href="{{ entry.older.url }}" rel="prev" title="上一期：{{ entry.older.label }}" aria-label="上一期：{{ entry.older.label }}">{{ chevron("prev") }}</a>
+            <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-current/30" href="{{ entry.older.url }}" rel="prev" title="上一期：{{ entry.older.label }}" aria-label="上一期：{{ entry.older.label }}">{{ chevron("prev") }}</a>
             {%- else %}
             <span class="btn btn-circle btn-sm {{ ghost }} pointer-events-none opacity-30" aria-hidden="true">{{ chevron("prev") }}</span>
             {%- endif %}
             <span class="hidden text-sm tabular-nums opacity-90 sm:inline">{{ period.label }}</span>
             {%- if entry.newer %}
-            <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-white hover:text-neutral" href="{{ entry.newer.url }}" rel="next" title="下一期：{{ entry.newer.label }}" aria-label="下一期：{{ entry.newer.label }}">{{ chevron("next") }}</a>
+            <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-current/30" href="{{ entry.newer.url }}" rel="next" title="下一期：{{ entry.newer.label }}" aria-label="下一期：{{ entry.newer.label }}">{{ chevron("next") }}</a>
             {%- else %}
             <span class="btn btn-circle btn-sm {{ ghost }} pointer-events-none opacity-30" aria-hidden="true">{{ chevron("next") }}</span>
             {%- endif %}
@@ -30,13 +31,13 @@
         </div>
         <div>
           <div class="flex items-end gap-3 sm:gap-4" aria-hidden="true">
-            <span class="text-7xl leading-[0.8] font-extrabold tracking-tighter tabular-nums sm:text-9xl sm:leading-[0.8]">{{ period.mark.big }}</span>
+            <span class="font-display text-7xl leading-[0.8] font-extrabold tracking-tighter tabular-nums sm:text-9xl sm:leading-[0.8]">{{ period.mark.big }}</span>
             <span class="grid pb-0.5 leading-tight">
-              <span class="text-2xl font-bold sm:text-3xl">{{ period.mark.unit }}</span>
+              <span class="font-display text-2xl font-bold sm:text-3xl">{{ period.mark.unit }}</span>
               <span class="text-sm opacity-80">{{ period.mark.small }}</span>
             </span>
           </div>
-          <h1 class="mt-5 text-lg leading-snug font-semibold text-balance sm:text-2xl">{% if doc %}{{ doc.title | nobreak | safe }}{% else %}{{ period.typeLabel }} · {{ period.label }}{% endif %}</h1>
+          <h1 class="mt-5 font-display text-lg leading-snug font-semibold text-balance sm:text-2xl">{% if doc %}{{ doc.title | nobreak | safe }}{% else %}{{ period.typeLabel }} · {{ period.label }}{% endif %}</h1>
         </div>
         {%- if doc %}
         <dl class="flex flex-wrap gap-2 text-sm">
@@ -58,7 +59,7 @@
       </div>
     </div>
     {%- if entry.tabs.length > 1 %}
-    <nav role="tablist" class="tabs tabs-box mt-3 w-fit max-w-full flex-nowrap overflow-x-auto bg-base-300/60" aria-label="本期报告">
+    <nav role="tablist" class="tabs tabs-box mt-3 w-fit max-w-full flex-nowrap overflow-x-auto bg-base-content/10" aria-label="本期报告">
       {%- for tab in entry.tabs %}
       <a role="tab" class="tab gap-1.5 font-medium whitespace-nowrap{% if tab.current %} tab-active{% endif %}" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{% if tab.kicker %}<span class="hidden text-xs opacity-60 sm:inline">{{ tab.kicker }}</span>{% endif %}{{ tab.label }}</a>
       {%- endfor %}
@@ -69,7 +70,7 @@
   {%- if not doc %}
   <div role="alert" class="alert mt-8">本期简报尚未生成，可以先阅读下面的详细报告。</div>
   {%- elif kind == "brief" %}
-  <div class="prose mt-8 max-w-none md:prose-lg">
+  <div class="prose mt-8 max-w-none prose-headings:font-display md:prose-lg">
 {{ doc.html | safe }}
   </div>
   {%- else %}
@@ -88,7 +89,7 @@
       </details>
       {%- endif %}
       <div class="card card-border border-base-300 bg-base-100">
-        <div class="prose max-w-none p-5 sm:p-10 md:prose-lg">
+        <div class="prose max-w-none p-5 prose-headings:font-display sm:p-10 md:prose-lg">
 {{ doc.html | safe }}
         </div>
       </div>
@@ -114,7 +115,7 @@
       <a class="card card-border border-base-300 bg-base-100 transition-colors hover:border-primary" href="{{ entry.briefUrl }}">
         <div class="card-body gap-1 p-5">
           <span class="text-xs font-semibold text-primary">简报</span>
-          <span class="card-title">返回本期简报</span>
+          <span class="card-title font-display">返回本期简报</span>
           <span class="text-sm text-base-content/60">{{ period.label }}</span>
         </div>
       </a>
@@ -123,7 +124,7 @@
       <a class="card card-border border-base-300 bg-base-100 transition-colors hover:border-primary" href="{{ o.url }}">
         <div class="card-body gap-1 p-5">
           <span class="text-xs font-semibold text-primary">详细报告</span>
-          <span class="card-title">{{ o.author }}</span>
+          <span class="card-title font-display">{{ o.author }}</span>
           <span class="text-sm text-base-content/60 tabular-nums">{% if o.model and o.writer %}{{ o.writer }} · {% endif %}{% if o.items %}{{ o.items }} 条 · {% endif %}约 {{ o.chars | num }} 字</span>
         </div>
       </a>
