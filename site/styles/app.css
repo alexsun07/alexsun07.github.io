@@ -13,178 +13,122 @@
 @source "../";
 @source "../../lib";
 
-/* Brand colours on top of daisyUI's built-in light and dark themes. */
+/* --------------------------------------------------------------------------
+   Four styles, picked from the 样式 menu. Each is a light/dark pair of daisyUI
+   themes plus a logo, a heading font and a way of laying out the brief.
+
+     暖纸 paper     (default)  themes "light" / "dark"
+     报头 masthead             themes "masthead-light" / "masthead-dark"
+     终端 terminal             themes "terminal-light" / "terminal-dark"
+     色块 block                themes "block-light" / "block-dark"
+
+   --logo-accent is the accent colour of the logo itself; --color-primary is a
+   slightly darker relative where it has to carry small text.
+   -------------------------------------------------------------------------- */
+
+/* 暖纸: warm paper, ink, one terracotta accent; serif headings, soft corners. */
 @plugin "daisyui/theme" {
   name: "light";
   default: true;
   color-scheme: light;
-  --color-base-100: oklch(100% 0 0);
-  --color-base-200: oklch(96.5% 0.006 275);
-  --color-base-300: oklch(91.5% 0.01 275);
-  --color-base-content: oklch(22% 0.02 275);
-  --color-primary: oklch(51% 0.24 277);
-  --color-primary-content: oklch(98% 0.01 277);
-  --color-secondary: oklch(60% 0.118 185);
-  --color-secondary-content: oklch(99% 0.01 185);
-  --color-accent: oklch(70% 0.17 55);
-  --color-accent-content: oklch(22% 0.05 55);
-  --color-neutral: oklch(21% 0.02 275);
-  --color-neutral-content: oklch(96% 0.005 275);
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
-  --radius-box: 1.5rem;
+  --color-base-100: #faf9f5;
+  --color-base-200: #f0eee6;
+  --color-base-300: #e0dccf;
+  --color-base-content: #1f1e1b;
+  --color-primary: #ad5230;
+  --color-primary-content: #fbf9f4;
+  --color-secondary: #47658a;
+  --color-secondary-content: #f7f9fb;
+  --color-accent: #5b6a3a;
+  --color-accent-content: #faf9f5;
+  --color-neutral: #1f1e1b;
+  --color-neutral-content: #f0eee6;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
   --depth: 0;
   --noise: 0;
+  --logo-accent: #d97757;
 }
 @plugin "daisyui/theme" {
   name: "dark";
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: oklch(23% 0.018 275);
-  --color-base-200: oklch(17.5% 0.016 275);
-  --color-base-300: oklch(30% 0.02 275);
-  --color-base-content: oklch(93% 0.008 275);
-  --color-primary: oklch(58% 0.22 277);
-  --color-primary-content: oklch(98% 0.01 277);
-  --color-secondary: oklch(74% 0.12 185);
-  --color-secondary-content: oklch(20% 0.04 185);
-  --color-accent: oklch(78% 0.15 65);
-  --color-accent-content: oklch(22% 0.05 55);
-  --color-neutral: oklch(30% 0.025 275);
-  --color-neutral-content: oklch(95% 0.005 275);
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
-  --radius-box: 1.5rem;
-  --depth: 0;
-  --noise: 0;
-}
-
-
-/* Extra styles offered by the 样式 menu. Each is a light/dark pair of themes;
-   the names are "<style>-light" and "<style>-dark". */
-
-/* 纸刊: warm paper, vermilion, serif headings, small radii. */
-@plugin "daisyui/theme" {
-  name: "paper-light";
-  default: false;
-  prefersdark: false;
-  color-scheme: light;
-  --color-base-100: oklch(98.6% 0.012 85);
-  --color-base-200: oklch(95.6% 0.022 85);
-  --color-base-300: oklch(86.5% 0.03 80);
-  --color-base-content: oklch(24% 0.02 60);
-  --color-primary: oklch(50% 0.175 30);
-  --color-primary-content: oklch(98% 0.015 85);
-  --color-secondary: oklch(45% 0.08 205);
-  --color-secondary-content: oklch(98% 0.01 205);
-  --color-accent: oklch(64% 0.13 75);
-  --color-accent-content: oklch(22% 0.04 75);
-  --color-neutral: oklch(26% 0.02 60);
-  --color-neutral-content: oklch(95% 0.02 85);
-  --color-info: oklch(62% 0.15 240);
-  --color-info-content: oklch(98% 0.01 240);
-  --color-success: oklch(60% 0.15 155);
-  --color-success-content: oklch(98% 0.01 155);
-  --color-warning: oklch(72% 0.16 75);
-  --color-warning-content: oklch(22% 0.05 75);
-  --color-error: oklch(58% 0.21 25);
-  --color-error-content: oklch(98% 0.01 25);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.25rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --color-base-100: #2a2925;
+  --color-base-200: #1f1e1b;
+  --color-base-300: #403e37;
+  --color-base-content: #f0eee6;
+  --color-primary: #e08a6d;
+  --color-primary-content: #1f1e1b;
+  --color-secondary: #9db8d3;
+  --color-secondary-content: #1b2633;
+  --color-accent: #adba84;
+  --color-accent-content: #20251a;
+  --color-neutral: #403e37;
+  --color-neutral-content: #f0eee6;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
-}
-@plugin "daisyui/theme" {
-  name: "paper-dark";
-  default: false;
-  prefersdark: false;
-  color-scheme: dark;
-  --color-base-100: oklch(24.5% 0.012 70);
-  --color-base-200: oklch(19.5% 0.012 70);
-  --color-base-300: oklch(34% 0.016 70);
-  --color-base-content: oklch(91% 0.02 85);
-  --color-primary: oklch(66% 0.17 32);
-  --color-primary-content: oklch(17% 0.03 30);
-  --color-secondary: oklch(74% 0.08 205);
-  --color-secondary-content: oklch(20% 0.03 205);
-  --color-accent: oklch(78% 0.12 80);
-  --color-accent-content: oklch(22% 0.04 75);
-  --color-neutral: oklch(33% 0.016 70);
-  --color-neutral-content: oklch(93% 0.02 85);
-  --color-info: oklch(72% 0.14 235);
-  --color-info-content: oklch(20% 0.04 240);
-  --color-success: oklch(74% 0.16 155);
-  --color-success-content: oklch(20% 0.04 155);
-  --color-warning: oklch(80% 0.15 80);
-  --color-warning-content: oklch(22% 0.05 75);
-  --color-error: oklch(68% 0.19 22);
-  --color-error-content: oklch(18% 0.04 25);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.25rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
+  --logo-accent: #e08a6d;
 }
 
-/* 终端: black and white with terminal green, monospace headings, square, 2px lines. */
+/* 报头: newsprint, black ink, a red full stop; high-contrast serif, square corners, ruled lines. */
 @plugin "daisyui/theme" {
-  name: "mono-light";
+  name: "masthead-light";
   default: false;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: oklch(100% 0 0);
-  --color-base-200: oklch(96.5% 0.003 140);
-  --color-base-300: oklch(24% 0.005 140);
-  --color-base-content: oklch(18% 0.005 140);
-  --color-primary: oklch(47% 0.15 150);
-  --color-primary-content: oklch(98% 0.02 150);
-  --color-secondary: oklch(52% 0.2 290);
-  --color-secondary-content: oklch(98% 0.01 290);
-  --color-accent: oklch(62% 0.19 45);
-  --color-accent-content: oklch(98% 0.01 45);
-  --color-neutral: oklch(18% 0.005 140);
-  --color-neutral-content: oklch(97% 0.003 140);
-  --color-info: oklch(62% 0.15 240);
+  --color-base-100: #fbf8f1;
+  --color-base-200: #f6f2e8;
+  --color-base-300: #d6cfbd;
+  --color-base-content: #141414;
+  --color-primary: #b3261e;
+  --color-primary-content: #fbf8f1;
+  --color-secondary: #3d3a34;
+  --color-secondary-content: #f6f2e8;
+  --color-accent: #7a5d12;
+  --color-accent-content: #fbf8f1;
+  --color-neutral: #141414;
+  --color-neutral-content: #f6f2e8;
+  --color-info: oklch(55% 0.13 240);
   --color-info-content: oklch(98% 0.01 240);
-  --color-success: oklch(60% 0.15 155);
+  --color-success: oklch(52% 0.13 155);
   --color-success-content: oklch(98% 0.01 155);
-  --color-warning: oklch(72% 0.16 75);
+  --color-warning: oklch(70% 0.15 75);
   --color-warning-content: oklch(22% 0.05 75);
-  --color-error: oklch(58% 0.21 25);
+  --color-error: oklch(52% 0.2 25);
   --color-error-content: oklch(98% 0.01 25);
   --radius-selector: 0rem;
   --radius-field: 0rem;
   --radius-box: 0rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
-  --border: 2px;
+  --border: 1px;
   --depth: 0;
   --noise: 0;
+  --logo-accent: #b3261e;
 }
 @plugin "daisyui/theme" {
-  name: "mono-dark";
+  name: "masthead-dark";
   default: false;
   prefersdark: false;
   color-scheme: dark;
-  --color-base-100: oklch(17% 0.004 140);
-  --color-base-200: oklch(11% 0.004 140);
-  --color-base-300: oklch(80% 0.01 140);
-  --color-base-content: oklch(94% 0.01 140);
-  --color-primary: oklch(86% 0.23 142);
-  --color-primary-content: oklch(18% 0.06 142);
-  --color-secondary: oklch(80% 0.12 290);
-  --color-secondary-content: oklch(18% 0.05 290);
-  --color-accent: oklch(80% 0.15 60);
-  --color-accent-content: oklch(20% 0.05 60);
-  --color-neutral: oklch(90% 0.01 140);
-  --color-neutral-content: oklch(15% 0.004 140);
+  --color-base-100: #1e1d1a;
+  --color-base-200: #141414;
+  --color-base-300: #45423b;
+  --color-base-content: #f6f2e8;
+  --color-primary: #e5584c;
+  --color-primary-content: #141414;
+  --color-secondary: #cfc9ba;
+  --color-secondary-content: #141414;
+  --color-accent: #d6b45c;
+  --color-accent-content: #1d1705;
+  --color-neutral: #3a3833;
+  --color-neutral-content: #f6f2e8;
   --color-info: oklch(72% 0.14 235);
   --color-info-content: oklch(20% 0.04 240);
   --color-success: oklch(74% 0.16 155);
@@ -198,88 +142,158 @@
   --radius-box: 0rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
-  --border: 2px;
+  --border: 1px;
   --depth: 0;
   --noise: 0;
+  --logo-accent: #e5584c;
 }
 
-/* 薄荷: airy mint and violet, fully rounded, soft depth. */
+/* 终端: a terminal window; monospace headings, prompt green, square corners, hairlines. */
 @plugin "daisyui/theme" {
-  name: "mint-light";
+  name: "terminal-light";
   default: false;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: oklch(100% 0 0);
-  --color-base-200: oklch(97% 0.016 172);
-  --color-base-300: oklch(91% 0.032 172);
-  --color-base-content: oklch(26% 0.03 200);
-  --color-primary: oklch(58% 0.125 172);
-  --color-primary-content: oklch(99% 0.01 172);
-  --color-secondary: oklch(58% 0.19 300);
-  --color-secondary-content: oklch(98% 0.01 300);
-  --color-accent: oklch(76% 0.15 80);
-  --color-accent-content: oklch(24% 0.05 80);
-  --color-neutral: oklch(28% 0.04 200);
-  --color-neutral-content: oklch(96% 0.015 172);
-  --color-info: oklch(62% 0.15 240);
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f8fa;
+  --color-base-300: #d0d7de;
+  --color-base-content: #1f2328;
+  --color-primary: #1a7f37;
+  --color-primary-content: #ffffff;
+  --color-secondary: #8250df;
+  --color-secondary-content: #ffffff;
+  --color-accent: #9a6700;
+  --color-accent-content: #ffffff;
+  --color-neutral: #24292f;
+  --color-neutral-content: #f6f8fa;
+  --color-info: oklch(55% 0.15 250);
   --color-info-content: oklch(98% 0.01 240);
-  --color-success: oklch(60% 0.15 155);
+  --color-success: oklch(55% 0.15 150);
   --color-success-content: oklch(98% 0.01 155);
-  --color-warning: oklch(72% 0.16 75);
+  --color-warning: oklch(70% 0.15 75);
   --color-warning-content: oklch(22% 0.05 75);
-  --color-error: oklch(58% 0.21 25);
+  --color-error: oklch(55% 0.21 25);
   --color-error-content: oklch(98% 0.01 25);
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
-  --radius-box: 2rem;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 1;
+  --depth: 0;
   --noise: 0;
+  --logo-accent: #1a7f37;
 }
 @plugin "daisyui/theme" {
-  name: "mint-dark";
+  name: "terminal-dark";
   default: false;
   prefersdark: false;
   color-scheme: dark;
-  --color-base-100: oklch(25.5% 0.026 200);
-  --color-base-200: oklch(20% 0.026 200);
-  --color-base-300: oklch(33% 0.032 200);
-  --color-base-content: oklch(94% 0.016 172);
-  --color-primary: oklch(77% 0.13 172);
-  --color-primary-content: oklch(18% 0.04 172);
-  --color-secondary: oklch(76% 0.14 300);
-  --color-secondary-content: oklch(18% 0.05 300);
-  --color-accent: oklch(80% 0.14 80);
-  --color-accent-content: oklch(24% 0.05 80);
-  --color-neutral: oklch(34% 0.035 200);
-  --color-neutral-content: oklch(95% 0.015 172);
-  --color-info: oklch(72% 0.14 235);
+  --color-base-100: #161b22;
+  --color-base-200: #0d1117;
+  --color-base-300: #30363d;
+  --color-base-content: #e6edf3;
+  --color-primary: #3fb950;
+  --color-primary-content: #0d1117;
+  --color-secondary: #a371f7;
+  --color-secondary-content: #0d1117;
+  --color-accent: #d29922;
+  --color-accent-content: #0d1117;
+  --color-neutral: #21262d;
+  --color-neutral-content: #e6edf3;
+  --color-info: oklch(72% 0.14 245);
   --color-info-content: oklch(20% 0.04 240);
-  --color-success: oklch(74% 0.16 155);
+  --color-success: oklch(74% 0.16 150);
   --color-success-content: oklch(20% 0.04 155);
   --color-warning: oklch(80% 0.15 80);
   --color-warning-content: oklch(22% 0.05 75);
   --color-error: oklch(68% 0.19 22);
   --color-error-content: oklch(18% 0.04 25);
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
-  --radius-box: 2rem;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 1;
+  --depth: 0;
   --noise: 0;
+  --logo-accent: #3fb950;
 }
 
-/* Layout hooks for the styles: `rows:` = brief items as one column of divided
-   rows instead of cards (纸刊); `trio:` = three columns on wide screens (薄荷). */
-@custom-variant rows (&:where([data-style="paper"] *));
-@custom-variant trio (&:where([data-style="mint"] *));
+/* 色块: white, black and one red; very bold grotesque, black outlines, hard shadows. */
+@plugin "daisyui/theme" {
+  name: "block-light";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f3f3f0;
+  --color-base-300: #0b0b0b;
+  --color-base-content: #0b0b0b;
+  --color-primary: #e8341c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0b0b0b;
+  --color-secondary-content: #ffffff;
+  --color-accent: #5c5c5c;
+  --color-accent-content: #ffffff;
+  --color-neutral: #0b0b0b;
+  --color-neutral-content: #ffffff;
+  --color-info: oklch(55% 0.17 255);
+  --color-info-content: oklch(98% 0.01 240);
+  --color-success: oklch(55% 0.15 150);
+  --color-success-content: oklch(98% 0.01 155);
+  --color-warning: oklch(78% 0.16 85);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(55% 0.22 27);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+  --logo-accent: #e8341c;
+}
+@plugin "daisyui/theme" {
+  name: "block-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: #171717;
+  --color-base-200: #0b0b0b;
+  --color-base-300: #f3f3f0;
+  --color-base-content: #ffffff;
+  --color-primary: #ff4a30;
+  --color-primary-content: #ffffff;
+  --color-secondary: #ffffff;
+  --color-secondary-content: #0b0b0b;
+  --color-accent: #a8a8a8;
+  --color-accent-content: #0b0b0b;
+  --color-neutral: #262626;
+  --color-neutral-content: #ffffff;
+  --color-info: oklch(72% 0.14 245);
+  --color-info-content: oklch(20% 0.04 240);
+  --color-success: oklch(74% 0.16 150);
+  --color-success-content: oklch(20% 0.04 155);
+  --color-warning: oklch(82% 0.16 88);
+  --color-warning-content: oklch(22% 0.05 75);
+  --color-error: oklch(68% 0.2 25);
+  --color-error-content: oklch(18% 0.04 25);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+  --logo-accent: #ff4a30;
+}
 
-/* Latin text uses self-hosted Inter / JetBrains Mono; Chinese falls through to
-   the system font. The unicode-range leaves curly quotes, the em dash and the
+/* Fonts are self-hosted and cover Latin only; Chinese falls through to the
+   system font. The unicode-range leaves curly quotes, the em dash and the
    ellipsis to the Chinese font so they keep their full-width forms. */
 @font-face {
   font-family: "Inter Variable";
@@ -308,6 +322,52 @@
   unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
     U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2190-2193, U+2212, U+2215;
 }
+/* Heading and reading faces of the styles; each is fetched only by the style that uses it. */
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/newsreader-latin-opsz-italic.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Playfair Display Variable";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/playfair-display-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Playfair Display Variable";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-tight-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2010-2013, U+2022,
+    U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
 
 @theme {
   --font-sans: "Inter Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC",
@@ -315,16 +375,63 @@
     "Segoe UI Emoji", "Noto Color Emoji";
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "PingFang SC",
     "Noto Sans CJK SC", "Microsoft YaHei", monospace;
-  /* Headings; a style may point this at another stack. */
-  --font-display: var(--font-sans);
+  /* Headings; each style points this at its own face. */
+  --font-display: "Newsreader Variable", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC",
+    "Source Han Serif CN", "Noto Serif SC", "Microsoft YaHei", serif;
 }
 
-[data-style="paper"] {
-  --font-display: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN",
-    "Noto Serif SC", "Microsoft YaHei", serif;
+/* Per-style settings. --logo-fs is the size of the logo in the header, in the
+   units of its font size; --k0…--k3 say how many times larger it is drawn on
+   the pages that open with it, from the narrowest screens up. */
+:root {
+  --cjk-serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "Noto Serif SC",
+    "Microsoft YaHei", serif;
+  --display-weight: 600;
+  --logo-fs: 1.6rem;
+  --logo-hem: 0.826;
+  --k0: 1.62;
+  --k1: 1.86;
+  --k2: 3.2;
+  --k3: 4;
+  --wm-top: 1.5rem;
 }
-[data-style="mono"] {
+[data-style="masthead"] {
+  --font-display: "Playfair Display Variable", var(--cjk-serif);
+  --font-sans: "Newsreader Variable", var(--cjk-serif);
+  --display-weight: 800;
+  --logo-fs: 1.5rem;
+  --logo-hem: 0.929;
+  --k0: 1.9;
+  --k1: 2.2;
+  --k2: 3.6;
+  --k3: 4.6;
+  --wm-top: 3.75rem;
+}
+[data-style="terminal"] {
   --font-display: var(--font-mono);
+  --display-weight: 700;
+  --logo-fs: 1.25rem;
+  --logo-hem: 1.08;
+  --k0: 1.7;
+  --k1: 1.95;
+  --k2: 3.2;
+  --k3: 4.1;
+  --wm-top: 1.5rem;
+}
+[data-style="block"] {
+  --font-display: "Inter Tight Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC",
+    "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display-weight: 800;
+  --logo-fs: 1.35rem;
+  --logo-hem: 1.215;
+  --k0: 2.05;
+  --k1: 2.4;
+  --k2: 3.8;
+  --k3: 4.8;
+  --wm-top: 1.5rem;
+}
+.font-display {
+  font-weight: var(--display-weight);
 }
 
 @layer base {
@@ -479,60 +586,101 @@
       transform: translateY(2rem);
     }
   }
-  html.js:not(.arrived) .aurora > * {
-    animation: aurora-in 1.6s ease-out both;
+  html.js:not(.arrived) .wm-tag,
+  html.js:not(.arrived) .wm-kicker {
+    animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s both;
   }
-  @keyframes aurora-in {
-    from {
-      opacity: 0;
-      transform: scale(0.6);
-    }
-  }
-  html.js:not(.arrived) .wm-c > span {
-    animation: wm-rise 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i) * 55ms + 60ms);
-  }
-  @keyframes wm-rise {
-    from {
-      opacity: 0;
-      transform: translateY(110%) rotate(9deg);
-    }
-  }
-  html.js:not(.arrived) .wm-tag {
-    animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both;
-  }
-
 }
 
 /* --------------------------------------------------------------------------
-   Wordmark. On pages that open with it, "AI News Feed" is set large under the
-   header. It is part of the sticky header and is drawn at full size, then
-   scaled down into the brand slot beside the logo as the page scrolls, while
-   "News" folds away so the compact form reads "AI Feed":
-   scroll-linked where the browser supports it, otherwise a short transition
-   once the page has moved (class "docked", set by site.js). Without
-   JavaScript the title is ordinary text that scrolls away.
+   Logo. Each style has its own, drawn as SVG outlines (site/_includes/logos.njk,
+   generated from the font files), so it never waits for a web font. All four
+   are in the page; only the one of the active style is shown. Colours come
+   from the theme: ink is the text colour, the accent is --logo-accent.
+   -------------------------------------------------------------------------- */
+
+.lg {
+  display: none;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+:root:not([data-style]) .lg-paper,
+[data-style="masthead"] .lg-masthead,
+[data-style="terminal"] .lg-terminal,
+[data-style="block"] .lg-block {
+  display: block;
+}
+.lg-ac {
+  fill: var(--logo-accent, var(--color-primary));
+}
+.lg-acs {
+  stroke: var(--logo-accent, var(--color-primary));
+}
+.lg-mu {
+  opacity: 0.45;
+}
+.lg-alt {
+  opacity: 0;
+}
+:root {
+  --logo-h: calc(var(--logo-fs) * var(--logo-hem));
+}
+.brand-logo {
+  display: block;
+  height: var(--logo-h);
+}
+
+/* --------------------------------------------------------------------------
+   Wordmark. On pages that open with it, the long logo ("AI News Feed") is set
+   large under the header. It belongs to the sticky header: as the page
+   scrolls it shrinks into the brand slot, scroll-linked where the browser
+   supports that and as a short transition elsewhere.
+
+   As soon as the page has moved (class "docked", set by site.js) the name
+   shortens to "AI Feed": the letters of "News" are drawn one after another
+   into the gap behind "AI" and vanish, and "Feed" closes up. Scrolling back to
+   the top plays it in reverse, and it plays once on arrival. In the terminal
+   style the letters are deleted and typed instead; in the masthead style the
+   italic passes from "News" to "Feed".
+
+   Without JavaScript the header shows the short logo and the title is
+   ordinary text.
    -------------------------------------------------------------------------- */
 
 :root {
-  --wm-k: 2.7; /* large size as a multiple of the header brand size (1.125rem) */
-  --wm-docked: translate(2.25rem, -2.3125rem) scale(calc(1 / var(--wm-k)));
+  --wm-k: var(--k0);
+  --wm-h: calc(var(--logo-h) * var(--wm-k));
+  --wm-docked: translate(0, calc(-1.75rem - var(--logo-h) / 2 - var(--wm-top))) scale(calc(1 / var(--wm-k)));
+}
+@media (width >= 22.5rem) {
+  :root {
+    --wm-k: var(--k1);
+  }
 }
 @media (width >= 40rem) {
   :root {
-    --wm-k: 3.9;
+    --wm-k: var(--k2);
   }
 }
 @media (width >= 64rem) {
   :root {
-    --wm-k: 5.2;
+    --wm-k: var(--k3);
   }
 }
 .wm {
   display: none;
 }
 .wm-stage {
-  min-height: calc(1.125rem * var(--wm-k) * 1.22 + 3.5rem);
+  position: relative;
+  padding-top: 1.5rem;
+  padding-bottom: 1.25rem;
+}
+.wm-kicker {
+  display: none;
+}
+html.js .wm-stage {
+  padding-top: calc(var(--wm-top) + var(--wm-h) + 0.9rem);
 }
 html.js .wm-static {
   display: none;
@@ -542,138 +690,327 @@ html.js .wm-slot {
 }
 html.js .wm {
   position: absolute;
-  top: 100%;
+  top: calc(100% + var(--wm-top));
   left: 1rem;
   display: block;
-  font-size: calc(1.125rem * var(--wm-k));
-  line-height: 1;
-  white-space: nowrap;
+  height: var(--wm-h);
+  max-width: calc(100% - 2rem);
   transform-origin: 0 0;
   pointer-events: none;
 }
-.wm-line {
-  display: block;
-}
-.wm-c {
-  display: inline-block;
-  overflow: clip;
-  overflow-clip-margin: 0.08em;
-  vertical-align: bottom;
-}
-.wm-c > span {
-  display: inline-block;
-}
-.wm-gap {
-  display: inline-block;
-  width: 0.24em;
-}
-/* --wm-news is the width of "News " in em; site.js measures it once the font
-   has loaded, the value here is a close estimate. */
-.wm {
-  --wm-news: 2.72em;
-}
-.wm-news,
-.wm-feed {
-  display: inline-block;
-  transform-origin: 0 50%;
-}
-.wm-rule {
-  display: block;
-  width: 100%;
-  height: 0.055em;
-  margin-top: 0.14em;
-  border-radius: 1em;
-  transform-origin: left;
+.wm .lg {
+  max-width: 100%;
 }
 @supports (animation-timeline: scroll()) {
   html.js .wm {
     animation: wm-dock linear both;
     animation-timeline: scroll(root);
-    animation-range: 0 calc(1.125rem * var(--wm-k) + 2.5rem);
-  }
-  html.js .wm-rule {
-    animation: wm-rule-out linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 3rem;
-  }
-  html.js .wm-news {
-    animation: wm-news-out linear both;
-    animation-timeline: scroll(root);
-    animation-range: 1rem calc(1.125rem * var(--wm-k) + 2.5rem);
-  }
-  html.js .wm-feed {
-    animation: wm-feed-in linear both;
-    animation-timeline: scroll(root);
-    animation-range: 1rem calc(1.125rem * var(--wm-k) + 2.5rem);
+    animation-range: 0 calc(var(--wm-h) + var(--wm-top) + 2rem);
   }
 }
 @supports not (animation-timeline: scroll()) {
   html.js .wm {
-    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  html.js .wm-rule {
-    transition: opacity 0.25s;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   html.js.docked .wm {
     transform: var(--wm-docked);
   }
-  html.js.docked .wm-rule {
-    opacity: 0;
-  }
-  html.js .wm-news,
-  html.js .wm-feed {
-    transition:
-      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-      opacity 0.2s;
-  }
-  html.js.docked .wm-news {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-  html.js.docked .wm-feed {
-    transform: translateX(calc(-1 * var(--wm-news)));
-  }
 }
 @keyframes wm-dock {
-  /* Slide clear of the logo first, then finish shrinking into the slot. */
-  55% {
-    transform: translate(2.25rem, calc(-2.3125rem * 0.5)) scale(calc(1 - (1 - 1 / var(--wm-k)) * 0.58));
-  }
   to {
     transform: var(--wm-docked);
   }
 }
-@keyframes wm-news-out {
-  45% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-    transform: scaleX(0);
-  }
+
+/* Long name → short name. Lengths inside the logos are in the units of their
+   own drawing (a font size of 100), which is what `px` means on SVG shapes. */
+.lg-n {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
 }
-@keyframes wm-feed-in {
-  to {
-    transform: translateX(calc(-1 * var(--wm-news)));
-  }
+html.docked .lg-n {
+  opacity: 0;
+  transform: translateX(-9px) scaleX(0.1);
 }
-@keyframes wm-rule-out {
-  to {
+html.docked .lg-f {
+  transform: translateX(calc(var(--dx) * -1px));
+}
+html.docked .lg-swap {
+  opacity: 0;
+}
+html.docked .lg-alt {
+  opacity: 1;
+}
+html.docked .lg-terminal .lg-n {
+  transform: none;
+}
+.lg-cur {
+  animation: lg-blink 1.1s steps(1) infinite;
+}
+@keyframes lg-blink {
+  50% {
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.js:not(.arrived) .wm-rule {
-    scale: 0 1;
-    animation:
-      wm-rule-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s forwards,
-      wm-rule-out linear both;
-    animation-timeline: auto, scroll(root);
-    animation-range: normal, 0 3rem;
+  /* Opening up again: "Feed" makes room first, then the letters grow back from left to right. */
+  .lg-n {
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.11s + var(--i) * 42ms),
+      opacity 0.12s linear calc(0.11s + var(--i) * 42ms);
   }
-  @keyframes wm-rule-in {
-    to {
-      scale: 1 1;
+  .lg-f {
+    transition:
+      transform 0.42s cubic-bezier(0.25, 0.75, 0.2, 1),
+      opacity 0.14s linear 0.16s;
+  }
+  .lg-alt {
+    transition:
+      transform 0.42s cubic-bezier(0.25, 0.75, 0.2, 1),
+      opacity 0.1s linear 0.05s;
+  }
+  /* Shortening: starting with the one next to "Feed", each letter is squeezed
+     towards its left edge and gone before "Feed" arrives over it. */
+  html.docked .lg-n {
+    transition:
+      transform 0.16s cubic-bezier(0.5, 0, 0.9, 0.5) calc((3 - var(--i)) * 30ms),
+      opacity 0.08s linear calc(0.05s + (3 - var(--i)) * 30ms);
+  }
+  html.docked .lg-f {
+    transition:
+      transform 0.4s cubic-bezier(0.45, 0.2, 0.2, 1) 0.09s,
+      opacity 0.1s linear 0.1s;
+  }
+  html.docked .lg-alt {
+    transition:
+      transform 0.4s cubic-bezier(0.45, 0.2, 0.2, 1) 0.09s,
+      opacity 0.14s linear 0.2s;
+  }
+  /* Terminal: characters are deleted from the right and typed from the left,
+     one step per character, and "feed" moves over by one character each time. */
+  .lg-terminal .lg-n {
+    transition: opacity 0s linear calc(var(--i) * 60ms);
+  }
+  .lg-terminal .lg-f,
+  html.docked .lg-terminal .lg-f {
+    transition: transform 0.3s steps(5, jump-start);
+  }
+  html.docked .lg-terminal .lg-n {
+    transition: opacity 0s linear calc((4 - var(--i)) * 60ms);
+  }
+
+  /* On arrival the name opens from the short form once. */
+  html.js:not(.arrived) .wm .lg {
+    animation: lg-fade 0.5s ease-out backwards;
+  }
+  html.js:not(.arrived) .wm .lg-n {
+    animation: lg-n-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.78s + var(--i) * 45ms) backwards;
+  }
+  html.js:not(.arrived) .wm .lg-f {
+    animation: lg-f-in 0.5s cubic-bezier(0.25, 0.75, 0.2, 1) 0.65s backwards;
+  }
+  html.js:not(.arrived) .wm .lg-swap {
+    animation-name: lg-f-in, lg-hide;
+  }
+  html.js:not(.arrived) .wm .lg-alt {
+    animation-name: lg-f-in, lg-show;
+  }
+  html.js:not(.arrived) .wm .lg-terminal .lg-n {
+    animation: lg-hide 0s linear calc(0.75s + var(--i) * 70ms) backwards;
+  }
+  html.js:not(.arrived) .wm .lg-terminal .lg-f {
+    animation: lg-f-in 0.35s steps(5, jump-start) 0.75s backwards;
+  }
+  @keyframes lg-fade {
+    from {
+      opacity: 0;
     }
   }
+  @keyframes lg-n-in {
+    from {
+      opacity: 0;
+      transform: translateX(-9px) scaleX(0.1);
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+  @keyframes lg-f-in {
+    from {
+      transform: translateX(calc(var(--dx) * -1px));
+    }
+  }
+  @keyframes lg-hide {
+    from {
+      opacity: 0;
+    }
+    60% {
+      opacity: 0;
+    }
+  }
+  @keyframes lg-show {
+    from {
+      opacity: 1;
+    }
+    60% {
+      opacity: 0;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   What each style changes beyond colours, corners and fonts.
+   -------------------------------------------------------------------------- */
+
+/* 报头: ruled nameplate, the brief set in two newspaper columns, centred section heads. */
+[data-style="masthead"] .vt-header {
+  border-bottom: 1px solid var(--color-base-content);
+}
+[data-style="masthead"] .wm-stage::before,
+[data-style="masthead"] .wm-stage::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  left: 1rem;
+  height: 7px;
+  border: solid currentColor;
+}
+[data-style="masthead"] .wm-stage::before {
+  top: 0.9rem;
+  border-width: 3px 0 1px;
+}
+[data-style="masthead"] .wm-stage::after {
+  bottom: 0;
+  border-width: 1px 0 3px;
+}
+[data-style="masthead"] .wm-stage {
+  padding-bottom: 1.75rem;
+}
+[data-style="masthead"] .wm-kicker {
+  position: absolute;
+  top: 2rem;
+  left: 1rem;
+  display: block;
+  font: 500 0.6875rem/1 "Inter Variable", system-ui, sans-serif;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+html:not(.js)[data-style="masthead"] .wm-stage {
+  padding-top: 3.6rem;
+}
+[data-style="masthead"] .sec > h2 {
+  justify-content: center;
+  padding-block: 0.5rem;
+  border-top: 3px double var(--color-base-content);
+  border-bottom: 1px solid var(--color-base-content);
+  font-size: 1.125rem;
+  letter-spacing: 0.3em;
+}
+[data-style="masthead"] .sec > h2 > .status,
+[data-style="masthead"] .sec > h2 > .h-px {
+  display: none;
+}
+@media (width >= 48rem) {
+  [data-style="masthead"] .items {
+    display: block;
+    columns: 2;
+    column-gap: 3rem;
+    column-rule: 1px solid var(--color-base-300);
+  }
+}
+[data-style="masthead"] .items {
+  row-gap: 0;
+}
+[data-style="masthead"] .item.card {
+  break-inside: avoid;
+  border: 0;
+  border-bottom: 1px solid var(--color-base-300);
+  background: none;
+  box-shadow: none;
+}
+[data-style="masthead"] .item.card > .card-body {
+  padding: 1.25rem 0 1.5rem;
+}
+[data-style="masthead"] .item.featured {
+  column-span: all;
+  border-bottom: 1px solid var(--color-base-content);
+}
+[data-style="masthead"] .item.featured h3 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
+  line-height: 1.25;
+}
+
+/* 终端: prompts and hashes in front of things, monospace for everything that is not running text. */
+[data-style="terminal"] .vt-header {
+  border-bottom: 1px solid var(--color-base-300);
+}
+[data-style="terminal"] :is(.menu, .btn, .badge, .tabs, .wm-tag, dl) {
+  font-family: var(--font-mono);
+}
+[data-style="terminal"] .wm-tag::before {
+  content: "# ";
+  color: var(--color-primary);
+}
+[data-style="terminal"] .sec > h2::before {
+  content: "##";
+  color: var(--color-primary);
+}
+[data-style="terminal"] .sec > h2 > .status {
+  display: none;
+}
+[data-style="terminal"] .item.card:hover {
+  border-color: var(--color-primary);
+  box-shadow: none;
+}
+[data-style="terminal"] .item.featured {
+  border: 1px solid var(--color-primary);
+}
+
+/* 色块: black outlines and hard shadows, three columns on wide screens. */
+[data-style="block"] .vt-header {
+  border-bottom: 2px solid var(--color-base-content);
+}
+[data-style="block"] .card {
+  border: 2px solid var(--color-base-content);
+  box-shadow: 0.3rem 0.3rem 0 var(--color-base-content);
+}
+[data-style="block"] :is(a.card, .card:has(a)):hover {
+  border-color: var(--color-base-content);
+  box-shadow: 0.5rem 0.5rem 0 var(--color-base-content);
+  translate: -0.1rem -0.1rem;
+}
+[data-style="block"] .item.featured {
+  border-top-width: 0.5rem;
+  border-top-color: var(--color-primary);
+  background: var(--color-base-100);
+}
+[data-style="block"] .items {
+  gap: 1.5rem;
+}
+@media (width >= 64rem) {
+  [data-style="block"] .items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-style="block"] .item.featured {
+    grid-column: 1 / -1;
+  }
+}
+[data-style="block"] .sec > h2 {
+  padding-bottom: 0.5rem;
+  border-bottom: 4px solid var(--color-base-content);
+  text-transform: uppercase;
+}
+[data-style="block"] .sec > h2 > .status {
+  border-radius: 0;
+}
+[data-style="block"] .sec > h2 > .h-px {
+  display: none;
+}
+[data-style="block"] .btn-primary:not(.btn-soft),
+[data-style="block"] ul.menu-horizontal {
+  box-shadow: 0.15rem 0.15rem 0 var(--color-base-content);
 }

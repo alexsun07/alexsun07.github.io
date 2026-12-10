@@ -32,6 +32,14 @@ export default function (eleventyConfig) {
     [`${nm}/@fontsource-variable/inter/files/inter-latin-wght-italic.woff2`]: `${OUT}/assets/fonts/inter-latin-wght-italic.woff2`,
     [`${nm}/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2`]:
       `${OUT}/assets/fonts/jetbrains-mono-latin-wght-normal.woff2`,
+    // Heading and reading faces of the page styles.
+    [`${nm}/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2`]: `${OUT}/assets/fonts/newsreader-latin-opsz-normal.woff2`,
+    [`${nm}/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2`]: `${OUT}/assets/fonts/newsreader-latin-opsz-italic.woff2`,
+    [`${nm}/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2`]:
+      `${OUT}/assets/fonts/playfair-display-latin-wght-normal.woff2`,
+    [`${nm}/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2`]:
+      `${OUT}/assets/fonts/playfair-display-latin-wght-italic.woff2`,
+    [`${nm}/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2`]: `${OUT}/assets/fonts/inter-tight-latin-wght-normal.woff2`,
     [`${nm}/katex/dist/katex.min.css`]: `${OUT}/assets/vendor/katex/katex.min.css`,
     [`${nm}/mermaid/dist/mermaid.esm.min.mjs`]: `${OUT}/assets/vendor/mermaid/mermaid.esm.min.mjs`,
   });

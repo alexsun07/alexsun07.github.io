@@ -16,26 +16,20 @@
       else localStorage.removeItem(key);
     } catch {}
   };
-  const STYLES = ["indigo", "paper", "mono", "mint"]; // "indigo" is the default look
-  const storedStyle = () => (STYLES.includes(read("style")) ? read("style") : "indigo");
+  const STYLES = ["paper", "masthead", "terminal", "block"]; // "paper" is the default look
+  const storedStyle = () => (STYLES.includes(read("style")) ? read("style") : "paper");
   const isDark = () => (stored() === "auto" ? dark.matches : stored() === "dark");
 
-  // ---- Wordmark: tell the CSS how wide "News " is, so "Feed" can close the gap.
-  const wm = document.querySelector(".wm");
-  if (wm) {
-    const measure = () => {
-      const news = wm.querySelector(".wm-news");
-      const size = parseFloat(getComputedStyle(wm).fontSize);
-      if (news && size) wm.style.setProperty("--wm-news", `${(news.offsetWidth / size).toFixed(3)}em`);
+  // ---- Wordmark: once the page has moved, the long name shortens ("docked").
+  // The CSS plays the letters out and, where scroll-linked animation is
+  // missing, also moves the logo into the header. A little slack between the
+  // two thresholds keeps it from flickering around the tipping point.
+  if (document.querySelector(".wm")) {
+    const dock = () => {
+      const y = window.scrollY;
+      if (y > 28) root.classList.add("docked");
+      else if (y < 10) root.classList.remove("docked");
     };
-    measure();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  }
-
-  // ---- Wordmark: where scroll-linked animation is missing, dock it once the
-  // page has moved (the CSS turns the class into a short transition).
-  if (wm && !(window.CSS && CSS.supports("animation-timeline: scroll()"))) {
-    const dock = () => root.classList.toggle("docked", window.scrollY > 24);
     window.addEventListener("scroll", dock, { passive: true });
     dock();
   }
@@ -49,6 +43,7 @@
     return v === "light" || v === "dark" ? v : "auto";
   };
   const themeListeners = [];
+  const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]'); // follows the style
   // Cross-fade theme and style changes where the browser can; otherwise switch at once.
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const smoothly = (change) => (document.startViewTransition && !calm.matches ? document.startViewTransition(change) : change());
@@ -56,7 +51,8 @@
     // The default style uses daisyUI's "light"/"dark" themes and can follow the
     // system on its own; the other styles are "<style>-light" / "<style>-dark".
     const style = storedStyle();
-    if (style === "indigo") {
+    if (icon) icon.href = new URL(style === "paper" ? "favicon.svg" : `logo/${style}-icon.svg`, assets).href;
+    if (style === "paper") {
       delete root.dataset.style;
       if (mode === "auto") delete root.dataset.theme;
       else root.dataset.theme = mode;
@@ -91,7 +87,7 @@
     const mark = () => buttons.forEach((b) => b.classList.toggle("menu-active", b.dataset.styleValue === storedStyle()));
     buttons.forEach((b) =>
       b.addEventListener("click", () => {
-        write("style", b.dataset.styleValue === "indigo" ? "" : b.dataset.styleValue);
+        write("style", b.dataset.styleValue === "paper" ? "" : b.dataset.styleValue);
         picker.open = false;
         smoothly(() => {
           applyTheme(stored());

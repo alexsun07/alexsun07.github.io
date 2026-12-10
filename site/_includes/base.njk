@@ -14,13 +14,14 @@
 <link rel="apple-touch-icon" href="{{ site.base }}/assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="{{ site.base }}/site.webmanifest">
 <link rel="preload" href="{{ site.base }}/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style"),m=t==="light"||t==="dark"?t:"";d.classList.add("js");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("arrived")});if(s==="paper"||s==="mono"||s==="mint"){d.dataset.style=s;d.dataset.theme=s+"-"+(m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}else if(m)d.dataset.theme=m}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style"),m=t==="light"||t==="dark"?t:"";d.classList.add("js");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("arrived")});if(s==="masthead"||s==="terminal"||s==="block"){d.dataset.style=s;d.dataset.theme=s+"-"+(m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}else if(m)d.dataset.theme=m}catch(e){}</script>
 <link rel="stylesheet" href="{{ site.base }}/assets/css/app.css?v={{ build.v }}">
 {%- if hasMath %}
 <link rel="stylesheet" href="{{ site.base }}/assets/vendor/katex/katex.min.css">
 {%- endif %}
 <script src="{{ site.base }}/assets/js/site.js?v={{ build.v }}" defer></script>
 </head>
+{%- from "logos.njk" import logoShort, logoLong %}
 {%- macro navItems() %}
   <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
   {%- for t in reports.types %}
@@ -28,18 +29,13 @@
   {%- endfor %}
 {%- endmacro %}
 <body class="relative flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
-<div class="aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] overflow-hidden" aria-hidden="true">
-  <div class="absolute -top-56 -left-24 size-[44rem] rounded-full bg-radial from-primary/25 to-transparent to-70%"></div>
-  <div class="absolute -top-64 right-[-8rem] size-[38rem] rounded-full bg-radial from-secondary/20 to-transparent to-70%"></div>
-</div>
 <a class="btn btn-neutral btn-sm absolute -top-20 left-2 z-50 focus:top-2" href="#main">跳到正文</a>
 <header class="vt-header sticky top-0 z-30 w-full bg-base-200/75 backdrop-blur-md">
 <div class="relative mx-auto w-full max-w-6xl px-4">
   <div class="navbar min-h-14 gap-2 px-0">
     <div class="navbar-start">
-      <a class="flex items-center gap-2 font-display text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
-        <svg class="size-7 shrink-0" viewBox="0 0 64 64" aria-hidden="true"><rect class="fill-primary" width="64" height="64" rx="15"/><path class="stroke-primary-content" d="M17 47 32 17l15 30" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle class="fill-primary-content" cx="32" cy="44" r="4.6"/></svg>
-        <span{% if wordmark %} class="wm-slot"{% endif %}>{{ site.shortTitle }}</span>
+      <a class="flex h-10 items-center" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
+        <span class="brand-logo{% if wordmark %} wm-slot{% endif %}">{{ logoShort() }}</span>
       </a>
     </div>
     <nav class="navbar-center hidden md:flex" aria-label="栏目">
@@ -52,10 +48,10 @@
       <details class="dropdown dropdown-end" data-style-picker hidden>
         <summary class="btn btn-ghost btn-sm gap-1 px-2 font-medium" aria-label="选择页面样式">样式<svg class="size-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <ul class="menu dropdown-content z-20 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2">
-          <li><button type="button" data-style-value="indigo"><span class="size-3 rounded-full" style="background:#4f46e5"></span>靛蓝<span class="text-xs opacity-60">卡片</span></button></li>
-          <li><button type="button" data-style-value="paper"><span class="size-3 rounded-full" style="background:#b8402a"></span>纸刊<span class="text-xs opacity-60">列表</span></button></li>
-          <li><button type="button" data-style-value="mono"><span class="size-3 rounded-full" style="background:#1f9d55"></span>终端<span class="text-xs opacity-60">方格</span></button></li>
-          <li><button type="button" data-style-value="mint"><span class="size-3 rounded-full" style="background:#2bb39b"></span>薄荷<span class="text-xs opacity-60">单栏</span></button></li>
+          <li><button type="button" data-style-value="paper"><span class="size-3 rounded-full" style="background:#d97757"></span>暖纸<span class="text-xs opacity-60">卡片</span></button></li>
+          <li><button type="button" data-style-value="masthead"><span class="size-3 rounded-full" style="background:#b3261e"></span>报头<span class="text-xs opacity-60">分栏</span></button></li>
+          <li><button type="button" data-style-value="terminal"><span class="size-3 rounded-full" style="background:#3fb950"></span>终端<span class="text-xs opacity-60">方格</span></button></li>
+          <li><button type="button" data-style-value="block"><span class="size-3 rounded-full" style="background:#e8341c"></span>色块<span class="text-xs opacity-60">三栏</span></button></li>
         </ul>
       </details>
       <button class="btn btn-ghost btn-circle btn-sm sm:btn-md" type="button" data-theme-toggle hidden>
@@ -66,19 +62,15 @@
     </div>
   </div>
     {%- if wordmark %}
-    {#- The large wordmark. It belongs to the sticky header and is drawn below it at
-        full size; scrolling shrinks it into the brand slot next to the logo. -#}
-    <div class="wm font-display font-extrabold tracking-tight" aria-hidden="true">
-      <span class="wm-line">
-        <span class="text-primary">{% for ch in ["A", "I"] %}<span class="wm-c" style="--i:{{ loop.index0 }}"><span>{{ ch }}</span></span>{% endfor %}</span><span class="wm-gap"></span><span class="wm-news">{% for ch in ["N", "e", "w", "s"] %}<span class="wm-c" style="--i:{{ loop.index0 + 2 }}"><span>{{ ch }}</span></span>{% endfor %}<span class="wm-gap"></span></span><span class="wm-feed">{% for ch in ["F", "e", "e", "d"] %}<span class="wm-c" style="--i:{{ loop.index0 + 6 }}"><span>{{ ch }}</span></span>{% endfor %}</span>
-      </span>
-      <span class="wm-rule bg-linear-to-r from-primary via-secondary to-transparent"></span>
-    </div>
+    {#- The large logo with the long name. It belongs to the sticky header and is drawn
+        below it at full size; scrolling shrinks it into the brand slot and shortens the name. -#}
+    <div class="wm" aria-hidden="true">{{ logoLong() }}</div>
     {%- endif %}
 </div>
 </header>
 {%- if wordmark %}
-<div class="wm-stage mx-auto flex w-full max-w-6xl items-end px-4 pb-4">
+<div class="wm-stage mx-auto w-full max-w-6xl px-4">
+  <p class="wm-kicker" aria-hidden="true">Daily · Weekly · Monthly</p>
   <p class="wm-tag text-sm text-base-content/60 sm:text-base"><span class="wm-static mb-1 block font-display text-4xl font-extrabold text-base-content">{{ site.title }}</span>{{ site.description }}</p>
 </div>
 {%- endif %}
