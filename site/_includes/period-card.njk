@@ -1,6 +1,6 @@
 {#- One period (a day, week, month or quarter) as a card in a listing. -#}
 {%- macro periodCard(p) %}
-<article class="card card-border relative border-base-300 bg-base-100 transition-colors hover:border-primary">
+<article class="reveal card card-border relative border-base-300 bg-base-100 transition duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10">
   <div class="card-body gap-2 p-5">
     <span class="badge badge-soft badge-primary font-semibold tabular-nums">{{ p.short }}{% if p.sub %}<span class="font-normal opacity-70">{{ p.sub }}</span>{% endif %}</span>
     <h3 class="card-title font-display text-base leading-snug"><a class="after:absolute after:inset-0" href="{{ p.url }}">{{ p.brief.title if p.brief else (p.typeLabel + " · " + p.label) }}</a></h3>

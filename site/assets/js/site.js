@@ -29,6 +29,9 @@
     return v === "light" || v === "dark" ? v : "auto";
   };
   const themeListeners = [];
+  // Cross-fade theme and style changes where the browser can; otherwise switch at once.
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const smoothly = (change) => (document.startViewTransition && !calm.matches ? document.startViewTransition(change) : change());
   const applyTheme = (mode) => {
     // The default style uses daisyUI's "light"/"dark" themes and can follow the
     // system on its own; the other styles are "<style>-light" / "<style>-dark".
@@ -55,7 +58,7 @@
     toggle.addEventListener("click", () => {
       const next = MODES[(MODES.indexOf(stored()) + 1) % MODES.length];
       write("theme", next === "auto" ? "" : next);
-      applyTheme(next);
+      smoothly(() => applyTheme(next));
     });
   }
   applyTheme(stored());
@@ -69,9 +72,11 @@
     buttons.forEach((b) =>
       b.addEventListener("click", () => {
         write("style", b.dataset.styleValue === "indigo" ? "" : b.dataset.styleValue);
-        applyTheme(stored());
-        mark();
         picker.open = false;
+        smoothly(() => {
+          applyTheme(stored());
+          mark();
+        });
       }),
     );
     document.addEventListener("click", (ev) => {

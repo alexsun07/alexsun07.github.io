@@ -19,14 +19,16 @@
 <script src="{{ site.base }}/assets/js/site.js?v={{ build.v }}" defer></script>
 </head>
 {%- macro navItems() %}
-  <li><a class="rounded-field font-medium" href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
+  <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ site.base }}/"{% if nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
   {%- for t in reports.types %}
-  <li><a class="rounded-field font-medium" href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
+  <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ t.url }}"{% if nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
   {%- endfor %}
 {%- endmacro %}
-<body class="flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
+<body class="relative flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
+<div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-linear-to-b from-primary/12 to-transparent" aria-hidden="true"></div>
 <a class="btn btn-neutral btn-sm absolute -top-20 left-2 z-50 focus:top-2" href="#main">跳到正文</a>
-<header class="mx-auto w-full max-w-6xl px-4">
+<header class="vt-header z-30 w-full md:sticky md:top-0 md:bg-base-200/75 md:backdrop-blur-md">
+<div class="mx-auto w-full max-w-6xl px-4">
   <div class="navbar min-h-14 gap-2 px-0">
     <div class="navbar-start">
       <a class="flex items-center gap-2 font-display text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
@@ -60,6 +62,7 @@
   <nav class="pb-2 md:hidden" aria-label="栏目">
     <ul class="menu menu-horizontal w-full flex-nowrap justify-between gap-1 rounded-field border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
   </nav>
+</div>
 </header>
 <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">
 {{ content | safe }}

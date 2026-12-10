@@ -67,7 +67,7 @@ export default function (eleventyConfig) {
   // Feed readers need absolute URLs and no in-page anchor chrome.
   eleventyConfig.addFilter("feedHtml", (html) =>
     String(html)
-      .replace(/<a class="item-id[^>]*>[^<]*<\/a>|<span class="(?:badge|status)[^>]*>[^<]*<\/span>/g, "")
+      .replace(/<a class="item-id[^>]*>[^<]*<\/a>|<span class="(?:badge|status|h-px)[^>]*>[^<]*<\/span>/g, "")
       .replace(/\b(href|src|poster)="\/(?!\/)/g, `$1="${SITE_URL}/`),
   );
 
