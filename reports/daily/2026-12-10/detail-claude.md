@@ -1,5 +1,5 @@
 ---
-title: "AI 技术日报 · 详细报告 · 2026-12-10 · Claude Opus 5.5"
+title: "AI News Feed · 2026-12-10 · 详细报告 · Claude Opus 5.5"
 period: daily
 kind: detail
 date: 2026-12-10

@@ -1,5 +1,5 @@
 ---
-title: "AI 技术日报 · 详细报告 · 2026-12-10 · GPT-6.2 Sol"
+title: "AI News Feed · 2026-12-10 · 详细报告 · GPT-6.2 Sol"
 period: daily
 kind: detail
 date: 2026-12-10

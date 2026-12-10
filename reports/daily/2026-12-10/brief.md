@@ -1,5 +1,5 @@
 ---
-title: "AI 技术简报 · 2026-12-10"
+title: "AI News Feed · 2026-12-10"
 period: daily
 kind: brief
 date: 2026-12-10
