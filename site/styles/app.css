@@ -457,14 +457,49 @@
     .reveal {
       animation: reveal-in linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 45%;
+      animation-range: entry 0% cover 22%;
     }
   }
   @keyframes reveal-in {
     from {
-      opacity: 0.35;
-      transform: translateY(1rem) scale(0.985);
+      opacity: 0;
+      transform: translateY(2.75rem) scale(0.96);
     }
+  }
+
+  /* First arrival: the page assembles itself, top to bottom. Skipped when the
+     reader comes from another page of the site (the cross-fade covers that). */
+  html.js:not(.arrived) .enter {
+    animation: enter-up 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--d, 0) * 110ms + 380ms);
+  }
+  @keyframes enter-up {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+  html.js:not(.arrived) .aurora > * {
+    animation: aurora-in 1.6s ease-out both;
+  }
+  @keyframes aurora-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  html.js:not(.arrived) .wm-c > span {
+    animation: wm-rise 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 75ms + 60ms);
+  }
+  @keyframes wm-rise {
+    from {
+      opacity: 0;
+      transform: translateY(110%) rotate(9deg);
+    }
+  }
+  html.js:not(.arrived) .wm-tag {
+    animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both;
   }
 
   /* The masthead decoration drifts very slowly. */
@@ -477,6 +512,132 @@
   @keyframes drift {
     to {
       transform: translate3d(-3%, 4%, 0) scale(1.06);
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Wordmark. On pages that open with it, "AI 技术简报" is set large under the
+   header. It is part of the sticky header and is drawn at full size, then
+   scaled down into the brand slot beside the logo as the page scrolls:
+   scroll-linked where the browser supports it, otherwise a short transition
+   once the page has moved (class "docked", set by site.js). Without
+   JavaScript the title is ordinary text that scrolls away.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --wm-k: 2.7; /* large size as a multiple of the header brand size (1.125rem) */
+  --wm-docked: translate(2.25rem, -2.3125rem) scale(calc(1 / var(--wm-k)));
+}
+@media (width >= 40rem) {
+  :root {
+    --wm-k: 3.9;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --wm-k: 5.2;
+  }
+}
+.wm {
+  display: none;
+}
+.wm-stage {
+  min-height: calc(1.125rem * var(--wm-k) * 1.22 + 3.5rem);
+}
+html.js .wm-static {
+  display: none;
+}
+html.js .wm-slot {
+  visibility: hidden;
+}
+html.js .wm {
+  position: absolute;
+  top: 100%;
+  left: 1rem;
+  display: block;
+  font-size: calc(1.125rem * var(--wm-k));
+  line-height: 1;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.wm-line {
+  display: block;
+}
+.wm-c {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  vertical-align: bottom;
+}
+.wm-c > span {
+  display: inline-block;
+}
+.wm-gap {
+  display: inline-block;
+  width: 0.22em;
+}
+.wm-rule {
+  display: block;
+  width: 100%;
+  height: 0.055em;
+  margin-top: 0.14em;
+  border-radius: 1em;
+  transform-origin: left;
+}
+@supports (animation-timeline: scroll()) {
+  html.js .wm {
+    animation: wm-dock linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 calc(1.125rem * var(--wm-k) + 2.5rem);
+  }
+  html.js .wm-rule {
+    animation: wm-rule-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 3rem;
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  html.js .wm {
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  html.js .wm-rule {
+    transition: opacity 0.25s;
+  }
+  html.js.docked .wm {
+    transform: var(--wm-docked);
+  }
+  html.js.docked .wm-rule {
+    opacity: 0;
+  }
+}
+@keyframes wm-dock {
+  /* Slide clear of the logo first, then finish shrinking into the slot. */
+  55% {
+    transform: translate(2.25rem, calc(-2.3125rem * 0.5)) scale(calc(1 - (1 - 1 / var(--wm-k)) * 0.58));
+  }
+  to {
+    transform: var(--wm-docked);
+  }
+}
+@keyframes wm-rule-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.arrived) .wm-rule {
+    scale: 0 1;
+    animation:
+      wm-rule-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s forwards,
+      wm-rule-out linear both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 3rem;
+  }
+  @keyframes wm-rule-in {
+    to {
+      scale: 1 1;
     }
   }
 }

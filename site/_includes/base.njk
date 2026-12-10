@@ -11,7 +11,7 @@
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ site.base }}/feed.xml">
 <link rel="icon" href="{{ site.base }}/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{{ site.base }}/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style"),m=t==="light"||t==="dark"?t:"";if(s==="paper"||s==="mono"||s==="mint"){d.dataset.style=s;d.dataset.theme=s+"-"+(m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}else if(m)d.dataset.theme=m}catch(e){}</script>
+<script>try{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("style"),m=t==="light"||t==="dark"?t:"";d.classList.add("js");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("arrived")});if(s==="paper"||s==="mono"||s==="mint"){d.dataset.style=s;d.dataset.theme=s+"-"+(m||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}else if(m)d.dataset.theme=m}catch(e){}</script>
 <link rel="stylesheet" href="{{ site.base }}/assets/css/app.css?v={{ build.v }}">
 {%- if hasMath %}
 <link rel="stylesheet" href="{{ site.base }}/assets/vendor/katex/katex.min.css">
@@ -25,15 +25,18 @@
   {%- endfor %}
 {%- endmacro %}
 <body class="relative flex min-h-screen flex-col bg-base-200 font-sans text-base-content antialiased">
-<div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-linear-to-b from-primary/12 to-transparent" aria-hidden="true"></div>
+<div class="aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] overflow-hidden" aria-hidden="true">
+  <div class="absolute -top-56 -left-24 size-[44rem] rounded-full bg-radial from-primary/25 to-transparent to-70%"></div>
+  <div class="absolute -top-64 right-[-8rem] size-[38rem] rounded-full bg-radial from-secondary/20 to-transparent to-70%"></div>
+</div>
 <a class="btn btn-neutral btn-sm absolute -top-20 left-2 z-50 focus:top-2" href="#main">跳到正文</a>
-<header class="vt-header z-30 w-full md:sticky md:top-0 md:bg-base-200/75 md:backdrop-blur-md">
-<div class="mx-auto w-full max-w-6xl px-4">
+<header class="vt-header sticky top-0 z-30 w-full bg-base-200/75 backdrop-blur-md">
+<div class="relative mx-auto w-full max-w-6xl px-4">
   <div class="navbar min-h-14 gap-2 px-0">
     <div class="navbar-start">
       <a class="flex items-center gap-2 font-display text-lg font-extrabold" href="{{ site.base }}/" aria-label="{{ site.title }} 首页">
         <svg class="size-7" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill-primary" width="24" height="24" rx="7"/><path class="stroke-primary-content" d="M7 8h10M7 12h10M7 16h6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>{{ site.title }}</span>
+        <span{% if wordmark %} class="wm-slot"{% endif %}>{{ site.title }}</span>
       </a>
     </div>
     <nav class="navbar-center hidden md:flex" aria-label="栏目">
@@ -59,11 +62,27 @@
       </button>
     </div>
   </div>
-  <nav class="pb-2 md:hidden" aria-label="栏目">
-    <ul class="menu menu-horizontal w-full flex-nowrap justify-between gap-1 rounded-field border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
-  </nav>
+    {%- if wordmark %}
+    {#- The large wordmark. It belongs to the sticky header and is drawn below it at
+        full size; scrolling shrinks it into the brand slot next to the logo. -#}
+    <div class="wm font-display font-extrabold" aria-hidden="true">
+      <span class="wm-line">
+        <span class="wm-c text-primary" style="--i:0"><span>A</span></span><span class="wm-c text-primary" style="--i:1"><span>I</span></span><span class="wm-gap"></span>
+        {%- for ch in ["技", "术", "简", "报"] %}<span class="wm-c" style="--i:{{ loop.index + 1 }}"><span>{{ ch }}</span></span>{% endfor %}
+      </span>
+      <span class="wm-rule bg-linear-to-r from-primary via-secondary to-transparent"></span>
+    </div>
+    {%- endif %}
 </div>
 </header>
+{%- if wordmark %}
+<div class="wm-stage mx-auto flex w-full max-w-6xl items-end px-4 pb-4">
+  <p class="wm-tag text-sm text-base-content/60 sm:text-base"><span class="wm-static mb-1 block font-display text-4xl font-extrabold text-base-content">{{ site.title }}</span>{{ site.description }}</p>
+</div>
+{%- endif %}
+<nav class="enter mx-auto w-full max-w-6xl px-4 pb-2 md:hidden" aria-label="栏目">
+  <ul class="menu menu-horizontal w-full flex-nowrap justify-between gap-1 rounded-field border border-base-300 bg-base-100 p-1">{{ navItems() }}</ul>
+</nav>
 <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">
 {{ content | safe }}
 </main>

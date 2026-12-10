@@ -20,6 +20,14 @@
   const storedStyle = () => (STYLES.includes(read("style")) ? read("style") : "indigo");
   const isDark = () => (stored() === "auto" ? dark.matches : stored() === "dark");
 
+  // ---- Wordmark: where scroll-linked animation is missing, dock it once the
+  // page has moved (the CSS turns the class into a short transition).
+  if (document.querySelector(".wm") && !(window.CSS && CSS.supports("animation-timeline: scroll()"))) {
+    const dock = () => root.classList.toggle("docked", window.scrollY > 24);
+    window.addEventListener("scroll", dock, { passive: true });
+    dock();
+  }
+
   // ---- Theme: follow the system, or pin light / dark --------------------
   const toggle = document.querySelector("[data-theme-toggle]");
   const MODES = ["auto", "light", "dark"];

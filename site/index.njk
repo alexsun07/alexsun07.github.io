@@ -3,6 +3,7 @@
   layout: "base.njk",
   permalink: (data) => `${data.site.base}/index.html`,
   nav: "home",
+  wordmark: true,
   eleventyComputed: {
     title: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.title : data.site.title),
     description: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.excerpt : ""),

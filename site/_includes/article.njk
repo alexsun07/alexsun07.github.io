@@ -11,22 +11,22 @@
   <div class="progress fixed inset-x-0 top-0 z-40 h-0.5 bg-primary" aria-hidden="true"></div>
   {%- endif %}
   <header class="mt-1">
-    <div class="vt-masthead card relative overflow-hidden shadow-xl {{ 'bg-neutral text-neutral-content shadow-neutral/20' if kind == 'detail' else 'bg-primary text-primary-content shadow-primary/25' }}">
-      <div class="pointer-events-none absolute inset-0 bg-radial-[at_15%_0%] from-white/20 to-transparent to-60%" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-0 [background-image:radial-gradient(currentColor_1px,transparent_1.5px)] [background-size:18px_18px] opacity-[0.09] [mask-image:linear-gradient(to_bottom_left,black,transparent_55%)]" aria-hidden="true"></div>
-      <div class="drift pointer-events-none absolute -top-36 -right-28 size-96 rounded-full bg-current/10" aria-hidden="true"></div>
-      <div class="drift-slow pointer-events-none absolute right-24 -bottom-44 size-72 rounded-full border-[2.75rem] border-current/5" aria-hidden="true"></div>
-      <div class="card-body relative gap-5 p-5 sm:gap-7 sm:p-9">
+    <div class="vt-masthead enter card relative overflow-hidden shadow-xl ring-1 ring-white/10 ring-inset {{ 'bg-linear-to-br from-neutral to-[color-mix(in_oklab,var(--color-neutral)_72%,var(--color-primary))] text-neutral-content shadow-neutral/20' if kind == 'detail' else 'bg-linear-to-br from-primary to-[color-mix(in_oklab,var(--color-primary)_66%,black)] text-primary-content shadow-primary/25' }}">
+      <div class="pointer-events-none absolute inset-0 bg-radial-[at_12%_0%] from-white/25 to-transparent to-55%" aria-hidden="true"></div>
+      <div class="drift pointer-events-none absolute -right-20 -bottom-32 size-80 rounded-full bg-radial {{ 'from-primary/60' if kind == 'detail' else 'from-secondary/70' }} to-transparent to-70%" aria-hidden="true"></div>
+      <div class="drift-slow pointer-events-none absolute -top-28 right-1/4 size-64 rounded-full bg-radial from-accent/40 to-transparent to-70%" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute inset-0 [background-image:radial-gradient(currentColor_1px,transparent_1.5px)] [background-size:16px_16px] opacity-[0.1] [mask-image:linear-gradient(to_bottom_left,black,transparent_60%)]" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -top-10 -right-10 size-44 rounded-full border-[1.25rem] border-current/10" aria-hidden="true"></div>
+      <div class="card-body relative gap-4 p-5 sm:p-7">
         <div class="flex items-center gap-2">
-          <a class="badge badge-lg border-0 font-semibold {{ solid }}" href="{{ site.base }}/{{ period.type }}/">{{ period.typeLabel }}</a>
-          <span class="badge badge-lg {{ ghost }}">{{ "详细报告" if kind == "detail" else "简报" }}</span>
+          <a class="badge border-0 font-semibold {{ solid }}" href="{{ site.base }}/{{ period.type }}/">{{ period.typeLabel }}</a>
+          <span class="badge {{ ghost }}">{{ "详细报告" if kind == "detail" else "简报" }}</span>
           <div class="ml-auto flex items-center gap-2">
             {%- if entry.older %}
             <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-current/30" href="{{ entry.older.url }}" rel="prev" title="上一期：{{ entry.older.label }}" aria-label="上一期：{{ entry.older.label }}">{{ chevron("prev") }}</a>
             {%- else %}
             <span class="btn btn-circle btn-sm {{ ghost }} pointer-events-none opacity-30" aria-hidden="true">{{ chevron("prev") }}</span>
             {%- endif %}
-            <span class="hidden text-sm tabular-nums opacity-90 sm:inline">{{ period.label }}</span>
             {%- if entry.newer %}
             <a class="btn btn-circle btn-sm {{ ghost }} hover:bg-current/30" href="{{ entry.newer.url }}" rel="next" title="下一期：{{ entry.newer.label }}" aria-label="下一期：{{ entry.newer.label }}">{{ chevron("next") }}</a>
             {%- else %}
@@ -34,13 +34,12 @@
             {%- endif %}
           </div>
         </div>
-        <div>
-          <div class="flex flex-wrap items-end gap-x-4 gap-y-2" aria-hidden="true">
-            <span class="font-display text-6xl leading-none font-extrabold tracking-tight tabular-nums sm:text-8xl sm:leading-none">{{ period.short }}</span>
-            <span class="pb-1 text-sm opacity-80 sm:pb-2 sm:text-base">{{ period.mark.small }}</span>
-          </div>
-          <h1 class="mt-5 font-display text-lg leading-snug font-semibold text-balance sm:text-2xl">{% if doc %}{{ doc.title | nobreak | safe }}{% else %}{{ period.typeLabel }} · {{ period.label }}{% endif %}</h1>
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span class="font-display text-3xl leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl sm:leading-tight">{{ period.short }}</span>
+          {%- if period.sub %}<span class="text-base font-medium opacity-90 sm:text-xl">{{ period.sub }}</span>{% endif %}
+          <span class="text-sm tabular-nums opacity-70 sm:text-base">{{ period.id.slice(0, 4) }}</span>
         </div>
+        <h1 class="sr-only">{% if doc %}{{ doc.title }}{% else %}{{ period.typeLabel }} · {{ period.label }}{% endif %}</h1>
         {%- if doc %}
         <dl class="flex flex-wrap gap-2 text-sm">
           {%- if doc.kind == "detail" %}
@@ -61,7 +60,7 @@
       </div>
     </div>
     {%- if entry.tabs.length > 1 %}
-    <nav role="tablist" class="vt-tabs tabs tabs-box mt-4 w-fit max-w-full flex-nowrap overflow-x-auto bg-base-content/10" aria-label="本期报告">
+    <nav role="tablist" class="vt-tabs enter tabs tabs-box mt-4 w-fit [--d:1] max-w-full flex-nowrap overflow-x-auto bg-base-content/10" aria-label="本期报告">
       {%- for tab in entry.tabs %}
       <a role="tab" class="tab gap-1.5 font-medium whitespace-nowrap transition-colors duration-200{% if tab.current %} tab-active{% endif %}" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{% if tab.kicker %}<span class="hidden text-xs opacity-60 sm:inline">{{ tab.kicker }}</span>{% endif %}{{ tab.label }}</a>
       {%- endfor %}
@@ -72,11 +71,11 @@
   {%- if not doc %}
   <div role="alert" class="alert mt-8">本期简报尚未生成，可以先阅读下面的详细报告。</div>
   {%- elif kind == "brief" %}
-  <div class="prose mt-8 max-w-none prose-headings:font-display md:prose-lg">
+  <div class="enter prose mt-8 max-w-none [--d:2] prose-headings:font-display md:prose-lg">
 {{ doc.html | safe }}
   </div>
   {%- else %}
-  <div class="mt-6 grid grid-cols-1 items-start gap-6{% if showToc %} lg:grid-cols-[minmax(0,1fr)_17rem]{% endif %}">
+  <div class="enter mt-6 grid grid-cols-1 items-start gap-6 [--d:2]{% if showToc %} lg:grid-cols-[minmax(0,1fr)_17rem]{% endif %}">
     <div class="min-w-0">
       {%- if showToc %}
       <details class="collapse-arrow collapse mb-4 border border-base-300 bg-base-100 lg:hidden">

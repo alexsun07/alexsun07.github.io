@@ -3,6 +3,7 @@
   layout: "base.njk",
   pagination: { data: "reports.types", size: 1, alias: "type" },
   permalink: (data) => `${data.site.base}/${data.type.key}/index.html`,
+  wordmark: true,
   eleventyComputed: {
     title: (data) => data.type.label,
     nav: (data) => data.type.key,
