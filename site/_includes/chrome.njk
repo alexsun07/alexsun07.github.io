@@ -3,7 +3,8 @@
     context. `sec` is one of site.sections; `o` holds the options:
       nav       which item is current ("home", a report type key, …)
       wordmark  the page opens with the large logo (see app.css)
-      frame     rendered around a post page: no light/dark button, the frame follows the system -#}
+      frame     rendered around a post page: a button for the sidebar, the long logo (it
+                opens and closes there), no light/dark button since the frame follows the system -#}
 {%- from "logos.njk" import logoShort, logoLong %}
 {%- macro navItems(sec, o) %}
   <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ sec.base }}/"{% if o.nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
@@ -14,11 +15,16 @@
 {%- macro siteHeader(sec, o) %}
 {%- set other = site.sections.dive if sec.key == "feed" else site.sections.feed %}
 <header class="vt-header{% if o.wordmark %} has-wm{% endif %} sticky top-0 z-30 w-full bg-base-200/75 backdrop-blur-md">
-<div class="relative mx-auto w-full max-w-6xl px-4">
+<div class="relative mx-auto w-full {{ 'max-w-none' if o.frame else 'max-w-6xl' }} px-4">
   <div class="navbar min-h-14 gap-2 px-0">
-    <div class="navbar-start">
-      <a class="flex h-10 items-center" href="{{ sec.base }}/" aria-label="{{ sec.title }} 首页">
-        <span class="brand-logo{% if o.wordmark %} wm-slot{% endif %}">{{ logoShort(sec.key) }}</span>
+    <div class="navbar-start gap-1.5">
+      {%- if o.frame %}
+      <button class="btn btn-ghost btn-square btn-sm -ml-1.5" type="button" data-side-toggle hidden aria-label="目录" title="目录" aria-expanded="false">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg>
+      </button>
+      {%- endif %}
+      <a class="flex h-10 items-center" href="{{ sec.base }}/" aria-label="{{ sec.title }} 首页" data-brand>
+        <span class="brand-logo{% if o.wordmark %} wm-slot{% endif %}">{{ logoLong(sec.key) if o.frame else logoShort(sec.key) }}</span>
       </a>
     </div>
     {%- if sec.key == "feed" %}

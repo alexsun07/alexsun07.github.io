@@ -224,7 +224,7 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <div class="wrap">
 <header class="hero">
-  <div class="kicker">论文导读 · 第一讲：只讲核心 &nbsp;·&nbsp; <a href="mflashkv-02-cache.html" style="color:inherit">第二讲：显存里留什么，丢什么 →</a> &nbsp;·&nbsp; <a href="mflashkv-03-index.html" style="color:inherit">第三讲：索引压缩 →</a> &nbsp;·&nbsp; <a href="mflashkv-04-io.html" style="color:inherit">第四讲：GPU 怎么直接读写 SSD →</a> &nbsp;·&nbsp; <a href="mflashkv-05-lifecycle.html" style="color:inherit">第五讲：完整生命周期 →</a></div>
+  <div class="kicker">论文导读 · 第一讲：只讲核心</div>
   <h1>MFlashKV：把 KV Cache 搬到 SSD 上，速度还和放在显存里差不多</h1>
   <p class="lead">多轮 agent 对话攒下的 KV 历史，显存和内存都装不下。SSD 又大又便宜，但读一次要几十微秒。MFlashKV 的办法不是把 SSD 变快，而是<b>改模型</b>：让每一层提前两层就说出“我待会儿要读哪些块”，读盘就能躲在正常计算的后面完成。</p>
   <div class="tiles">

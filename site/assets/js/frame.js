@@ -1,20 +1,31 @@
-// The header and footer around standalone post pages (see site/dive-post.njk).
-// They live in shadow roots, one per <ai-frame>; this script gives them the
-// style menu. Light or dark follows the system, as the page between them does.
+// The header, sidebar and footer around standalone post pages (site/dive-post.njk).
+// Each lives in its own shadow root inside an <ai-frame>; this script connects them:
+// the style menu, the sidebar and its table of contents, and the logo.
 (() => {
   const STYLES = ["paper", "masthead", "terminal", "block"]; // "paper" is the default look
+  const root = document.documentElement;
   const assets = new URL("..", document.currentScript.src); // …/assets/
   const dark = window.matchMedia("(prefers-color-scheme: dark)");
   const hosts = [...document.querySelectorAll("ai-frame")].filter((h) => h.shadowRoot);
-  const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
-  const stored = () => {
+  const part = (name) => hosts.find((h) => h.dataset.part === name);
+  const read = (key) => {
     try {
-      const s = localStorage.getItem("style");
-      return STYLES.includes(s) ? s : "paper";
+      return localStorage.getItem(key);
     } catch {
-      return "paper";
+      return null;
     }
   };
+  const write = (key, value) => {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch {}
+  };
+
+  // ---- Page style: the frames follow the reader's choice; light or dark follows
+  // the system, as the page between them does.
+  const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+  const stored = () => (STYLES.includes(read("style")) ? read("style") : "paper");
   const pickers = [];
   const apply = () => {
     const style = stored();
@@ -40,10 +51,7 @@
     pickers.push(picker);
     picker.querySelectorAll("[data-style-value]").forEach((b) =>
       b.addEventListener("click", () => {
-        try {
-          if (b.dataset.styleValue === "paper") localStorage.removeItem("style");
-          else localStorage.setItem("style", b.dataset.styleValue);
-        } catch {}
+        write("style", b.dataset.styleValue === "paper" ? "" : b.dataset.styleValue);
         picker.open = false;
         apply();
       }),
@@ -56,4 +64,104 @@
   });
   dark.addEventListener("change", apply);
   apply();
+
+  // ---- Logo: it arrives with the long name and shortens; pointing at it opens it again.
+  const header = part("header");
+  if (header) {
+    const frame = header.shadowRoot.querySelector(".fr");
+    const brand = header.shadowRoot.querySelector("[data-brand]");
+    const roomy = () => window.innerWidth >= 420;
+    if (!frame.classList.contains("docked")) setTimeout(() => frame.classList.add("docked"), 900);
+    if (brand) {
+      brand.addEventListener("pointerenter", (ev) => ev.pointerType === "mouse" && roomy() && frame.classList.remove("docked"));
+      brand.addEventListener("pointerleave", () => frame.classList.add("docked"));
+    }
+  }
+
+  // ---- Sidebar: docked beside the page on wide screens, a drawer over it on narrow ones.
+  const side = part("side");
+  const toggle = header && header.shadowRoot.querySelector("[data-side-toggle]");
+  if (side && toggle) {
+    const wide = window.matchMedia("(min-width: 80rem)"); // open unless closed
+    const docks = window.matchMedia("(min-width: 64rem)"); // pushes the page instead of covering it
+    const scrim = document.body.appendChild(Object.assign(document.createElement("div"), { className: "fr-scrim" }));
+    const isOpen = () => root.classList.contains("fr-side-on") || (wide.matches && !root.classList.contains("fr-side-off"));
+    const sync = () => {
+      const open = isOpen();
+      toggle.setAttribute("aria-expanded", open);
+      toggle.classList.toggle("btn-active", open);
+      side.inert = !open;
+    };
+    const set = (open, remember = true) => {
+      root.classList.toggle("fr-side-on", open);
+      root.classList.toggle("fr-side-off", !open);
+      if (remember && docks.matches) write("dive-side", open ? "on" : "off");
+      sync();
+    };
+    toggle.addEventListener("click", () => set(!isOpen()));
+    scrim.addEventListener("click", () => set(false, false));
+    document.addEventListener("keydown", (ev) => ev.key === "Escape" && !docks.matches && isOpen() && set(false, false));
+    // Leaving the wide layout with the drawer open would cover the page: close it.
+    docks.addEventListener("change", () => !docks.matches && set(false, false));
+    wide.addEventListener("change", sync);
+    toggle.hidden = false;
+    sync();
+
+    // Table of contents of this page: its second-level headings, listed under
+    // the current page, following the reader down the page.
+    const list = side.shadowRoot.querySelector("[data-toc]");
+    const heads = [...document.querySelectorAll("h2")].filter((h) => h.textContent.trim() && h.getClientRects().length);
+    if (list && heads.length > 1) {
+      const OFFSET = 76; // clear of the sticky header
+      const targets = heads.map((h) => h.closest("section[id]") || h);
+      const links = heads.map((h, n) => {
+        const target = targets[n];
+        const a = Object.assign(document.createElement("a"), { textContent: h.textContent.trim().replace(/\s+/g, " "), href: target.id ? `#${target.id}` : "#" });
+        a.className = "py-1 leading-snug text-base-content/65";
+        a.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - OFFSET, behavior: "smooth" });
+          if (target.id) history.replaceState(null, "", `#${target.id}`);
+          if (!docks.matches) set(false, false);
+        });
+        list.appendChild(document.createElement("li")).appendChild(a);
+        return a;
+      });
+      list.hidden = false;
+      let current = null;
+      const spy = () => {
+        let i = -1;
+        for (const [n, t] of targets.entries()) {
+          if (t.getBoundingClientRect().top <= OFFSET + 12) i = n;
+          else break;
+        }
+        // At the very end of the page the last section may never reach the top.
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) i = targets.length - 1;
+        const link = links[i] || null;
+        if (link === current) return;
+        for (const [a, on] of [[current, false], [link, true]]) {
+          if (!a) continue;
+          a.classList.toggle("text-primary", on);
+          a.classList.toggle("font-medium", on);
+          a.classList.toggle("text-base-content/65", !on);
+        }
+        if (link) link.scrollIntoView({ block: "nearest" });
+        current = link;
+      };
+      let ticking = false;
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            ticking = false;
+            spy();
+          });
+        },
+        { passive: true },
+      );
+      spy();
+    }
+  }
 })();
