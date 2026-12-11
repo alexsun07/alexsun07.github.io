@@ -5,7 +5,7 @@
     <span class="badge badge-soft badge-primary font-semibold tabular-nums">{{ p.short }}{% if p.sub %}<span class="font-normal opacity-70">{{ p.sub }}</span>{% endif %}</span>
     <h3 class="card-title font-display text-base leading-snug"><a class="after:absolute after:inset-0" href="{{ p.url }}">{{ p.brief.title if p.brief else (p.typeLabel + " · " + p.label) }}</a></h3>
     {%- if p.brief and p.brief.items.length %}
-    <p class="line-clamp-3 text-sm leading-relaxed text-base-content/70">{% for it in p.brief.items.slice(0, 4) %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if p.brief.items.length > 4 %} 等 {{ p.brief.items.length }} 条{% endif %}</p>
+    <p class="line-clamp-3 text-sm leading-relaxed text-base-content/70">{% for it in p.brief.leads %}{{ it.title }}{% if not loop.last %}；{% endif %}{% endfor %}{% if p.brief.items.length > p.brief.leads.length %} 等 {{ p.brief.items.length }} 条{% endif %}</p>
     {%- elif not p.brief %}
     <p class="text-sm text-base-content/70">简报尚未生成</p>
     {%- endif %}
