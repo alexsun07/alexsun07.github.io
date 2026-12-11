@@ -3,7 +3,9 @@
 // so the files under reports/ never need any generator-specific syntax.
 
 import { execFileSync } from "node:child_process";
-import { BASE, SITE_URL } from "./lib/config.js";
+import fs from "node:fs";
+import { BASE, DIVE, SITE_URL } from "./lib/config.js";
+import { makeFrameCss } from "./lib/frame.js";
 
 const OUT = BASE.replace(/^\//, ""); // output folder of the briefing site inside _site/
 
@@ -15,6 +17,11 @@ export default function (eleventyConfig) {
       ["node_modules/@tailwindcss/cli/dist/index.mjs", "-i", "site/styles/app.css", "-o", `_site/${OUT}/assets/css/app.css`, "--minify"],
       { stdio: ["ignore", "ignore", "inherit"] },
     );
+    // The same stylesheet in the form used by the header and footer of post pages.
+    const cssDir = `_site/${OUT}/assets/css`;
+    const { frame, global } = makeFrameCss(fs.readFileSync(`${cssDir}/app.css`, "utf8"));
+    fs.writeFileSync(`${cssDir}/frame.css`, frame);
+    fs.writeFileSync(`${cssDir}/frame-global.css`, global);
   });
   eleventyConfig.addWatchTarget("./site/styles/");
 
@@ -52,6 +59,11 @@ export default function (eleventyConfig) {
     { filter: (file) => /\.mjs$/.test(file) },
   );
 
+  // Posts: the HTML pages are rendered through site/dive-post.njk; anything else
+  // in a post folder (images, data files) keeps its path.
+  eleventyConfig.addPassthroughCopy({ posts: DIVE.replace(/^\//, "") }, { filter: (file) => !/\.(html?|ya?ml)$/i.test(file) });
+  eleventyConfig.addWatchTarget("./posts/");
+
   eleventyConfig.addWatchTarget("./reports/");
   eleventyConfig.addWatchTarget("./lib/");
 
@@ -62,6 +74,26 @@ export default function (eleventyConfig) {
     url: SITE_URL,
     base: BASE,
     lang: "zh-CN",
+    // The two sections of the site. Pages say which one they belong to with
+    // `section`; "feed" is the default.
+    sections: {
+      feed: {
+        key: "feed",
+        title: "AI News Feed",
+        shortTitle: "AI Feed",
+        description: "每日、每周、每月、每季的 AI 技术动态简报。",
+        kicker: "Daily · Weekly · Monthly",
+        base: BASE,
+      },
+      dive: {
+        key: "dive",
+        title: "AI Deep Dive",
+        shortTitle: "AI Dive",
+        description: "把一篇论文或一项技术讲透的长文，带图解和交互。",
+        kicker: "Papers · Systems · Long Reads",
+        base: DIVE,
+      },
+    },
   });
 
   eleventyConfig.addFilter("absUrl", (url) => (/^https?:\/\//.test(url) ? url : SITE_URL + url));

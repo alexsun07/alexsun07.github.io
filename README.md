@@ -1,8 +1,11 @@
-# AI News Feed
+# AI News Feed 与 AI Deep Dive
 
-每日、每周、每月、每季的 AI 技术动态简报，发布在 <https://alexsun07.github.io/ai-feed/>。
+这个仓库是一个静态站点，有两个板块：
 
-这个仓库是一个静态站点：把 Markdown 文件放到 `reports/` 下，推送到 `main`，GitHub Actions 会自动构建并发布到 GitHub Pages。`/ai-feed/` 首页始终显示最新一期日报的简报；站点根路径 `/` 只是一个指向它的简单入口页。
+- **AI News Feed**：每日、每周、每月、每季的 AI 技术动态简报，在 <https://alexsun07.github.io/ai-feed/>。内容是 `reports/` 下的 Markdown 文件。
+- **AI Deep Dive**：把一篇论文或一项技术讲透的长文，带图解和交互，在 <https://alexsun07.github.io/ai-dive/>。内容是 `posts/` 下的 HTML 页面。
+
+推送到 `main` 后，GitHub Actions 会自动构建并发布到 GitHub Pages。`/ai-feed/` 首页始终显示最新一期日报的简报；站点根路径 `/` 是一个列出两个板块的入口页。
 
 ## 内容放在哪里
 
@@ -41,6 +44,8 @@ model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
 | `reports/daily/2026-12-10/brief.md` | `/ai-feed/daily/2026-12-10/` |
 | `reports/daily/2026-12-10/detail-claude.md` | `/ai-feed/daily/2026-12-10/detail-claude/` |
 | `reports/daily/2026-12-10/media/x.png` | `/ai-feed/daily/2026-12-10/media/x.png` |
+| `posts/mflashkv/mflashkv-02-cache.html` | `/ai-dive/mflashkv/mflashkv-02-cache.html` |
+| 文章列表 | `/ai-dive/` |
 | 最新一期日报简报 | `/ai-feed/` |
 | 归档 | `/ai-feed/daily/` `/ai-feed/weekly/` `/ai-feed/monthly/` `/ai-feed/quarterly/` |
 | 搜索、订阅 | `/ai-feed/search/` `/ai-feed/feed.xml` |
@@ -63,6 +68,38 @@ model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
 
 中文与英文、数字之间如果没有空格，构建时会自动补一个空格（代码和网址不受影响）。正文中的字面美元符号建议写成 `\$`，以免被当作公式分隔符。
 
+## AI Deep Dive 的文章
+
+```
+posts/
+  <文章名>/                 例如 posts/mflashkv/
+    post.yaml              可选：标题、摘要、日期、来源、各页的顺序和短标题
+    <任意名字>.html         一页或多页完整的、可以单独用浏览器打开的 HTML
+    其他文件                图片等，原样发布，保持相对路径
+```
+
+`post.yaml` 的写法：
+
+```yaml
+title: "MFlashKV：把 KV Cache 搬到 SSD 上"
+summary: "一两句话的摘要，显示在文章列表里。"
+date: 2026-12-11
+sources:
+  - label: "论文或报告的名称"
+    url: "https://…"          # 可以省略
+pages:                        # 省略时按文件名排序，标题取各页的 <title>
+  - file: mflashkv-explainer.html
+    title: "第一讲：提前两层选块"
+  - file: mflashkv-02-cache.html
+    title: "第二讲：显存里留什么，丢什么"
+```
+
+- 每一页发布在 `/ai-dive/<文章名>/<文件名>`，文件名不变，所以页面之间用相对链接互相跳转不需要改动。`/ai-dive/<文章名>/` 显示第一页。
+- **页面内容原样发布**：它自己的 HTML、样式和脚本一个字都不改写，可以用任何写法。构建时只在它的正文前后各加一块站点的页眉和页脚（标志、板块链接、样式菜单、上一讲 / 下一讲）。页眉页脚放在 shadow root 里，站点的样式进不到页面里，页面的样式也碰不到页眉页脚。
+- 页眉页脚的样式跟随读者选的页面样式；明暗跟随系统。页面本身如果没有写深色模式（样式里没有 `prefers-color-scheme`），页眉页脚就固定用浅色。
+- 页面里不要引用不随文章一起发布的本地文件。
+- 某一篇读取失败时构建会跳过它并给出警告，不影响其他内容。
+
 ## 本地构建与预览
 
 需要 Node.js 22.12 或更高版本。
@@ -76,13 +113,17 @@ npm run build   # 构建到 _site/
 ## 目录结构
 
 ```
-reports/                    报告内容（Markdown 与媒体文件）
+reports/                    AI News Feed 的报告（Markdown 与媒体文件）
+posts/                      AI Deep Dive 的文章（HTML 页面）
 site/                       页面模板与样式
-  _includes/base.njk        页面骨架：页头、导航、页脚
+  _includes/base.njk        页面骨架；`section` 说明页面属于哪个板块（默认是 feed）
+  _includes/chrome.njk      页眉和页脚，普通页面和文章页共用
   _includes/article.njk     单篇报告的版式
   _includes/period-card.njk 列表里的一期（卡片）
-  _includes/logos.njk       四种样式的标志（内联 SVG 轮廓，由字体文件生成，不要手改）
+  _includes/logos.njk       两个板块、四种样式的标志（内联 SVG 轮廓，由字体文件生成，不要手改）
   index.njk                 简报首页（最新日报简报）
+  dive-index.njk            AI Deep Dive 的文章列表
+  dive-post.njk             文章的每一页：原样输出页面，前后加上页眉页脚
   landing.njk               根路径 `/` 的入口页
   report.njk                每个简报 / 详细报告一个页面
   archive.njk               日报 / 周报 / 月报 / 季报归档
@@ -90,14 +131,17 @@ site/                       页面模板与样式
   styles/app.css            样式入口：Tailwind CSS、daisyUI 主题与少量调整
   assets/js/site.js         主题切换、目录高亮、Mermaid 加载
   assets/js/search.js       站内搜索
+  assets/js/frame.js        文章页的页眉页脚里的样式菜单
   assets/favicon.svg        站点图标（SVG）；assets/icons/ 下是 PNG、ICO 和 apple-touch-icon
   assets/logo/              每种样式的标志文件：长名称、短名称、图标（SVG，文字已转成轮廓）
   manifest.njk              Web App Manifest
 lib/
   reports.js                扫描 reports/，生成页面、导航、搜索索引和订阅数据
+  posts.js                  扫描 posts/，把每个 HTML 页面拆成可以插入页眉页脚的几段
+  frame.js                  把编译好的样式表改成能在 shadow root 里使用的版本（frame.css）
   markdown.js               Markdown 渲染规则
   dates.js                  日期与时间窗口格式化（固定 UTC+8）
-  config.js                 站点路径前缀（`/ai-feed`）与站点地址
+  config.js                 两个板块的路径前缀（`/ai-feed`、`/ai-dive`）与站点地址
 eleventy.config.js          Eleventy 配置（构建时同时编译样式）
 .github/workflows/deploy.yml  构建并发布到 GitHub Pages
 ```
@@ -119,4 +163,4 @@ eleventy.config.js          Eleventy 配置（构建时同时编译样式）
 - **终端**：终端窗口的配色、等宽标题（JetBrains Mono）、直角与细边框；标志是提示符加 `ai-feed` 和一个闪烁的光标；
 - **色块**：白、黑、红三色，粗的无衬线标题（Inter Tight）、描边和硬阴影；宽屏上条目排成三栏。标志是红色方块里的 AI，对比最强的只有标志和页头，正文区域用的是同一套颜色的柔和版本，卡片被指到时才变成黑色描边和黑色阴影。
 
-标志的文字都已转成 SVG 轮廓，显示不依赖字体加载。首页和归档页开头是带完整名称“AI News Feed”的大标志：页面一滚动，News 的字母依次向左收起消失，名称变成“AI Feed”，同时标志缩进页头；回到顶部时反向展开。有页头横线的样式里，横线在标志缩进页头之后才出现，两者不会在途中交叉。终端样式下是逐个字符删除和键入，报头样式下斜体从 News 交给 Feed。
+两个板块共用这四种样式，标志的图形相同，只是名称不同（AI News Feed / AI Feed，AI Deep Dive / AI Dive）。标志的文字都已转成 SVG 轮廓，显示不依赖字体加载。首页和归档页开头是带完整名称“AI News Feed”的大标志：页面一滚动，News 的字母依次向左收起消失，名称变成“AI Feed”，同时标志缩进页头；回到顶部时反向展开。有页头横线的样式里，横线在标志缩进页头之后才出现，两者不会在途中交叉。终端样式下是逐个字符删除和键入，报头样式下斜体从 News 交给 Feed。

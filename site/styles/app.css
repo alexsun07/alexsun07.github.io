@@ -403,7 +403,7 @@
   --display-weight: 800;
   --item-title: 1.1875rem;
   --logo-fs: 1.5rem;
-  --logo-hem: 0.929;
+  --logo-hem: 1.036;
   --k0: 1.9;
   --k1: 2.2;
   --k2: 3.6;
@@ -705,6 +705,11 @@ html.js .wm-stage {
 }
 html.js .wm-static {
   display: none;
+}
+/* Keep such pages tall enough to scroll the logo all the way into the header. */
+html.js .wm-stage ~ main {
+  min-height: calc(100vh - 3.5rem);
+  min-height: calc(100dvh - 3.5rem);
 }
 html.js .wm-slot {
   visibility: hidden;

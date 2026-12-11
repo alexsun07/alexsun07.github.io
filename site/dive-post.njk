@@ -1,0 +1,43 @@
+---js
+{
+  pagination: { data: "dive.pages", size: 1, alias: "entry" },
+  permalink: (data) => data.entry.permalink,
+  eleventyExcludeFromCollections: true,
+}
+---
+{#- One page of a post. The page's own document is written out unchanged; the
+    site's header and footer are added around its body inside shadow roots, so
+    neither side's styles reach the other. See lib/posts.js and lib/frame.js. -#}
+{%- from "chrome.njk" import siteHeader, siteFooter with context %}
+{%- set sec = site.sections.dive %}
+{%- set css = site.base + "/assets/css" %}
+{%- set mode = "auto" if entry.hasDark else "light" %}
+{%- set sheet %}<link rel="stylesheet" href="{{ css }}/frame.css?v={{ build.v }}">{% endset %}
+{{- entry.headBefore | safe }}
+<link rel="canonical" href="{{ entry.canonical | absUrl }}">
+<link rel="icon" href="{{ site.base }}/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ site.base }}/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ site.base }}/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="{{ css }}/frame-global.css?v={{ build.v }}">
+<link rel="preload" as="style" href="{{ css }}/frame.css?v={{ build.v }}">
+<script>window.__fr=function(h){try{var r=h.shadowRoot,t;if(!r&&(t=h.querySelector("template"))){r=h.attachShadow({mode:"open"});r.appendChild(t.content);t.remove()}var w=r.querySelector(".fr"),s=localStorage.getItem("style"),m=h.dataset.mode==="light"?"light":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(s==="masthead"||s==="terminal"||s==="block"){w.dataset.style=s;w.dataset.theme=s+"-"+m}else if(h.dataset.mode==="light")w.dataset.theme="light"}catch(e){}}</script>
+{{ entry.headAfter | safe }}
+<ai-frame data-mode="{{ mode }}" style="display:block;position:sticky;top:0;z-index:40"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-transparent font-sans text-base-content antialiased" style="visibility:hidden">{{ siteHeader(sec, { nav: "post", frame: true }) }}</div></template></ai-frame><script>__fr(document.currentScript.previousElementSibling)</script>
+{{ entry.body | safe }}
+<ai-frame data-mode="{{ mode }}" style="display:block"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-base-200 font-sans text-base-content antialiased" style="visibility:hidden">
+{%- if entry.post.pages.length > 1 %}
+<div class="mx-auto w-full max-w-6xl px-4 pt-10 pb-8">
+  <p class="mb-3 text-sm font-semibold tracking-widest text-base-content/60">{{ entry.post.title }} · 第 {{ entry.page.n }} / {{ entry.post.pages.length }} 讲</p>
+  <nav class="flex justify-between gap-4" aria-label="相邻的讲">
+    {%- if entry.prev %}
+    <a class="btn h-auto max-w-[48%] flex-col items-start gap-0 border-base-300 bg-base-100 py-2 text-left font-normal" href="{{ entry.prev.url }}" rel="prev"><span class="text-xs text-base-content/60">上一讲</span><span class="font-semibold">{{ entry.prev.title }}</span></a>
+    {%- else %}<span></span>{% endif %}
+    {%- if entry.next %}
+    <a class="btn h-auto max-w-[48%] flex-col items-end gap-0 border-base-300 bg-base-100 py-2 text-right font-normal" href="{{ entry.next.url }}" rel="next"><span class="text-xs text-base-content/60">下一讲</span><span class="font-semibold">{{ entry.next.title }}</span></a>
+    {%- endif %}
+  </nav>
+</div>
+{%- endif %}
+{{ siteFooter(sec, { frame: true }) }}</div></template></ai-frame><script>__fr(document.currentScript.previousElementSibling)</script>
+<script src="{{ site.base }}/assets/js/frame.js?v={{ build.v }}" defer></script>
+{{ entry.tail | safe }}

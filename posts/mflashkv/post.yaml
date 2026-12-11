@@ -1,0 +1,16 @@
+title: "MFlashKV：把 KV Cache 搬到 SSD 上"
+summary: "多轮 agent 对话攒下的 KV 历史，显存和内存都装不下。MFlashKV 改的是模型：让每一层提前两层说出“待会儿要读哪些块”，读盘就能躲在正常计算的后面完成。五讲带交互图解的论文导读。"
+date: 2026-12-11
+sources:
+  - label: "Xu et al.，《MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving》，MiniMax，2026"
+pages:
+  - file: mflashkv-explainer.html
+    title: "第一讲：提前两层选块"
+  - file: mflashkv-02-cache.html
+    title: "第二讲：显存里留什么，丢什么"
+  - file: mflashkv-03-index.html
+    title: "第三讲：索引压缩"
+  - file: mflashkv-04-io.html
+    title: "第四讲：GPU 怎么直接读写 SSD"
+  - file: mflashkv-05-lifecycle.html
+    title: "第五讲：一轮对话的完整生命周期"

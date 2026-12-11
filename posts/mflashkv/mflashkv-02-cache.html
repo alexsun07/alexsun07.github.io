@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFlashKV 第二讲：显存里留什么，丢什么</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --surface-2: #f1f1f1;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11,11,11,.10);
+  --c-kv: #257de0;
+  --c-idx: #f47230;
+  --c-pin: #00b894;
+  --muted-bar: #b5b5b5;
+  --crit: #dc3c3d;
+  --crit-wash: #fbe4e4;
+  --accent-wash: #eaf3fd;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --surface-2: #262626;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255,255,255,.10);
+    --c-kv: #338ced;
+    --c-idx: #e76624;
+    --c-pin: #00a888;
+    --muted-bar: #5c5c5c;
+    --crit: #dc3c3d;
+    --crit-wash: #3a1d1d;
+    --accent-wash: #14273d;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px; line-height: 1.75;
+}
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 20px; }
+header.hero { padding: 48px 0 24px; }
+.kicker { font-size: 13px; color: var(--ink-2); letter-spacing: .06em; }
+.kicker a { color: var(--ink-2); }
+h1 { font-size: 34px; line-height: 1.3; margin: 10px 0 16px; font-weight: 700; }
+.lead { font-size: 18px; max-width: 46em; margin: 0 0 22px; }
+b { font-weight: 650; }
+section { padding: 34px 0 10px; border-top: 1px solid var(--grid); margin-top: 26px; }
+.num { display: inline-block; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 0 10px; line-height: 22px; }
+h2 { font-size: 25px; line-height: 1.35; margin: 10px 0 14px; }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 0 0 14px; max-width: 46em; }
+ul.plain { max-width: 46em; padding-left: 1.3em; margin: 0 0 14px; }
+ul.plain li { margin-bottom: 6px; }
+.note { font-size: 13.5px; color: var(--ink-2); }
+.analogy { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 16px 0; max-width: 46em; }
+.analogy .tag { font-size: 12.5px; color: var(--ink-2); display: block; margin-bottom: 2px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 16px 0 20px; box-shadow: var(--shadow); }
+.card h4 { margin: 0 0 2px; font-size: 16px; }
+.card .sub { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); max-width: none; }
+
+/* answers */
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ans { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow); }
+.ans .q { font-size: 13px; color: var(--ink-2); }
+.ans .a { font-size: 15.5px; margin-top: 2px; line-height: 1.6; }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.tile .v { font-size: 28px; font-weight: 650; line-height: 1.2; }
+.tile .l { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+
+/* controls */
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+button:focus-visible, .bar-row:focus-visible, .sseg:focus-visible { outline: 2px solid var(--c-kv); outline-offset: 2px; }
+.ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 -6px; }
+.ctl .ctl-l { font-size: 13.5px; color: var(--ink-2); }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+
+/* HBM map */
+.map { border: 1px solid var(--axis); border-radius: 14px; padding: 14px; background: var(--surface); }
+.map-title { font-size: 13.5px; color: var(--ink-2); margin: 0 0 10px; }
+.zone { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; background: var(--surface-2); line-height: 1.45; }
+.zone .zn { font-weight: 650; font-size: 14.5px; display: block; }
+.zone .zs { font-size: 12.5px; color: var(--ink-2); display: block; }
+.zone[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.zone.idx { background: color-mix(in srgb, var(--c-idx) 16%, var(--surface)); border-left: 5px solid var(--c-idx); }
+.zone.pin { background: color-mix(in srgb, var(--c-pin) 16%, var(--surface)); border-left: 5px solid var(--c-pin); }
+.zone.kv  { background: color-mix(in srgb, var(--c-kv) 14%, var(--surface)); border-left: 5px solid var(--c-kv); }
+.group { border: 1px dashed var(--axis); border-radius: 12px; padding: 10px; margin-top: 10px; }
+.group > .gl { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+.group .row3 { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 8px; }
+.slots { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; margin-top: 8px; }
+.slots i { height: 14px; border-radius: 2px; background: var(--c-kv); opacity: .75; }
+.flow { display: flex; justify-content: center; gap: 40px; font-size: 13px; color: var(--ink-2); margin: 8px 0; }
+.zone.ssd { background: var(--surface); border: 1px solid var(--axis); }
+.detail { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.detail h5 { margin: 0 0 2px; font-size: 12.5px; color: var(--ink-2); font-weight: 500; }
+.detail p { margin: 0; font-size: 14.5px; max-width: none; line-height: 1.6; }
+.detail-name { font-weight: 650; margin: 14px 0 0; font-size: 16px; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hl td { font-weight: 650; }
+details.tbl { margin-top: 14px; font-size: 13.5px; }
+details.tbl summary { cursor: pointer; color: var(--ink-2); }
+
+/* partition demo */
+.pd { display: grid; gap: 10px; }
+.pd.cols2 { grid-template-columns: 1fr 1fr; }
+.part { border: 2px solid var(--ink-2); border-radius: 12px; padding: 10px; }
+.part-h { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+.part-cells { display: grid; gap: 8px; }
+.part-cells.cols2 { grid-template-columns: 1fr 1fr; }
+.pcell { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; line-height: 1.45; }
+.pcell b { display: block; font-weight: 600; }
+.pcell span { color: var(--ink-2); font-size: 12.5px; }
+.part-slots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 10px; }
+.sq { width: 18px; height: 18px; border-radius: 4px; font-size: 11px; line-height: 15px; text-align: center; color: var(--ink); }
+.sq.used { background: var(--c-kv); }
+.sq.idle { border: 1.5px dashed var(--axis); }
+.sq.over { border: 2px solid var(--crit); background: var(--crit-wash); }
+.part-f { font-size: 13px; margin: 6px 0 0; max-width: none; }
+.pool-sum { font-size: 15px; font-weight: 600; margin: 12px 0 0; max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.sw.used, .sw.kv { background: var(--c-kv); }
+.sw.idle { border: 1.5px dashed var(--axis); }
+.sw.over { border: 2px solid var(--crit); background: var(--crit-wash); }
+.sw.idx { background: var(--c-idx); }
+.sw.pin { background: var(--c-pin); }
+
+/* bar charts */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 230px 1fr; align-items: center; gap: 12px; border-radius: 6px; padding: 2px 4px; }
+.bar-row:hover { background: var(--surface-2); }
+.bar-label { font-size: 14px; line-height: 1.35; }
+.bar-label small { display: block; color: var(--ink-2); font-size: 12px; }
+.bar-track { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--axis); min-height: 26px; }
+.bar { height: 18px; background: var(--muted-bar); border-radius: 0 4px 4px 0; transition: width .45s ease; }
+.bar.emph { background: var(--c-kv); }
+.bar-val { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stack { display: flex; gap: 2px; height: 20px; transition: width .45s ease; }
+.sseg { height: 100%; min-width: 0; transition: flex-grow .45s ease; }
+.sseg:last-child { border-radius: 0 4px 4px 0; }
+.sseg.idx { background: var(--c-idx); } .sseg.pin { background: var(--c-pin); } .sseg.kv { background: var(--c-kv); }
+
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; max-width: 280px; opacity: 0; transition: opacity .12s; }
+#tip.show { opacity: 1; }
+#tip .tv { font-size: 16px; font-weight: 650; display: block; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mini { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.mini h4 { margin: 0 0 4px; font-size: 15px; }
+.mini p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: none; }
+footer { color: var(--ink-2); font-size: 13px; padding: 30px 0 60px; border-top: 1px solid var(--grid); margin-top: 36px; }
+footer p { max-width: none; margin: 0 0 6px; }
+footer a { color: var(--ink-2); }
+
+@media (max-width: 720px) {
+  h1 { font-size: 27px; }
+  .answers, .tiles, .two, .detail { grid-template-columns: 1fr; }
+  .group .row3 { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 1fr; gap: 2px; }
+  .slots { grid-template-columns: repeat(12, 1fr); }
+}
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-hidden="true"></div>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><a href="mflashkv-explainer.html">← 第一讲：提前两层选块</a> &nbsp;·&nbsp; 论文导读 · 第二讲 &nbsp;·&nbsp; <a href="mflashkv-03-index.html">第三讲：索引压缩 →</a></div>
+  <h1>显存里留什么，丢什么</h1>
+  <p class="lead">第一讲说的是“怎么把读盘藏起来”。这一讲说的是“怎么让要读的东西尽量少”：显存里哪些东西常驻，哪些可以被挤出去，池子怎么分、多大才够。</p>
+  <div class="answers">
+    <div class="ans"><div class="q">有几级缓存？</div><div class="a">存储只有<b>两级</b>：显存和 SSD，主机内存不作为缓存层。显存里的缓存池只有<b>一个</b>，每个 GPU 一个，所有层、所有请求共用。</div></div>
+    <div class="ans"><div class="q">什么常驻显存？</div><div class="a">活跃 session 的<b>压缩索引</b>（全部历史）、<b>第 0–1 层的 KV</b>，以及每层钉住的少量块（开头块、query 附近的块、没写满的尾块）。</div></div>
+    <div class="ans"><div class="q">什么会被驱逐？</div><div class="a">其余 66 层的<b>历史 KV 块</b>。按精确 LRU 驱逐：最久没被选中的先走。被驱逐不丢数据，SSD 上有完整的一份。</div></div>
+    <div class="ans"><div class="q">各自多大？</div><div class="a">索引每 token 每层 <b>18 B</b>，KV 是 256 B。缓存池是<b>剩下的全部显存</b>；平均到每请求每层只要 12K token 以上，单步耗时的损失就在 1.7% 以内。</div></div>
+  </div>
+</header>
+
+<main>
+<!-- 1 -->
+<section id="s1">
+  <span class="num">1 · 地图</span>
+  <h2>一块 decode GPU 的显存里有什么</h2>
+  <p>点下面任何一块，看它装的是什么、多大、什么时候离开显存。</p>
+  <div class="card">
+    <h4>decode GPU 显存分区</h4>
+    <p class="sub">示意图，面积不代表真实比例</p>
+    <div class="map" id="map">
+      <p class="map-title">一块 decode GPU 的显存（HBM）</p>
+      <button class="zone" data-z="w"><span class="zn">模型权重和运行时缓冲</span><span class="zs">固定占用，和 session 无关</span></button>
+      <div class="group">
+        <p class="gl">常驻区：跟着活跃 session 走，不参与驱逐</p>
+        <div class="row3">
+          <button class="zone idx" data-z="idx"><span class="zn">压缩索引</span><span class="zs">全部历史 · 所有层</span></button>
+          <button class="zone pin" data-z="l01"><span class="zn">第 0–1 层的 KV</span><span class="zs">全部历史 · 2 层</span></button>
+          <button class="zone pin" data-z="pin"><span class="zn">每层钉住的块</span><span class="zs">开头块 · query 附近 · 尾块</span></button>
+        </div>
+      </div>
+      <div class="group">
+        <p class="gl">全局 LRU 缓存池：剩下的显存全在这里，可驱逐</p>
+        <button class="zone kv" data-z="lru"><span class="zn">最近被选中过的历史 KV 块</span><span class="zs">第 2–67 层 · 所有请求共用 · 每格 4 KiB</span>
+          <span class="slots" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <div class="flow"><span>↑ 缺的块：一次 4 KiB 读</span><span>↓ 写满的块：异步写回</span></div>
+    <button class="zone ssd" data-z="ssd"><span class="zn">SSD 池</span><span class="zs">所有 session 的完整 KV 历史，跨节点共享</span></button>
+    <p class="detail-name" id="d-name" aria-live="polite"></p>
+    <div class="detail">
+      <div><h5>装的是什么</h5><p id="d-what"></p></div>
+      <div><h5>多大</h5><p id="d-size"></p></div>
+      <div><h5>什么时候离开显存</h5><p id="d-leave"></p></div>
+    </div>
+    <details class="tbl"><summary>全部分区的表格</summary><div id="tbl-map"></div></details>
+  </div>
+  <p>几个词的关系。一个 <b>session</b> 是一整段多轮的 agent 对话；每一轮是一个<b>请求</b>，先由 prefill 处理新输入，再由 decode 逐步生成，两者跑在不同的 GPU 上。一轮结束后 session <b>暂停</b>，等下一轮：这时它在显存里的状态被回收，SSD 上的那份保留。<b>rank</b> 是 decode 里并行的一路；论文里“每个 GPU 一个缓存池”和“一个 rank 上的池”是对应着用的。</p>
+  <p>两个容易误会的地方：</p>
+  <ul class="plain">
+    <li><b>主机内存不是缓存层。</b>存储节点上只有队列和少量暂存槽，大小由队列深度决定：深度 256 的一对队列只要 1 MiB 的暂存槽加 20 KiB 的队列本身，和历史多长无关。</li>
+    <li><b>prefill 和 decode 的用法不同。</b>prefill 并发少，直接把整段前缀的 KV 装进显存算；这一讲说的缓存池是 decode 一侧的。</li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <span class="num">2 · 为什么够用</span>
+  <h2>每一步真正要碰的块很少，而且变得慢</h2>
+  <p>论文回放了 1,533 条生产环境的 decode trace（历史长度 64K 到 512K 以上），统计每个请求、每一层、每一步选了哪些块：</p>
+  <div class="tiles">
+    <div class="tile"><div class="v">1,024 次</div><div class="l">每层每步的选择次数：8 个 query token，每个选 128 个块</div></div>
+    <div class="tile"><div class="v">约 300 个</div><div class="l">去重之后实际落在的块数（294–311），几乎不随历史长度变化</div></div>
+    <div class="tile"><div class="v">约 2/3</div><div class="l">下一步会再次选中其中的比例</div></div>
+  </div>
+  <p>一个小而变化缓慢的工作集，正是缓存最擅长的情况。所以一个有上限的显存缓存就能吸收大部分读，剩下的才去 SSD。</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <span class="num">3 · 池子怎么分</span>
+  <h2>同样多的槽，要不要划成分区各管各的</h2>
+  <p>缓存总容量定下来以后，还有一个选择：这些槽是<b>划成分区、各管各的</b>，还是<b>放在一起、谁需要谁用</b>。分区的意思是，某个请求某一层的块只能放进自己的分区；自己的满了就只能驱逐自己的，哪怕隔壁分区空着。</p>
+  <p>可以沿两个方向划：按请求划、按层划。组合起来是四种分法。</p>
+
+  <h3>先看一个小例子</h3>
+  <p>2 个请求、2 层，一共 8 个槽。请求 A 是长对话，它在第 2 层要用的块特别多；请求 B 是短对话，两层都只要 1 个块。四个格子要放的块数不一样，加起来正好是 8 个。切换分法，看有多少块放不下：</p>
+  <div class="ctl">
+    <div class="seg" id="pd-tabs" role="group" aria-label="分区方式">
+      <button data-pd="iso" aria-pressed="true">完全隔离</button>
+      <button data-pd="layer" aria-pressed="false">同一层的请求共用</button>
+      <button data-pd="req" aria-pressed="false">同一请求的各层共用</button>
+      <button data-pd="all" aria-pressed="false">全部共用</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>8 个槽，四种分法</h4>
+    <p class="sub">示意例子，不是论文数据。粗框是分区的边界</p>
+    <div class="legend">
+      <span><i class="sw used"></i>放进缓存的块</span>
+      <span><i class="sw idle"></i>闲置的槽</span>
+      <span><i class="sw over"></i>放不下的块，每次用都要读盘</span>
+    </div>
+    <div id="pd"></div>
+    <p class="pool-sum" id="pd-sum" aria-live="polite"></p>
+  </div>
+  <p>四种分法的总容量一样，总需求也一样，差别只在<b>闲着的槽能不能借给别人</b>。需求不均匀时，分得越细，一边闲置、一边不够用的情况就越多。</p>
+
+  <h3>论文的实验做的就是这件事，只是规模大</h3>
+  <ul class="plain">
+    <li><b>怎么做：</b>把真实 decode 记录里“每一步、每一层选中了哪些块”重放一遍。同时有 64 个长短不一的请求，一个结束就换下一个。</li>
+    <li><b>固定不变的：</b>缓存总容量（平均每请求每层 2,048 个槽，即 32K token；这个平均数就是第 5 节说的“配额”）、驱逐规则（都是精确 LRU）、请求本身。</li>
+    <li><b>唯一改变的：</b>分区方式，就是上面那四种。</li>
+    <li><b>测的是：</b>每步选中的历史块里，有多大比例不在显存、要去读盘。</li>
+  </ul>
+  <div class="card">
+    <h4>四种分法下，选中的块里要读盘的比例</h4>
+    <p class="sub">所有层的平均值，越短越好</p>
+    <div class="bars" id="chart-miss"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-miss"></div></details>
+  </div>
+
+  <h3>怎么读这个结果</h3>
+  <ul class="plain">
+    <li><b>两个方向各治一种不均匀。</b>请求之间：新来的和短的请求用不满自己的分区，长的请求不够用，所以让请求之间共用，平均值改善更多。层之间：隔离分区下最差的层 miss 率是平均的两倍、最冷层的六倍，所以让各层共用，最差的层改善更多。</li>
+    <li><b>真正要紧的是最差的那一层。</b>读盘窗口固定只有一层长，卡的是缺块最多的那一层。完全隔离时最差层的命中率是 85.2%，全部共用后是 89.3%；最忙的一层每步要读的块数少 30%，比“完全隔离再加一倍显存”读得还少。</li>
+    <li><b>4.8% 是缓存大小解决不了的。</b>那是第一次被选中的块，缓存再大也得读一次，只能靠预热（第 6 节）。</li>
+    <li><b>顺带的好处：</b>请求来来去去时不用重新划分区；共享同一段前缀的请求直接共用缓存里的块。</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <span class="num">4 · 驱逐规则</span>
+  <h2>精确 LRU，外加三条保护</h2>
+  <p>“规划”指每一层在选完块之后、读盘之前做的事：对照缓存看选中的块哪些已经在、哪些缺，给缺的块留好槽，再把缺块清单交给读盘。驱逐就发生在“留槽”这一步。</p>
+  <ul class="plain">
+    <li><b>规则：</b>每规划一层，命中的块和新读入的块都排到“最近使用”一端；缺的块从“最久未用”一端拿槽，原来的内容被驱逐。</li>
+    <li><b>钉住的块不参与排队。</b>开头块、query 附近的块、没写满的尾块、还没落盘的块、预热正在写入的槽，释放后才回到队列。</li>
+    <li><b>正在读、还没被 attention 用掉的块靠位置保护。</b>它们刚被排到最近使用的一端，而池子始终留着够两层最坏情况用的余量，驱逐够不到它们，所以不需要逐个加锁。</li>
+    <li><b>session 结束时整批作废。</b>每个块记着所属历史的代号，session 一释放代号加一，它的所有块立刻失效，随后被自然回收。</li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <span class="num">5 · 多大</span>
+  <h2>索引、常驻 KV 和缓存池各占多少</h2>
+  <h3>每个 token 的账</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>东西</th><th class="n">每 token 每层</th><th>放在哪</th></tr></thead>
+      <tbody>
+        <tr><td>KV（FP8 E4M3，无 scale，K 和 V 共用）</td><td class="n">256 B</td><td>SSD 上有全量；显存里只有被缓存或钉住的部分</td></tr>
+        <tr><td>压缩索引（4:1 池化 + 带 scale 的 FP4）</td><td class="n">18 B</td><td>全量常驻显存，SSD 上另有一份</td></tr>
+        <tr><td>未压缩的索引（FP16）</td><td class="n">256 B</td><td>不使用，仅作对比：压缩后是它的 1/14.2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>索引只有 KV 的 7%，所以敢让它全量常驻。它是怎么压到这么小的，见<a href="mflashkv-03-index.html" style="color:inherit">第三讲</a>。</p>
+
+  <h3>一个请求在显存里占多少</h3>
+  <div class="ctl">
+    <span class="ctl-l">历史长度</span>
+    <div class="seg" id="len-tabs" role="group" aria-label="历史长度">
+      <button data-len="114" aria-pressed="true">114K token（平均）</button>
+      <button data-len="256" aria-pressed="false">256K token</button>
+      <button data-len="1024" aria-pressed="false">1M token</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>单个请求的 decode 显存占用</h4>
+    <p class="sub">GiB。按上表的每 token 字节数换算，不是实测；缓存池份额按每请求每层 32K token 计</p>
+    <div class="legend">
+      <span><i class="sw idx"></i>压缩索引</span>
+      <span><i class="sw pin"></i>第 0–1 层的 KV</span>
+      <span><i class="sw kv"></i>第 2–67 层的历史 KV</span>
+    </div>
+    <div class="bars" id="chart-bill"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-bill"></div></details>
+    <p class="note" style="margin:12px 0 0">每层钉住的少量块没有画进去，论文没给它们的数量。这张图的缓存份额按 66 个下沉层算（32K 配额是 528 MiB）；下面的配额表沿用论文的口径按 68 层算（544 MiB）。</p>
+  </div>
+  <p>历史越长，省得越多：全放显存的占用随历史线性增长，MFlashKV 里只有索引和前两层在长。到 1M token 时索引反而成了最大的一项，这也是它必须被压缩的原因。</p>
+
+  <h3>缓存池能小到什么程度</h3>
+  <p>池子本身没有固定大小：权重、缓冲、索引和第 0–1 层 KV 之外<b>剩下的显存全给它</b>。论文用“配额”来衡量它够不够：池子平均摊到每个请求、每一层的 token 数。把配额一路调小，看单步耗时怎么变：</p>
+  <div class="card">
+    <h4>配额从 64K 降到 4K</h4>
+    <p class="sub">每个 rank 64 个请求。显存占用按 配额 × 256 B × 68 层换算</p>
+    <table>
+      <thead><tr><th class="n">配额</th><th class="n">每请求占显存</th><th>单步耗时</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td class="n">64K</td><td class="n">1,088 MiB</td><td>基准（77.8 ms）</td><td></td></tr>
+        <tr class="hl"><td class="n">12K</td><td class="n">204 MiB</td><td>至多 +1.7%</td><td>读盘量涨到 6 倍，仍然藏得住</td></tr>
+        <tr><td class="n">8K</td><td class="n">136 MiB</td><td>+7–8%</td><td></td></tr>
+        <tr><td class="n">6K</td><td class="n">102 MiB</td><td>+18–24%</td><td></td></tr>
+        <tr><td class="n">4K</td><td class="n">68 MiB</td><td>3.8–5.6 倍</td><td>配额小于每步约 300 个块的工作集，开始反复换入换出</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>也就是说，缓存池缩到五分之一以下，速度几乎不变。<b>省下来的显存换成了更多的并发请求</b>，这就是第一讲里“容量变成吞吐”的来源。</p>
+  <p class="note">论文没有直接给出缓存池的字节数。作为量级参考：全放显存的方案里，每个 decode rank 留给 KV 的显存能装 545 万 token 的历史，约 48 个平均长度的请求，按上表换算约 100 GB（我的换算）。MFlashKV 的缓存池，是这部分显存扣掉索引和第 0–1 层 KV 之后剩下的。</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <span class="num">6 · 冷启动</span>
+  <h2>新请求进来时缓存是空的，用 prefill 的选择来预热</h2>
+  <p>请求从 prefill 转到 decode 时，decode 这边一个它的块都没有。第一步每个选中的历史块都要读盘，读量是稳定状态的 12 倍左右。很多轮对话很短，还没热起来就结束了：不预热时单请求整轮的平均命中率只有 81.6%，稳定状态是 91.5%。这两个数是每个请求单独重放、各用各的分区统计的，和第 3 节的数字口径不同。</p>
+  <p>预热就是在第一步之前，先往缓存里放一批块。放什么最有效？</p>
+  <div class="card">
+    <h4>不同预热方式下，decode 第 1 步的命中率</h4>
+    <p class="sub">每请求每层 32K token 的缓存。越长越好</p>
+    <div class="bars" id="chart-warm"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-warm"></div></details>
+  </div>
+  <ul class="plain">
+    <li><b>“最近的内容”不等于“会被选中的内容”。</b>填满最近 32K token 也只有 49%。prefill 最后几百个 token 刚做过同样的选块，它们选中的块不管在历史的哪个位置，都最可能马上再被选中。</li>
+    <li><b>做法：</b>prefill 记下最后至多 512 个 token 选过的块，在请求加入 decode 之前，经 RDMA 从 prefill 的显存直接写进 decode 缓存池借出的槽里。每请求约 512 MiB，不占任何读盘窗口。</li>
+    <li><b>效果：</b>单请求平均命中率从 81.6% 升到 90.5%，decode 期间的 SSD 读量减少 25%。</li>
+  </ul>
+</section>
+
+<section id="s7">
+  <span class="num">7 · 接下来</span>
+  <h2>已经记下、后面要讲的</h2>
+  <div class="two">
+    <div class="mini"><h4>写回 SSD 是怎么实现的</h4><p>不经过 CPU 的写入链路：数据怎么从显存到暂存槽再到盘上，顺序怎么保证，怎么确认真的落盘了。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>
+    <div class="mini"><h4>什么时候写，会不会和读抢带宽</h4><p>是一产生就写，还是攒满再写；写和关键路径上的读怎么隔离。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>
+    <div class="mini"><h4>索引压缩</h4><p>18 B 是怎么来的：Softmax Pool 怎么把 4 个 key 合成 1 个、为什么简单平均会让检索崩掉、FP4 量化。<a href="mflashkv-03-index.html" style="color:inherit">已在第三讲 →</a></p></div>
+    <div class="mini"><h4>规划器的实现细节</h4><p>几百万个槽的精确 LRU 怎么在 GPU 上并行维护。</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>来源：MFlashKV 论文第 4.1、6、8.3 节，以及 MiniMax-M4 技术报告第 2 节。本地副本在 refs/MFlashKV-MiniMax.pdf。<a href="mflashkv-explainer.html">回到第一讲</a></p>
+  <p>数字均为论文自报。标注“换算”的是我用论文给出的每 token 字节数算出来的，不是论文的原始数据。</p>
+</footer>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const params = new URLSearchParams(location.search);
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+function showTip(target, value, label, note, ev) {
+  tip.textContent = '';
+  tip.append(el('span', 'tv', value), el('span', '', label));
+  if (note) tip.append(document.createElement('br'), el('span', '', note));
+  tip.classList.add('show');
+  const r = target.getBoundingClientRect();
+  let x = ev && ev.clientX != null ? ev.clientX + 14 : r.left + 40;
+  let y = ev && ev.clientY != null ? ev.clientY + 14 : r.bottom + 6;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw > innerWidth - 8) x = innerWidth - tw - 8;
+  if (y + th > innerHeight - 8) y = r.top - th - 6;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('show');
+function hover(node, value, label, note) {
+  node.tabIndex = 0;
+  node.setAttribute('aria-label', label + '：' + value + (note ? '。' + note : ''));
+  const on = ev => showTip(node, value, label, note, ev);
+  node.addEventListener('pointermove', on);
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => on(null));
+  node.addEventListener('blur', hideTip);
+}
+function segmented(host, attr, cb) {
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of host.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b);
+    cb(b.dataset[attr]);
+  });
+}
+function table(host, head, rows) {
+  host.textContent = '';
+  const t = el('table'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+  head.forEach(h => hr.append(el('th', h.n ? 'n' : '', h.t)));
+  th.append(hr);
+  for (const r of rows) { const tr = el('tr'); r.forEach((c, i) => tr.append(el('td', head[i].n ? 'n' : '', c))); tb.append(tr); }
+  t.append(th, tb); host.append(t);
+}
+
+/* ---------- HBM map ---------- */
+const ZONES = {
+  w:   { name: '模型权重和运行时缓冲', what: '模型参数，以及推理过程中的临时缓冲。', size: '固定，和有多少 session、历史多长无关。论文没有给具体数值。', leave: '不离开。' },
+  idx: { name: '压缩索引', what: '每个活跃 session、每一层、全部历史的索引 key。选块器每一步都要把它从头扫到尾，所以必须整份在显存里，否则选块这一步就要等读盘。', size: '每 token 每层 18 B。一个 114K token 的请求约 0.13 GiB，1M token 约 1.2 GiB。', leave: 'session 暂停、且新内容都写回 SSD 之后回收。SSD 上有它的持久副本，下一轮可以在任何节点上恢复。' },
+  l01: { name: '第 0–1 层的 KV', what: '最前面两层的全部 KV。这两层没有“早两层”可用，不做提前选块，decode 期间也不从 SSD 读。', size: '每 token 每层 256 B，共 2 层。一个 114K token 的请求约 0.06 GiB。', leave: '和索引一样，session 暂停后回收。它在 SSD 上是否另存一份、下一轮怎么恢复，论文没有明说。' },
+  pin: { name: '每层钉住的块', what: '序列的第一个块（sink）和 query 附近的块（local），选块时总是包含它们；还有没写满 16 个 token 的尾块、写满了但还没落盘的块、预热正在写入的槽。', size: '每块 4 KiB，数量很少。论文没有给出 local 块的具体数量。', leave: '不再需要钉住时释放，回到 LRU 队列里按普通块对待。尾块写满并落盘后才算数。' },
+  lru: { name: '全局 LRU 缓存池', what: '第 2–67 层里最近被选中过的历史 KV 块。所有层、所有请求共用，不分区。命中的块 attention 直接用，不用读盘。', size: '权重、缓冲、索引、第 0–1 层 KV 之外剩下的全部显存。平均摊到每请求每层 12K token 以上就基本够用。', leave: '按精确 LRU 驱逐：最久没被选中的先走。session 结束时它的块整批失效。被驱逐不丢数据。' },
+  ssd: { name: 'SSD 池', what: '所有 session 的完整 KV 历史和索引的持久副本，以 4 KiB 为单位条带化分布在多块 SSD 上，本机和远端的盘用同一种方式访问。', size: '每 token 每层 256 B。论文 trace 里一个 session 的中位数是 5.48 GB，总量可以到 TB 乃至 PB。', leave: '（不在显存里。）这是唯一的全量副本，所以显存里的任何块被驱逐都是安全的。' },
+};
+function drawZone(z) {
+  const c = ZONES[z];
+  for (const b of document.querySelectorAll('.zone')) b.setAttribute('aria-pressed', b.dataset.z === z);
+  $('#d-name').textContent = c.name;
+  $('#d-what').textContent = c.what; $('#d-size').textContent = c.size; $('#d-leave').textContent = c.leave;
+}
+const slots = $('.slots'); for (let i = 0; i < 48; i++) slots.append(document.createElement('i'));
+document.addEventListener('click', e => { const b = e.target.closest('.zone'); if (b) drawZone(b.dataset.z); });
+drawZone(ZONES[params.get('zone')] ? params.get('zone') : 'lru');
+table($('#tbl-map'), [{ t: '分区' }, { t: '装的是什么' }, { t: '多大' }, { t: '什么时候离开显存' }],
+  Object.values(ZONES).map(c => [c.name, c.what, c.size, c.leave]));
+
+/* ---------- partition demo ---------- */
+const PCELLS = {
+  A1: { name: '请求 A（长）· 第 1 层', need: 1 }, A2: { name: '请求 A（长）· 第 2 层（热）', need: 5 },
+  B1: { name: '请求 B（短）· 第 1 层', need: 1 }, B2: { name: '请求 B（短）· 第 2 层', need: 1 },
+};
+const PMODES = {
+  iso:   { outer: 2, inner: 1, groups: [['A1'], ['A2'], ['B1'], ['B2']] },
+  layer: { outer: 2, inner: 1, groups: [['A1', 'B1'], ['A2', 'B2']] },
+  req:   { outer: 1, inner: 2, groups: [['A1', 'A2'], ['B1', 'B2']] },
+  all:   { outer: 1, inner: 2, groups: [['A1', 'A2', 'B1', 'B2']] },
+};
+function drawPD(mode) {
+  const m = PMODES[mode], host = $('#pd'); host.textContent = '';
+  host.className = 'pd' + (m.outer === 2 ? ' cols2' : '');
+  let overT = 0, idleT = 0;
+  for (const g of m.groups) {
+    const cap = g.length * 2, need = g.reduce((a, id) => a + PCELLS[id].need, 0);
+    const over = Math.max(0, need - cap), idle = Math.max(0, cap - need);
+    overT += over; idleT += idle;
+    const part = el('div', 'part');
+    part.append(el('p', 'part-h', `一个分区 · ${cap} 个槽`));
+    const cells = el('div', 'part-cells' + (m.inner === 2 ? ' cols2' : ''));
+    for (const id of g) { const c = el('div', 'pcell'); c.append(el('b', '', PCELLS[id].name), el('span', '', `要放 ${PCELLS[id].need} 个块`)); cells.append(c); }
+    const sl = el('div', 'part-slots');
+    for (let i = 0; i < Math.min(cap, need); i++) sl.append(el('i', 'sq used'));
+    for (let i = 0; i < idle; i++) sl.append(el('i', 'sq idle'));
+    for (let i = 0; i < over; i++) sl.append(el('i', 'sq over', '✕'));
+    part.append(cells, sl, el('p', 'part-f', over ? `要放 ${need} 个块，只有 ${cap} 个槽：${over} 个放不下。` : idle ? `要放 ${need} 个块，有 ${cap} 个槽：闲置 ${idle} 个。` : `要放 ${need} 个块，${cap} 个槽正好放满。`));
+    host.append(part);
+  }
+  $('#pd-sum').textContent = overT ? `合计 8 个槽、8 个块：${overT} 个块放不下，同时有 ${idleT} 个槽闲着。` : '合计 8 个槽、8 个块：全部放下，没有闲置。';
+}
+const pd0 = PMODES[params.get('pd')] ? params.get('pd') : 'iso';
+for (const b of document.querySelectorAll('#pd-tabs button')) b.setAttribute('aria-pressed', b.dataset.pd === pd0);
+drawPD(pd0);
+segmented($('#pd-tabs'), 'pd', drawPD);
+
+/* ---------- simple bars ---------- */
+function simpleBars(host, tblHost, rows, max, head) {
+  for (const r of rows) {
+    const row = el('div', 'bar-row'), lab = el('div', 'bar-label', r.label); if (r.small) lab.append(el('small', '', r.small));
+    const track = el('div', 'bar-track'), bar = el('div', 'bar' + (r.emph ? ' emph' : ''));
+    bar.style.width = (r.value / max * 82) + '%';
+    track.append(bar, el('span', 'bar-val', r.value + '%'));
+    row.append(lab, track); hover(row, r.value + '%', r.label, r.note); host.append(row);
+  }
+  table(tblHost, head, rows.map(r => [r.label, r.small || '–', r.value + '%', r.note || '']));
+}
+simpleBars($('#chart-miss'), $('#tbl-miss'), [
+  { label: '完全隔离', small: '每个请求的每一层各一个分区，HiSparse 的做法', value: 8.1, note: '命中率 91.9%' },
+  { label: '同一层的请求共用', small: '每层一个分区', value: 6.9, note: '命中率 93.1%。短请求的闲置槽让给长请求' },
+  { label: '同一请求的各层共用', small: '每个请求一个分区', value: 7.5, note: '命中率 92.5%。冷层的槽让给热层' },
+  { label: '全部共用', small: '整个 GPU 一个池，MFlashKV 的做法', value: 6.2, emph: true, note: '命中率 93.8%' },
+  { label: '参照：永不驱逐的无限大缓存', small: '任何分法的下限', value: 4.8, note: '命中率 95.2%。剩下的是第一次被选中的块' },
+], 8.1, [{ t: '分法' }, { t: '分区粒度' }, { t: '要读盘的比例', n: 1 }, { t: '说明' }]);
+
+/* ---------- per-request bill ---------- */
+const GiB = 1024 ** 3, KV = 256, IDX = 18, LAYERS = 68, OFF = 66, Q = 32 * 1024;
+const fmtG = v => v.toFixed(2) + ' GiB';
+function drawBill(lenK) {
+  const L = lenK * 1024, name = lenK === 1024 ? '1M' : lenK + 'K';
+  const idx = L * IDX * LAYERS / GiB, l01 = L * KV * 2 / GiB;
+  const full = L * KV * OFF / GiB, share = Math.min(L, Q) * KV * OFF / GiB;
+  const rows = [
+    { label: '全放显存', small: '整段历史的 KV 都在显存', segs: [['idx', '压缩索引', idx], ['pin', '第 0–1 层的 KV', l01], ['kv', '第 2–67 层的全部历史 KV', full]] },
+    { label: 'MFlashKV', small: '历史 KV 在 SSD，显存只留缓存份额', segs: [['idx', '压缩索引', idx], ['pin', '第 0–1 层的 KV', l01], ['kv', '缓存池里摊到的份额（32K token/层）', share]] },
+  ];
+  const max = rows[0].segs.reduce((a, s) => a + s[2], 0);
+  const host = $('#chart-bill'); host.textContent = '';
+  for (const r of rows) {
+    const total = r.segs.reduce((a, s) => a + s[2], 0);
+    const row = el('div', 'bar-row'), lab = el('div', 'bar-label', r.label); lab.append(el('small', '', r.small));
+    const track = el('div', 'bar-track'), stack = el('div', 'stack');
+    stack.style.width = (total / max * 82) + '%';
+    for (const [cls, n, v] of r.segs) {
+      const s = el('div', 'sseg ' + cls); s.style.flex = `${Math.max(v, 1e-6) * 1000} 0 0`;
+      hover(s, fmtG(v), `${r.label} · ${n}`, `历史长度 ${name} token`);
+      stack.append(s);
+    }
+    track.append(stack, el('span', 'bar-val', fmtG(total)));
+    row.append(lab, track); host.append(row);
+  }
+  table($('#tbl-bill'), [{ t: `历史 ${name} token` }, { t: '压缩索引', n: 1 }, { t: '第 0–1 层 KV', n: 1 }, { t: '第 2–67 层历史 KV', n: 1 }, { t: '合计', n: 1 }],
+    rows.map(r => [r.label, ...r.segs.map(s => fmtG(s[2])), fmtG(r.segs.reduce((a, s) => a + s[2], 0))]));
+}
+const len0 = ['114', '256', '1024'].includes(params.get('len')) ? params.get('len') : '114';
+for (const b of document.querySelectorAll('#len-tabs button')) b.setAttribute('aria-pressed', b.dataset.len === len0);
+drawBill(+len0);
+segmented($('#len-tabs'), 'len', v => drawBill(+v));
+
+/* ---------- warm-up chart ---------- */
+const WARM = [
+  { label: '不预热', value: 0, note: '第一步选中的历史块全部要读盘' },
+  { label: '随机挑历史块', small: '约 512 MiB', value: 18, note: '几乎没用' },
+  { label: '最近的 16K token', small: '约 270 MiB', value: 40, note: '128K–192K 的历史下是 40%，超过 512K 时降到 30%' },
+  { label: '最近的 32K token', small: '填满整个缓存，544 MiB', value: 49, note: '把缓存全用上也只有一半' },
+  { label: 'prefill 最后 16 个 token 选过的块', small: '不到 32K 最近内容的四分之一', value: 61, note: '很短的后续输入也能用' },
+  { label: 'prefill 最后 64 个 token 选过的块', small: '259 MiB', value: 74, note: '历史超过 512K 时仍在 71% 以上' },
+  { label: 'prefill 最后 512 个 token 选过的块', small: 'MFlashKV 的做法，512 MiB', value: 84, emph: true, note: '第 2 步就到 90%，接近稳定状态' },
+];
+simpleBars($('#chart-warm'), $('#tbl-warm'), WARM, 100, [{ t: '预热方式' }, { t: '预热量' }, { t: '第 1 步命中率', n: 1 }, { t: '说明' }]);
+})();
+</script>
+</body>
+</html>

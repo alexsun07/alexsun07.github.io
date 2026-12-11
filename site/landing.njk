@@ -20,6 +20,7 @@ eleventyExcludeFromCollections: true
     font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
   main { width: min(100%, 26rem); }
   h1 { margin: 0 0 1.25rem; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
+  a + a { margin-top: 0.75rem; }
   a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line);
     border-radius: 14px; color: inherit; text-decoration: none; transition: border-color 0.15s; }
   a:hover { border-color: var(--accent); }
@@ -31,10 +32,13 @@ eleventyExcludeFromCollections: true
 <body>
 <main>
   <h1>alexsun07</h1>
-  <a href="{{ site.base }}/">
-    <div><strong>{{ site.title }}</strong><span>{{ site.description }}</span></div>
+  {%- for key in ["feed", "dive"] %}
+  {%- set sec = site.sections[key] %}
+  <a href="{{ sec.base }}/">
+    <div><strong>{{ sec.title }}</strong><span>{{ sec.description }}</span></div>
     <i aria-hidden="true">→</i>
   </a>
+  {%- endfor %}
 </main>
 </body>
 </html>

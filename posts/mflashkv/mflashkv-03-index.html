@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFlashKV 第三讲：索引压缩</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --surface-2: #f1f1f1;
+  --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,.10);
+  --c-kv: #257de0; --c-idx: #f47230;
+  --muted-bar: #b5b5b5; --accent-wash: #eaf3fd;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --surface-2: #262626;
+    --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,.10);
+    --c-kv: #338ced; --c-idx: #e76624;
+    --muted-bar: #5c5c5c; --accent-wash: #14273d;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 20px; }
+header.hero { padding: 48px 0 24px; }
+.kicker { font-size: 13px; color: var(--ink-2); letter-spacing: .06em; }
+.kicker a, footer a, .mini a { color: var(--ink-2); }
+h1 { font-size: 34px; line-height: 1.3; margin: 10px 0 16px; font-weight: 700; }
+.lead { font-size: 18px; max-width: 46em; margin: 0 0 22px; }
+b { font-weight: 650; }
+section { padding: 34px 0 10px; border-top: 1px solid var(--grid); margin-top: 26px; }
+.num { display: inline-block; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 0 10px; line-height: 22px; }
+h2 { font-size: 25px; line-height: 1.35; margin: 10px 0 14px; }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 0 0 14px; max-width: 46em; }
+ul.plain { max-width: 46em; padding-left: 1.3em; margin: 0 0 14px; }
+ul.plain li { margin-bottom: 6px; }
+.note { font-size: 13.5px; color: var(--ink-2); }
+.analogy { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 16px 0; max-width: 46em; }
+.analogy .tag { font-size: 12.5px; color: var(--ink-2); display: block; margin-bottom: 2px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 16px 0 20px; box-shadow: var(--shadow); }
+.card h4 { margin: 0 0 2px; font-size: 16px; }
+.card .sub { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); max-width: none; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ans { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow); }
+.ans .q { font-size: 13px; color: var(--ink-2); }
+.ans .a { font-size: 15.5px; margin-top: 2px; line-height: 1.6; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+button:focus-visible, .bar-row:focus-visible, .sseg:focus-visible, input:focus-visible { outline: 2px solid var(--c-kv); outline-offset: 2px; }
+.ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 -6px; }
+.ctl .ctl-l { font-size: 13.5px; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.sw.kv { background: var(--c-kv); } .sw.idx { background: var(--c-idx); } .sw.gray { background: var(--muted-bar); }
+
+/* scoring diagram */
+.score { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center; }
+.qbox { border: 1px solid var(--axis); border-radius: 10px; padding: 10px; text-align: center; font-size: 13.5px; line-height: 1.5; background: var(--surface-2); }
+.heads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 6px; }
+.heads i { height: 8px; border-radius: 2px; background: var(--ink-2); }
+.blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.blk { border: 1px solid var(--axis); border-radius: 10px; padding: 8px; text-align: center; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.blk .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 4px 0; }
+.blk .keys i { height: 14px; border-radius: 2px; background: var(--c-idx); }
+.blk.raw .keys { grid-template-columns: repeat(8, 1fr); }
+.blk.raw .keys i { height: 9px; }
+.blk .sc { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.blk.pick { border: 2px solid var(--ink); padding: 7px; }
+.blk.pick .tag { color: var(--ink); font-weight: 600; }
+.score-cap { font-size: 14px; margin: 12px 0 0; max-width: none; }
+
+/* walkthrough + heat grid */
+ol.steps { max-width: 46em; padding-left: 0; margin: 0 0 14px; list-style: none; counter-reset: st; }
+ol.steps li { counter-increment: st; position: relative; padding: 0 0 0 44px; margin-bottom: 12px; }
+ol.steps li::before { content: counter(st); position: absolute; left: 0; top: 2px; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; background: var(--ink); color: var(--surface); font-size: 14px; font-weight: 650; }
+.heat-wrap { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+.heat-fig { display: grid; grid-template-columns: auto auto; gap: 6px 8px; align-items: center; }
+.heat-fig .hx { grid-column: 2; font-size: 12.5px; color: var(--ink-2); text-align: center; }
+.heat-fig .hy { font-size: 12.5px; color: var(--ink-2); text-align: right; line-height: 1.4; white-space: pre-line; }
+.heat { display: grid; gap: 2px; }
+.heat i { width: 12px; height: 12px; border-radius: 2px; display: block; }
+.heat i.max { outline: 2px solid var(--ink); outline-offset: 1px; }
+.heat-cap { grid-column: 1 / -1; font-size: 13.5px; margin: 4px 0 0; max-width: 22em; line-height: 1.5; }
+.heat-cap b { font-size: 15px; }
+
+/* bars */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 230px 1fr; align-items: center; gap: 12px; border-radius: 6px; padding: 2px 4px; }
+.bar-row:hover { background: var(--surface-2); }
+.bar-label { font-size: 14px; line-height: 1.35; }
+.bar-label small { display: block; color: var(--ink-2); font-size: 12px; }
+.bar-track { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--axis); min-height: 26px; }
+.bar { height: 18px; background: var(--muted-bar); border-radius: 0 4px 4px 0; transition: width .45s ease; }
+.bar.emph { background: var(--c-kv); } .bar.idx { background: var(--c-idx); }
+.bar-val { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stack { display: flex; gap: 2px; height: 20px; transition: width .45s ease; }
+.sseg { height: 100%; min-width: 0; }
+.sseg:last-child { border-radius: 0 4px 4px 0; }
+.sseg.idx { background: var(--c-idx); } .sseg.kv { background: var(--c-kv); }
+
+/* pooling demo */
+.pool { display: grid; gap: 12px; }
+.prow { display: grid; grid-template-columns: 96px 190px 1fr; gap: 14px; align-items: center; }
+.ptok { font-size: 14px; line-height: 1.4; }
+.ptok code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--surface-2); border-radius: 6px; padding: 2px 8px; font-size: 13.5px; }
+.ptok small { display: block; color: var(--ink-2); font-size: 12px; margin-top: 2px; }
+.pslide { font-size: 12.5px; color: var(--ink-2); }
+.pslide input { width: 100%; accent-color: var(--c-kv); margin: 0; }
+.pw { display: grid; gap: 3px; }
+.pw .line { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--axis); }
+.pw .b { height: 10px; border-radius: 0 3px 3px 0; transition: width .2s; }
+.pw .b.avg { background: var(--muted-bar); } .pw .b.sm { background: var(--c-kv); }
+.pw span { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pool-out { font-size: 15px; font-weight: 600; margin: 14px 0 0; max-width: none; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+
+.formula { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 14px 0; max-width: 46em; }
+.formula .eq { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 19px; margin: 0 0 6px; overflow-x: auto; white-space: nowrap; }
+.formula .eq sub, .formula .eq sup { font-size: 12px; }
+.formula .ex { font-size: 14px; color: var(--ink-2); margin: 0; max-width: none; }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hl td { font-weight: 650; }
+details.tbl { margin-top: 14px; font-size: 13.5px; }
+details.tbl summary { cursor: pointer; color: var(--ink-2); }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; max-width: 280px; opacity: 0; transition: opacity .12s; }
+#tip.show { opacity: 1; }
+#tip .tv { font-size: 16px; font-weight: 650; display: block; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mini { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.mini h4 { margin: 0 0 4px; font-size: 15px; }
+.mini p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: none; }
+.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+footer { color: var(--ink-2); font-size: 13px; padding: 30px 0 60px; border-top: 1px solid var(--grid); margin-top: 36px; }
+footer p { max-width: none; margin: 0 0 6px; }
+@media (max-width: 720px) {
+  h1 { font-size: 27px; }
+  .answers, .two, .steps3 { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 1fr; gap: 2px; }
+  .score { grid-template-columns: 1fr; }
+  .blocks { grid-template-columns: repeat(3, 1fr); }
+  .prow { grid-template-columns: 1fr; gap: 4px; }
+}
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-hidden="true"></div>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><a href="mflashkv-explainer.html">第一讲</a> · <a href="mflashkv-02-cache.html">← 第二讲：显存里留什么</a> &nbsp;·&nbsp; 论文导读 · 第三讲 &nbsp;·&nbsp; <a href="mflashkv-04-io.html">第四讲：GPU 怎么直接读写 SSD →</a></div>
+  <h1>索引压缩：目录怎么从 4,096 B 压到 288 B</h1>
+  <p class="lead">前两讲反复提到“索引全量常驻显存”“选块藏在 MoE 后面”。这两件事能成立，都靠把索引压小。这一讲说它压的是什么、为什么非压不可、怎么压，以及怎么不掉点。</p>
+  <div class="answers">
+    <div class="ans"><div class="q">压的是什么？</div><div class="a">选块用的<b>索引 key</b>：每个 token 每层一个 128 维向量。主 KV 不动，attention 用的还是完整的 KV。</div></div>
+    <div class="ans"><div class="q">为什么非压不可？</div><div class="a">选块要把全部历史扫一遍。不压的话，<b>扫描时间</b>塞不进 MoE 的空档，<b>显存占用</b>在长历史下比缓存的 KV 还大。</div></div>
+    <div class="ans"><div class="q">怎么压？</div><div class="a">两步：每 <b>4 个 token 的 key 合成 1 个</b>（用一个学出来的加权方式，叫 Softmax Pool）；每个 key 从 16 bit 浮点降到 <b>4 bit</b>。合计小 14.2 倍。</div></div>
+    <div class="ans"><div class="q">代价是什么？</div><div class="a">直接换上去会掉点，尤其是检索类任务。模型要<b>继续训练</b>一段来适应，之后长上下文指标恢复到切换前的水平。</div></div>
+  </div>
+</header>
+
+<main>
+<!-- 1 -->
+<section id="s1">
+  <span class="num">1 · 基础</span>
+  <h2>先不谈压缩：索引分支是怎么选块的</h2>
+  <p>M4 的每一层有两条分支。<b>主分支</b>做真正的 attention。<b>索引分支</b>是一个小号的 attention：它只算分数、不算输出，唯一的任务是告诉主分支“该看哪些块”。</p>
+  <p>为什么要单独设一条小分支：如果用主分支自己去给全部历史打分，就等于做了一遍完整的 attention，稀疏就没有意义了。所以用一套便宜得多的 query 和 key 来打分。</p>
+  <div class="card">
+    <h4>两条分支各自的 query 和 key</h4>
+    <p class="sub">每层</p>
+    <table>
+      <thead><tr><th></th><th>主分支</th><th>索引分支</th></tr></thead>
+      <tbody>
+        <tr><td>query</td><td>128 个 head</td><td>16 个 head</td></tr>
+        <tr><td>每个历史 token 存什么</td><td>一个 256 维向量，K 和 V 共用</td><td>一个 128 维的 key，没有 value</td></tr>
+        <tr><td>对多少历史做计算</td><td>只对选中的 128 个块（2,048 个 token）</td><td>全部历史</td></tr>
+        <tr><td>算出什么</td><td>attention 的输出</td><td>每个块一个分数</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>没有压缩时，它存什么</h3>
+  <p>每处理一个 token，这一层除了产出主 KV，还额外产出一个<b>索引 key</b>：把这个 token 的 hidden state 过一个专用的投影，得到一个 128 维向量，追加到这一层的索引缓存里。历史里有多少个 token，这一层就存着多少个索引 key。一个 16-token 的块对应 16 个 key。</p>
+
+  <h3>来了一个新 token，分四步选块</h3>
+  <ol class="steps">
+    <li><b>算 query。</b>当前 token 的 hidden state 过另一个专用投影，得到 16 个索引 query，每个 128 维。用 16 个 head 是为了从不同角度去找。</li>
+    <li><b>和历史里的每个 key 做点积。</b>16 个 query 分别和每个历史 key 算一次，得到一个数，表示“这个 head 觉得这个 token 有多相关”。</li>
+    <li><b>把 token 的分数汇总成块的分数。</b>一个块有 16 个 key，对上 16 个 query 就是 256 个点积，取其中<b>最大的一个</b>当作这个块的分数。效果是：块里只要有一个 token 被某一个 head 强烈命中，整个块就值得读。</li>
+    <li><b>取分数最高的 128 个块。</b>序列的第一个块和 query 附近的块不参加比较，总是入选（它们算不算在 128 个之内，论文没有明说）。选出的块号交给主分支，主分支的 128 个 head 都只在这些块上做 attention。</li>
+  </ol>
+  <div class="card">
+    <h4>第 2、3 步：给一个块打分</h4>
+    <p class="sub">示意图，数值是编的。每个小格是一个点积，颜色越深越大；带黑框的是最大值，也就是这个块的分数</p>
+    <div class="heat-wrap" id="heat-raw"></div>
+  </div>
+  <div class="card">
+    <h4>第 4 步：比较所有块的分数，取最高的</h4>
+    <p class="sub">示意图：只画了 5 个块，分数是编的。橙色小格是这个块存着的 16 个索引 key</p>
+    <div class="score">
+      <div class="qbox">当前 token 的<br>索引 query<br><span class="note">16 个 head</span><div class="heads" id="heads"></div></div>
+      <div class="blocks" id="blocks"></div>
+    </div>
+  </div>
+  <p>打分只有矩阵乘法和取最大值，不算指数，单次很便宜。贵在<b>第 2 步要对全部历史做一遍</b>：100 万 token 的历史，每层、每个 query 要算约 1,680 万个点积。这一层其他部分的计算量是固定的，只有这一项随历史长度线性增长。</p>
+  <p class="note">M4 里这两个投影用的 hidden state 取自早两层（第一讲），这不影响上面的流程。压缩前的打分方式，是按论文公式在“不合并”时的形式写的。</p>
+
+  <h3>压缩之后，哪里变了</h3>
+  <p>流程一步没变，变的只有“存什么”和第 2、3 步的规模：每 4 个相邻 token 的 key 被合成 1 个，一个块从 16 个 key 变成 4 个。</p>
+  <div class="card">
+    <h4>同一个块，压缩前后要算的点积</h4>
+    <p class="sub">示意图。行是 16 个 query head，列是这个块里的 key</p>
+    <div class="heat-wrap" id="heat-cmp"></div>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th></th><th>压缩前</th><th>压缩后</th></tr></thead>
+      <tbody>
+        <tr><td>存下来的索引 key</td><td>每个 token 1 个</td><td>每 4 个 token 合成 1 个</td></tr>
+        <tr><td>每个块的 key 数</td><td>16</td><td>4</td></tr>
+        <tr><td>给一个块打分</td><td>16 × 16 = 256 个点积</td><td>16 × 4 = 64 个点积</td></tr>
+        <tr><td>1M token 历史，每层每个 query</td><td>约 1,680 万个点积</td><td>约 420 万个点积</td></tr>
+        <tr><td>每个 key 的大小</td><td>256 B（FP16）</td><td>72 B（FP4，含 scale）</td></tr>
+        <tr class="hl"><td>query、块的数量、取 Top-k、主分支</td><td colspan="2">都不变</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>要注意的是，合成后的 key 不再对应某一个 token，而是 4 个 token 的“代表”。第 3 步取最大值的范围，从“16 个 token”变成了“4 个代表”。所以<b>代表选得好不好，直接决定选块准不准</b>，这是第 3 节的内容。</p>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <span class="num">2 · 为什么</span>
+  <h2>不压缩，时间和显存两头都撑不住</h2>
+  <h3>时间：扫描会变成每层最大的开销</h3>
+  <div class="card">
+    <h4>选块占每层 decode 计算时间的比例</h4>
+    <p class="sub">历史 1M token。分母是选块 + 稀疏注意力 + MoE，不含读盘。论文用这组数字说明为什么要压缩，没有标明测量时索引是否已经压缩</p>
+    <div class="bars" id="chart-share"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-share"></div></details>
+  </div>
+  <p>batch 越大、历史越长，占比越高：batch 64 时，64K 历史下是 14%，1M 历史下是 56%。这么长的扫描比 MoE 本身还久，第一讲说的“藏在 MoE 的 all-to-all 空档里”就不成立了，选块又回到关键路径上。</p>
+
+  <h3>显存：主 KV 搬走之后，索引成了大头</h3>
+  <div class="ctl">
+    <span class="ctl-l">索引的存法</span>
+    <div class="seg" id="fp-tabs" role="group" aria-label="索引存法">
+      <button data-fp="72" aria-pressed="true">只降到 4 bit（72 B / token）</button>
+      <button data-fp="18" aria-pressed="false">再做 4 合 1（18 B / token）</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>单个请求在 decode 显存里的 KV 相关占用</h4>
+    <p class="sub">GiB。主 KV 只留 16K token 的缓存，其余在 SSD</p>
+    <div class="legend"><span><i class="sw idx"></i>索引 key</span><span><i class="sw kv"></i>主 KV 的缓存（固定 0.27 GiB）</span></div>
+    <div class="bars" id="chart-mem"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-mem"></div></details>
+    <p class="note" style="margin:12px 0 0">72 B 一档是论文图 4(b) 的数据；18 B 一档是我按 1/4 换算的。主 KV 的缓存沿用论文这张图的设定，按 16K token 算，和第二讲用的 32K 不同。</p>
+  </div>
+  <p>只把精度降到 4 bit 还不够：1M token 的历史下索引要 4.78 GiB，占这个请求显存的 95%。索引多大，直接决定一块 GPU 上能同时放多少个 session。</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <span class="num">3 · 第一步</span>
+  <h2>4 个 key 合成 1 个：不能简单取平均</h2>
+  <p>做法是把每 4 个相邻 token 的索引 key 合并成 1 个。窗口不重叠，一个 16-token 的块正好变成 4 个 key，块的边界不变。问题是怎么合。</p>
+  <div class="analogy">
+    <span class="tag">打个比方</span>
+    把 4 张目录卡片合成 1 张。取平均，相当于把四张卡片的内容各抄四分之一：如果其中只有一张写着关键词，它就被另外三张冲淡了，之后按这个关键词来查就查不到。更好的办法是让“最值得被查到”的那张占主要篇幅。
+  </div>
+  <p>Softmax Pool 就是后一种。每一层有一个学出来的向量，叫<b>探针</b>。它给窗口里的 4 个 key 各打一个分，分数经过 softmax 变成权重，再按权重加权求和：</p>
+  <div class="formula">
+    <p class="eq">k̄ = Σ<sub>j</sub> w<sub>j</sub> · k<sub>j</sub>，&nbsp; w<sub>j</sub> = softmax<sub>j</sub>( q̂ · k<sub>j</sub> / √d )</p>
+    <p class="ex">k<sub>j</sub> 是窗口里的第 j 个 key，q̂ 是这一层的探针，d = 128 是 key 的维度，k̄ 是合成后的 key。</p>
+  </div>
+  <p>形式上这就是一次 attention，只是极简：query 是每层固定的探针，而不是当前 token；范围只有窗口里的 4 个 key；被加权求和的就是 key 自己，所以结果仍然是一个 key，将来还能和真实的 query 做点积。探针之所以必须固定，是因为合成发生在把 key 写入索引的时候，那时还不知道将来谁会来查，只能用一个“平均意义上的 query”代替。</p>
+  <p>拖动滑块改变探针给每个 key 的打分，看两种合法下各个 key 占多大比重：</p>
+  <div class="ctl">
+    <span class="ctl-l">预设</span>
+    <button class="btn" data-preset="one">只有一个重要</button>
+    <button class="btn" data-preset="two">两个重要</button>
+    <button class="btn" data-preset="flat">四个差不多</button>
+  </div>
+  <div class="card">
+    <h4>一个窗口里 4 个 key 的权重</h4>
+    <p class="sub">示意：token 和分数是编的，真实模型里探针的打分由训练决定</p>
+    <div class="legend"><span><i class="sw gray"></i>取平均：每个都是 25%</span><span><i class="sw kv"></i>Softmax Pool：按探针打分</span></div>
+    <div class="pool" id="pool"></div>
+    <p class="pool-out" id="pool-out" aria-live="polite"></p>
+  </div>
+  <ul class="plain">
+    <li><b>探针从哪来。</b>初始值是大量真实索引 query 的平均，所以它一开始就大致代表“query 通常在找什么”。之后和索引分支一起训练。</li>
+    <li><b>四个都差不多时，它退化成取平均。</b>只有在某个 key 明显突出时才偏向它，这正是取平均丢信息最严重的情况。</li>
+    <li><b>新生成的 token 怎么办。</b>decode 时新 token 先待在钉住的尾块里，攒够 4 个就合成一个 key 追加到索引末尾。</li>
+  </ul>
+
+  <h3>不训练直接换上去，两种合法差多少</h3>
+  <div class="ctl">
+    <span class="ctl-l">RULER-32K 的子任务</span>
+    <div class="seg" id="task-tabs" role="group" aria-label="子任务">
+      <button data-task="MK" aria-pressed="true">多键检索</button>
+      <button data-task="VT" aria-pressed="false">变量跟踪</button>
+      <button data-task="QA1" aria-pressed="false">问答 1</button>
+      <button data-task="CWE" aria-pressed="false">常见词提取</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>同一个未经适配的检查点，换上 4 合 1 之后的准确率</h4>
+    <p class="sub">精确匹配率（%），越长越好</p>
+    <div class="bars" id="chart-tf"></div>
+    <details class="tbl"><summary>全部子任务的数据表</summary><div id="tbl-tf"></div></details>
+  </div>
+  <p>取平均会让多键检索和变量跟踪直接崩掉，Softmax Pool 在这两项上好得多；常见词提取和问答 2 上两者接近。即便用 Softmax Pool，不训练仍然有明显损失，所以还需要第 5 节的适配训练。</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <span class="num">4 · 第二步</span>
+  <h2>每个 key 从 16 bit 降到 4 bit</h2>
+  <p>合并减少的是 key 的个数，量化减小的是每个 key 的大小。索引 key 和索引 query 都用带分块 scale 的 FP4：128 维、每维 4 bit 是 64 B，再加 8 B 的 scale，一共 72 B。4 bit 能表示的数值太少，所以每一小段数要配一个缩放系数（scale）来对齐量级；主 KV 用的 FP8 每个数自带指数位，不需要。</p>
+  <div class="card">
+    <h4>一个 16-token 块的索引占多少字节</h4>
+    <p class="sub">每层</p>
+    <div class="bars" id="chart-bytes"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-bytes"></div></details>
+  </div>
+  <p>两步相乘是 14.2 倍。摊到每个 token 是 18 B，只有主 KV（256 B）的 7%。</p>
+  <p class="note">未压缩的索引每块也是 4,096 B，和主 KV 每块的大小一样，这只是巧合（128 维 × 2 字节 = 256 维 × 1 字节）。被压到 288 B 的是索引，主 KV 的块仍然是 4,096 B。</p>
+  <p class="note">主 KV 用的是不带 scale 的 FP8，索引用的是带 scale 的 FP4，两者格式不同，详见第一讲第 4 节。</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <span class="num">5 · 不掉点</span>
+  <h2>靠继续训练把准确率拿回来</h2>
+  <p>不需要从头训练。论文从一个中间检查点接着训，分两个阶段切换：先打开“提前两层选块”，稳定后再打开 4 合 1。优化器状态和学习率计划都原样保留。</p>
+  <div class="steps3">
+    <div class="mini"><h4>教什么</h4><p>老师是主分支的真实注意力分布：把同一窗口 4 个 token 的注意力概率加起来，作为这个窗口应得的分数。学生是索引分支对合成后的 key 的打分。用 KL 散度让两者对齐。</p></div>
+    <div class="mini"><h4>不干扰主干</h4><p>索引分支的输入和损失都做了梯度截断，训练索引不会改动主分支的参数。所以切换时语言模型的损失是连续的，只有梯度范数短暂冲高后回落。</p></div>
+    <div class="mini"><h4>把量化也训进去</h4><p>训练的前向就用 FP4 的索引 query 和 key 来算分数，选块在训练时就已经见过量化误差。训练、强化学习采样、线上推理用同一套量化方案。论文没有明确写出 indexer 的量化是否和 4 合 1 同步开启。论文只提到：适配训练分两步，先开提前选块、再开 4 合 1；而整个模型的量化感知训练从上下文扩到 1M 的阶段开始，其中包括 indexer 的 query 和 key。</p></div>
+  </div>
+  <div class="card">
+    <h4>打开 4 合 1 前后的长上下文指标（%）</h4>
+    <p class="sub">切换前 → 刚切换 → 继续训练约 4,200 亿 token 之后</p>
+    <table>
+      <thead><tr><th>基准</th><th class="n">切换前</th><th class="n">刚切换</th><th class="n">恢复后</th></tr></thead>
+      <tbody>
+        <tr><td>RULER-256K（子任务平均）</td><td class="n">79.5</td><td class="n">76.8</td><td class="n">79.9</td></tr>
+        <tr><td>RULER-512K（子任务平均）</td><td class="n">78.5</td><td class="n">70.2</td><td class="n">78.2</td></tr>
+        <tr><td>LongBio-512K</td><td class="n">71.7</td><td class="n">64.6</td><td class="n">72.1</td></tr>
+        <tr><td>MRCR-512K</td><td class="n">10.5</td><td class="n">11.0</td><td class="n">10.8</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>微调之后在下游任务上，“提前选块 + 索引压缩”与“只提前选块”相比：长程编码 DeepSWE 是 43.48 对 40.22，多模态 MMMU-Pro 是 73.37 对 74.23，数学 AIME 是 88.52 对 91.32。AIME 低了 2.8 个点，但仍高于完全不改的原模型（87.39）。</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <span class="num">6 · 换来了什么</span>
+  <h2>压完之后</h2>
+  <ul class="plain">
+    <li><b>扫描塞得进 MoE 了。</b>要扫的 key 数量是原来的四分之一，每个 key 的字节数也更少。在第一讲那组实测里（每个 rank 64 个请求、平均历史 114K token），选块每步总共约 5.6 ms，占单步的 7% 左右，而且被 MoE 的空档吸收了。1M 历史下压缩后选块占多少，论文没有给。</li>
+    <li><b>索引可以全量常驻显存。</b>1M token 的历史从 4.78 GiB 降到约 1.2 GiB。选块这一步因此永远不用读盘。</li>
+    <li><b>主分支不受影响。</b>attention 用的还是没压缩的主 KV，压缩只影响“选哪些块”，不影响选中之后怎么算。</li>
+  </ul>
+  <p>有一件事压缩帮不上：<b>取 Top-k 的候选数量没变</b>。块还是那么多个（1M token 是 65,536 个），合并只减少了每个块里要算的点积。M4 对这一步另有处理：分数用 16 bit，把分数和块号拼成一个 32 bit 的数直接比较。</p>
+</section>
+
+<section id="s7">
+  <span class="num">7 · 接下来</span>
+  <h2>已经记下、后面要讲的</h2>
+  <div class="two">
+    <div class="mini"><h4>写回 SSD 是怎么实现的</h4><p>不经过 CPU 的写入链路：数据怎么从显存到暂存槽再到盘上，顺序怎么保证，怎么确认真的落盘了。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>
+    <div class="mini"><h4>什么时候写，会不会和读抢带宽</h4><p>是一产生就写，还是攒满再写；写和关键路径上的读怎么隔离。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>来源：MiniMax-M4 技术报告 2.1、2.4.2、3.1 节；MFlashKV 论文第 3 节（观察 2）、5.3、5.5、8.4 节。<a href="mflashkv-02-cache.html">回到第二讲</a></p>
+  <p>数字均为论文自报。打分示意图和权重演示里的 token 与分数是我编的，只用来说明公式；标注“换算”的是我按论文给出的字节数算的。</p>
+</footer>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const params = new URLSearchParams(location.search);
+
+const tip = $('#tip');
+function showTip(target, value, label, note, ev) {
+  tip.textContent = '';
+  tip.append(el('span', 'tv', value), el('span', '', label));
+  if (note) tip.append(document.createElement('br'), el('span', '', note));
+  tip.classList.add('show');
+  const r = target.getBoundingClientRect();
+  let x = ev && ev.clientX != null ? ev.clientX + 14 : r.left + 40;
+  let y = ev && ev.clientY != null ? ev.clientY + 14 : r.bottom + 6;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw > innerWidth - 8) x = innerWidth - tw - 8;
+  if (y + th > innerHeight - 8) y = r.top - th - 6;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('show');
+function hover(node, value, label, note) {
+  node.tabIndex = 0;
+  node.setAttribute('aria-label', label + '：' + value + (note ? '。' + note : ''));
+  const on = ev => showTip(node, value, label, note, ev);
+  node.addEventListener('pointermove', on);
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => on(null));
+  node.addEventListener('blur', hideTip);
+}
+function segmented(host, attr, cb, init) {
+  const set = v => { for (const x of host.querySelectorAll('button')) x.setAttribute('aria-pressed', x.dataset[attr] === v); cb(v); };
+  host.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset[attr]); });
+  set(init);
+}
+function table(host, head, rows) {
+  host.textContent = '';
+  const t = el('table'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+  head.forEach(h => hr.append(el('th', h.n ? 'n' : '', h.t)));
+  th.append(hr);
+  for (const r of rows) { const tr = el('tr'); r.forEach((c, i) => tr.append(el('td', head[i].n ? 'n' : '', c))); tb.append(tr); }
+  t.append(th, tb); host.append(t);
+}
+function simpleBars(host, rows, max, fmt) {
+  host.textContent = '';
+  for (const r of rows) {
+    const row = el('div', 'bar-row'), lab = el('div', 'bar-label', r.label); if (r.small) lab.append(el('small', '', r.small));
+    const track = el('div', 'bar-track'), bar = el('div', 'bar' + (r.cls ? ' ' + r.cls : ''));
+    bar.style.width = (r.value / max * 82) + '%';
+    track.append(bar, el('span', 'bar-val', fmt(r.value)));
+    row.append(lab, track); hover(row, fmt(r.value), r.label, r.note); host.append(row);
+  }
+}
+const pick = (name, allowed, dflt) => allowed.includes(params.get(name)) ? params.get(name) : dflt;
+
+/* ---------- scoring diagrams ---------- */
+for (let i = 0; i < 16; i++) $('#heads').append(document.createElement('i'));
+(function drawBlocks() {
+  const host = $('#blocks');
+  for (const [name, sc] of [['块 12', 0.31], ['块 13', 0.87], ['块 14', 0.12], ['块 15', 0.64], ['块 16', 0.05]]) {
+    const top = sc > 0.6, b = el('div', 'blk raw' + (top ? ' pick' : ''));
+    const keys = el('div', 'keys'); for (let i = 0; i < 16; i++) keys.append(document.createElement('i'));
+    b.append(el('div', '', name), keys, el('div', 'sc', sc.toFixed(2)), el('div', 'tag', top ? '选中' : ' '));
+    host.append(b);
+  }
+})();
+function heatFig(cols, colLabel, caption, seed) {
+  const fig = el('div', 'heat-fig'), grid = el('div', 'heat');
+  grid.style.gridTemplateColumns = `repeat(${cols}, 12px)`;
+  const vals = []; let x = seed;
+  for (let i = 0; i < 16 * cols; i++) { x = (x * 1103515245 + 12345) % 2147483648; vals.push(0.08 + 0.55 * (x / 2147483648) ** 2); }
+  const mi = (5 * cols + Math.floor(cols * 0.6)); vals[mi] = 1;
+  vals.forEach((v, i) => { const c = el('i', i === mi ? 'max' : ''); c.style.background = `color-mix(in srgb, var(--c-kv) ${Math.round(v * 100)}%, var(--surface))`; grid.append(c); });
+  grid.setAttribute('role', 'img'); grid.setAttribute('aria-label', `16 个 query head 乘 ${cols} 个 key 的点积示意，共 ${16 * cols} 个，带框的是最大值`);
+  const cap = el('p', 'heat-cap'); cap.append(el('b', '', `${16 * cols} 个点积`), document.createTextNode('，' + caption));
+  fig.append(el('div', 'hx', colLabel), el('div', 'hy', '16 个\nquery\nhead'), grid, cap);
+  return fig;
+}
+$('#heat-raw').append(heatFig(16, '块里的 16 个 key，每个 token 一个', '取最大的一个作为这个块的分数。', 7));
+$('#heat-cmp').append(
+  heatFig(16, '压缩前：16 个 key', '每个 key 对应一个 token。', 7),
+  heatFig(4, '压缩后：4 个 key', '每个 key 代表 4 个 token。', 11));
+
+/* ---------- indexer share ---------- */
+const SHARE = [
+  { label: 'batch 2', value: 16, cls: 'idx', note: '小 batch 下其他部分以读权重为主，选块占比低' },
+  { label: 'batch 64', value: 56, cls: 'idx', note: '同样 batch 下，64K 历史时只有 14%' },
+  { label: 'batch 128', value: 63, cls: 'idx', note: '超过一半的时间在选块' },
+];
+simpleBars($('#chart-share'), SHARE, 100, v => v + '%');
+table($('#tbl-share'), [{ t: '每个 rank 的 batch' }, { t: '选块占比', n: 1 }, { t: '说明' }], SHARE.map(r => [r.label, r.value + '%', r.note]));
+
+/* ---------- memory footprint ---------- */
+const GiB = 1024 ** 3, CACHE = 16 * 1024 * 256 * 68 / GiB;
+const LENS = [['64K', 64], ['128K', 128], ['256K', 256], ['512K', 512], ['1M', 1024]];
+function drawMem(bytes) {
+  const B = +bytes, host = $('#chart-mem'); host.textContent = '';
+  const max = 1024 * 1024 * 72 * 68 / GiB + CACHE, rows = [];
+  for (const [name, k] of LENS) {
+    const idx = k * 1024 * B * 68 / GiB, total = idx + CACHE, share = Math.round(idx / total * 100);
+    const row = el('div', 'bar-row'), lab = el('div', 'bar-label', `历史 ${name} token`); lab.append(el('small', '', `索引占 ${share}%`));
+    const track = el('div', 'bar-track'), stack = el('div', 'stack'); stack.style.width = (total / max * 82) + '%';
+    const a = el('div', 'sseg idx'), b = el('div', 'sseg kv');
+    a.style.flex = `${idx * 1000} 0 0`; b.style.flex = `${CACHE * 1000} 0 0`;
+    hover(a, idx.toFixed(2) + ' GiB', `索引 key · 历史 ${name}`, `占这个请求的 ${share}%`);
+    hover(b, CACHE.toFixed(2) + ' GiB', '主 KV 的缓存', '16K token，和历史长度无关');
+    stack.append(a, b); track.append(stack, el('span', 'bar-val', total.toFixed(2) + ' GiB'));
+    row.append(lab, track); host.append(row);
+    rows.push([name, idx.toFixed(2) + ' GiB', CACHE.toFixed(2) + ' GiB', total.toFixed(2) + ' GiB', share + '%']);
+  }
+  table($('#tbl-mem'), [{ t: '历史长度' }, { t: '索引 key', n: 1 }, { t: '主 KV 缓存', n: 1 }, { t: '合计', n: 1 }, { t: '索引占比', n: 1 }], rows);
+}
+segmented($('#fp-tabs'), 'fp', drawMem, pick('fp', ['72', '18'], '72'));
+
+/* ---------- pooling demo ---------- */
+const TOK = [['的', '虚词'], ['编号', '普通词'], ['A7731', '一个具体的编号'], ['，', '标点']];
+const PRESET = { one: [0.1, 1.2, 4.0, 0.0], two: [0.2, 3.2, 3.6, 0.1], flat: [1.0, 1.1, 0.9, 1.0] };
+const pool = $('#pool'), sliders = [], bars = [];
+TOK.forEach(([t, d], i) => {
+  const row = el('div', 'prow'), tok = el('div', 'ptok');
+  tok.append(el('code', '', t), el('small', '', d));
+  const sl = el('div', 'pslide'), lab = el('label', '', '探针打分 '), val = el('b', '', ''), inp = document.createElement('input');
+  inp.type = 'range'; inp.min = '-1'; inp.max = '5'; inp.step = '0.1'; inp.id = 'ps' + i; lab.htmlFor = inp.id; lab.append(val);
+  sl.append(lab, inp);
+  const pw = el('div', 'pw'), l1 = el('div', 'line'), l2 = el('div', 'line');
+  const b1 = el('div', 'b avg'), s1 = el('span', '', '25%'), b2 = el('div', 'b sm'), s2 = el('span', '', '');
+  b1.style.width = (25 * 0.8) + '%';
+  l1.append(b1, s1); l2.append(b2, s2); pw.append(l1, l2);
+  row.append(tok, sl, pw); pool.append(row);
+  sliders.push([inp, val]); bars.push([b2, s2]);
+  inp.addEventListener('input', drawPool);
+});
+function drawPool() {
+  const sc = sliders.map(([inp]) => +inp.value), m = Math.max(...sc), ex = sc.map(v => Math.exp(v - m)), sum = ex.reduce((a, b) => a + b, 0);
+  const w = ex.map(v => v / sum * 100);
+  sliders.forEach(([inp, val], i) => { val.textContent = (+inp.value).toFixed(1); });
+  bars.forEach(([b, s], i) => { b.style.width = (w[i] * 0.8) + '%'; s.textContent = w[i].toFixed(0) + '%'; });
+  const top = w.indexOf(Math.max(...w));
+  $('#pool-out').textContent = Math.max(...w) < 35
+    ? '四个 key 的权重都接近 25%，Softmax Pool 和取平均的结果几乎一样。'
+    : `合成后的 key 里，「${TOK[top][0]}」占 ${w[top].toFixed(0)}%；取平均时它只占 25%。`;
+}
+function setPreset(name) { PRESET[name].forEach((v, i) => { sliders[i][0].value = v; }); drawPool(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) setPreset(b.dataset.preset); });
+setPreset(pick('preset', ['one', 'two', 'flat'], 'one'));
+
+/* ---------- training-free accuracy (Table 4) ---------- */
+const TF = {
+  MK:  ['多键检索', 81.8, 28.2, 53.2], VT: ['变量跟踪', 99.1, 60.5, 90.2],
+  QA1: ['问答 1', 69.0, 55.8, 64.8], CWE: ['常见词提取', 63.3, 55.8, 54.2], QA2: ['问答 2', 50.8, 48.8, 48.0],
+};
+function drawTF(task) {
+  const [name, base, avg, sm] = TF[task];
+  simpleBars($('#chart-tf'), [
+    { label: '不压缩', small: '基线', value: base, note: name },
+    { label: '4 合 1，取平均', small: 'AvgPool', value: avg, note: `比基线低 ${(base - avg).toFixed(1)} 个点` },
+    { label: '4 合 1，Softmax Pool', small: '探针取 query 的平均，未训练', value: sm, cls: 'emph', note: `比基线低 ${(base - sm).toFixed(1)} 个点` },
+  ], 100, v => v.toFixed(1) + '%');
+}
+segmented($('#task-tabs'), 'task', drawTF, pick('task', ['MK', 'VT', 'QA1', 'CWE'], 'MK'));
+table($('#tbl-tf'), [{ t: 'RULER-32K 子任务' }, { t: '不压缩', n: 1 }, { t: '取平均', n: 1 }, { t: 'Softmax Pool', n: 1 }],
+  Object.values(TF).map(([n, a, b, c]) => [n, a.toFixed(1), b.toFixed(1), c.toFixed(1)]));
+
+/* ---------- bytes per block ---------- */
+const BYTES = [
+  { label: '原始：16 个 key，FP16', small: '每个 256 B', value: 4096, cls: 'idx', note: '128 维 × 2 字节' },
+  { label: '只量化：16 个 key，FP4', small: '每个 72 B，含 8 B scale', value: 1152, cls: 'idx', note: '是原始的 1/3.6' },
+  { label: '量化 + 4 合 1：4 个 key，FP4', small: 'M4 的做法', value: 288, cls: 'idx', note: '是原始的 1/14.2' },
+];
+simpleBars($('#chart-bytes'), BYTES, 4096, v => v.toLocaleString('en-US') + ' B');
+table($('#tbl-bytes'), [{ t: '存法' }, { t: '每个 key' }, { t: '每块字节数', n: 1 }, { t: '说明' }], BYTES.map(r => [r.label, r.small, r.value.toLocaleString('en-US') + ' B', r.note]));
+})();
+</script>
+</body>
+</html>

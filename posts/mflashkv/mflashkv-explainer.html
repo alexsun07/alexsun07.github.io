@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFlashKV 核心思想讲解</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --surface-2: #f1f1f1;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11,11,11,.10);
+  --c-attn: #257de0;
+  --c-sel: #f47230;
+  --c-io: #00b894;
+  --crit: #dc3c3d;
+  --crit-wash: #fbe4e4;
+  --muted-bar: #b5b5b5;
+  --accent-wash: #eaf3fd;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --surface-2: #262626;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255,255,255,.10);
+    --c-attn: #338ced;
+    --c-sel: #e76624;
+    --c-io: #00a888;
+    --crit: #dc3c3d;
+    --crit-wash: #3a1d1d;
+    --muted-bar: #5c5c5c;
+    --accent-wash: #14273d;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 20px; }
+header.hero { padding: 56px 0 28px; }
+.kicker { font-size: 13px; color: var(--ink-2); letter-spacing: .08em; }
+h1 { font-size: 34px; line-height: 1.3; margin: 10px 0 16px; font-weight: 700; }
+.lead { font-size: 18px; color: var(--ink); max-width: 46em; margin: 0 0 24px; }
+.lead b, p b, li b { font-weight: 650; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+.tile .v { font-size: 30px; font-weight: 650; line-height: 1.2; }
+.tile .l { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
+.route { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--ink-2); }
+.route li::after { content: "→"; margin: 0 4px 0 8px; color: var(--axis); }
+.route li:last-child::after { content: ""; }
+.route a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--axis); }
+.route a:hover { color: var(--ink); }
+
+section { padding: 34px 0 10px; border-top: 1px solid var(--grid); margin-top: 26px; }
+.num { display: inline-block; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 0 10px; line-height: 22px; }
+h2 { font-size: 25px; line-height: 1.35; margin: 10px 0 14px; }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 0 0 14px; max-width: 46em; }
+ul.plain, ol.plain { max-width: 46em; padding-left: 1.3em; margin: 0 0 14px; }
+ul.plain li, ol.plain li { margin-bottom: 6px; }
+.note { font-size: 13.5px; color: var(--ink-2); }
+.callout { background: var(--accent-wash); border-left: 3px solid var(--c-attn); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 18px 0; max-width: 46em; font-size: 17px; }
+.analogy { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 16px 0; max-width: 46em; }
+.analogy .tag { font-size: 12.5px; color: var(--ink-2); display: block; margin-bottom: 2px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 16px 0 20px; box-shadow: var(--shadow); }
+.card h4 { margin: 0 0 2px; font-size: 16px; }
+.card .sub { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); max-width: none; }
+
+/* tiers */
+.tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 6px; }
+.tier { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.tier .meta { font-size: 12.5px; color: var(--ink-2); }
+.tier .name { font-weight: 650; margin: 2px 0 8px; line-height: 1.4; }
+.tier dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13.5px; }
+.tier dt { color: var(--ink-2); }
+.tier dd { margin: 0; font-weight: 600; }
+.tier .who { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+
+/* segmented control */
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.seg button:focus-visible, .btn:focus-visible, .bar-row:focus-visible { outline: 2px solid var(--c-attn); outline-offset: 2px; }
+.ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 -6px; }
+.ctl .ctl-l { font-size: 13.5px; color: var(--ink-2); }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.btn:hover { background: var(--surface-2); }
+
+/* bar chart */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 12px; border-radius: 6px; padding: 2px 4px; cursor: default; }
+.bar-row:hover { background: var(--surface-2); }
+.bar-label { font-size: 14px; line-height: 1.35; }
+.bar-label small { display: block; color: var(--ink-2); font-size: 12px; }
+.bar-track { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--axis); min-height: 26px; }
+.bar { height: 18px; background: var(--muted-bar); border-radius: 0 4px 4px 0; transition: width .45s ease; min-width: 0; }
+.bar.emph { background: var(--c-attn); }
+.bar-val { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-val.none { font-weight: 400; color: var(--ink-2); }
+details.tbl { margin-top: 14px; font-size: 13.5px; }
+details.tbl summary { cursor: pointer; color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); }
+th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { font-weight: 650; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; max-width: 280px; opacity: 0; transition: opacity .12s; }
+#tip.show { opacity: 1; }
+#tip .tv { font-size: 16px; font-weight: 650; display: block; }
+
+/* svg diagrams */
+.scroll-x { overflow-x: auto; }
+.scroll-x svg { min-width: 760px; display: block; width: 100%; height: auto; }
+svg text { font-family: inherit; fill: var(--ink); }
+.t-lane { font-size: 12.5px; fill: var(--ink-2); }
+.t-layer { font-size: 12.5px; fill: var(--ink-2); text-anchor: middle; }
+.t-seg { font-size: 12.5px; text-anchor: middle; dominant-baseline: central; }
+.t-seg.on-fill { fill: #ffffff; }
+.t-anno { font-size: 12.5px; fill: var(--ink-2); }
+.t-anno.strong { fill: var(--ink); font-weight: 600; }
+.s-comp { fill: var(--surface-2); stroke: var(--axis); stroke-width: 1; }
+.s-target { fill: var(--c-attn); }
+.s-sel { fill: var(--c-sel); }
+.s-io { fill: var(--c-io); }
+.s-wait { fill: url(#hatch); stroke: var(--crit); stroke-width: 1; }
+.l-layer { stroke: var(--axis); stroke-width: 1; }
+.l-ideal { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; }
+.l-start { stroke: var(--ink); stroke-width: 1.5; }
+.l-gap { stroke: var(--crit); stroke-width: 2; }
+.l-cursor { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+#tl-anno { opacity: 0; transition: opacity .4s; }
+#tl-anno.show { opacity: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.sw.comp { background: var(--surface-2); border: 1px solid var(--axis); }
+.sw.target { background: var(--c-attn); }
+.sw.sel { background: var(--c-sel); }
+.sw.io { background: var(--c-io); }
+.sw.wait { background: repeating-linear-gradient(45deg, var(--crit) 0 2px, var(--crit-wash) 2px 6px); border: 1px solid var(--crit); }
+.mode-desc { margin-top: 12px; }
+.mode-desc ol { margin: 0 0 8px; padding-left: 1.3em; font-size: 14.5px; }
+.mode-desc .verdict { font-size: 14.5px; font-weight: 600; margin: 0; max-width: none; }
+
+/* formula */
+.formula { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.formula .f { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.formula .eq { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 19px; margin: 0 0 6px; white-space: nowrap; overflow-x: auto; }
+.formula .eq sub, .formula .eq sup { font-size: 12px; }
+.formula .ex { font-size: 14px; color: var(--ink-2); margin: 0; }
+
+/* page widget */
+.page-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin: 10px 0 8px; }
+.page-grid i { display: block; height: 44px; border-radius: 3px; background: repeating-linear-gradient(45deg, var(--axis) 0 1px, var(--surface-2) 1px 6px); transition: background .3s; }
+.page-grid i.used { background: var(--c-attn); }
+.page-read { font-size: 15px; margin: 0; max-width: none; }
+.page-read b { font-size: 20px; }
+.vec { display: grid; grid-template-columns: 64fr 192fr; gap: 2px; margin: 10px 0 4px; }
+.vec div { height: 28px; border-radius: 4px; color: #fff; font-size: 12.5px; padding: 0 8px; line-height: 28px; white-space: nowrap; overflow: hidden; }
+.vec .k { background: var(--c-attn); }
+.vec .v { background: var(--c-io); }
+
+/* io stepper */
+.io-box { fill: var(--surface); stroke: var(--axis); stroke-width: 1; }
+.io-node { fill: var(--surface-2); stroke: var(--axis); stroke-width: 1; transition: fill .25s, stroke .25s; }
+.io-node.on { fill: var(--accent-wash); stroke: var(--c-attn); stroke-width: 2; }
+.io-title { font-size: 14px; font-weight: 650; }
+.io-t { font-size: 12.5px; text-anchor: middle; dominant-baseline: central; }
+.io-small { font-size: 12px; fill: var(--ink-2); }
+.io-arrow { stroke: var(--axis); stroke-width: 1.5; fill: none; opacity: .5; transition: stroke .25s, opacity .25s; }
+.io-arrow.on { stroke: var(--c-attn); stroke-width: 2.5; opacity: 1; }
+.io-alabel { font-size: 12.5px; text-anchor: middle; opacity: 0; transition: opacity .25s; }
+.io-alabel.on { opacity: 1; }
+.io-slot { fill: var(--surface-2); stroke: var(--axis); stroke-width: 1; transition: fill .3s; }
+.io-slot.full { fill: var(--c-attn); stroke: var(--c-attn); }
+.io-status { font-size: 13px; text-anchor: middle; font-weight: 600; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 4px 0 10px; }
+.steps .chip { font: inherit; font-size: 13px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--axis); background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.steps .chip[aria-pressed="true"] { background: var(--c-attn); border-color: var(--c-attn); color: #fff; font-weight: 650; }
+.io-caption { font-size: 15px; min-height: 3.4em; margin: 8px 0 0; max-width: none; }
+.io-caption b { margin-right: 6px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mini { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 14.5px; }
+.mini h4 { margin: 0 0 4px; font-size: 15px; }
+.mini p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: none; }
+.todo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.todo .mini b.k { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; background: var(--surface-2); margin-right: 8px; font-size: 13px; }
+footer { color: var(--ink-2); font-size: 13px; padding: 30px 0 60px; border-top: 1px solid var(--grid); margin-top: 36px; }
+footer p { max-width: none; margin: 0 0 6px; }
+
+@media (max-width: 720px) {
+  h1 { font-size: 27px; }
+  .tiles, .formula, .two, .todo { grid-template-columns: 1fr; }
+  .tiers { grid-template-columns: 1fr 1fr; }
+  .bar-row { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-hidden="true"></div>
+
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">论文导读 · 第一讲：只讲核心 &nbsp;·&nbsp; <a href="mflashkv-02-cache.html" style="color:inherit">第二讲：显存里留什么，丢什么 →</a> &nbsp;·&nbsp; <a href="mflashkv-03-index.html" style="color:inherit">第三讲：索引压缩 →</a> &nbsp;·&nbsp; <a href="mflashkv-04-io.html" style="color:inherit">第四讲：GPU 怎么直接读写 SSD →</a> &nbsp;·&nbsp; <a href="mflashkv-05-lifecycle.html" style="color:inherit">第五讲：完整生命周期 →</a></div>
+  <h1>MFlashKV：把 KV Cache 搬到 SSD 上，速度还和放在显存里差不多</h1>
+  <p class="lead">多轮 agent 对话攒下的 KV 历史，显存和内存都装不下。SSD 又大又便宜，但读一次要几十微秒。MFlashKV 的办法不是把 SSD 变快，而是<b>改模型</b>：让每一层提前两层就说出“我待会儿要读哪些块”，读盘就能躲在正常计算的后面完成。</p>
+  <div class="tiles">
+    <div class="tile"><div class="v">95.1–97.5%</div><div class="l">batch 相同时，相对“KV 全放显存”的吞吐</div></div>
+    <div class="tile"><div class="v">1.5–1.8×</div><div class="l">相对同样把 KV 放 SSD 的 Janus 的输出吞吐，每 token 延迟低 48–52%</div></div>
+    <div class="tile"><div class="v">$1.25 / GB</div><div class="l">SSD 的单价。GPU 显存（HBM）是 $220 / GB，主机内存是 $10–34 / GB</div></div>
+  </div>
+  <ul class="route">
+    <li><a href="#s1">问题</a></li><li><a href="#s2">难点</a></li><li><a href="#s3">核心想法</a></li><li><a href="#s4">两个配套</a></li><li><a href="#s5">效果</a></li><li><a href="#s6">还没讲的</a></li>
+  </ul>
+</header>
+
+<main>
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <span class="num">1 · 问题</span>
+  <h2>稀疏注意力省了计算，没省存储</h2>
+  <div class="analogy">
+    <span class="tag">打个比方</span>
+    把模型想成一位在图书馆里写作的人。上下文里每 16 个 token 订成一本小册子，也就是一个 <b>KV block</b>。100 万 token 的上下文就是 65,536 本册子。
+  </div>
+  <p>稀疏注意力的意思是：每过一层，一个 query 只翻最相关的 <b>128 本</b>（Top-k，k = 128），而不是把全馆的书翻一遍。计算量和读内存的量都大幅下降。</p>
+  <p><b>谁来决定翻哪 128 本？</b>每一层有一个小的“选块器”（indexer）。它手里有一份覆盖全部历史的目录，叫<b>索引</b>，比 KV 本身小得多，一直放在显存里。每来一个 token，它用当前的状态给每个块打一个分，取分数最高的 128 个。怎么打分、目录怎么做得这么小，见第三讲。这里只需要记住：<b>选块不用读 SSD；要读 SSD 的，是选中之后去取那些块的 KV</b>。</p>
+  <p>但下一步要翻哪 128 本会变。所以全馆的书一本都不能扔，<b>整段 KV 历史必须一直留着</b>。agent 场景里这个量很大：</p>
+  <ul class="plain">
+    <li>论文的编码 agent trace 中，一个 session 的 KV 中位数是 <b>5.48 GB</b>；session 暂停等工具调用时，KV 也得留着。</li>
+    <li>一个两节点的服务单元同时挂着 1,700–4,000 个这样的 session，需要 <b>9.4–21.9 TB</b>，是它 4 TB 内存的 2.4–5.5 倍。</li>
+  </ul>
+  <p>能放 KV 的地方有四档，越往右越大越便宜，也越远：</p>
+  <div class="tiers">
+    <div class="tier"><div class="meta">书桌</div><div class="name">GPU 显存（HBM）</div><dl><dt>单价</dt><dd>$220 / GB</dd><dt>量级</dt><dd>约 100 GB</dd></dl><div class="who">伸手就到。全放这里的方案叫 All-HBM</div></div>
+    <div class="tier"><div class="meta">身后的书架</div><div class="name">主机内存（DRAM）</div><dl><dt>单价</dt><dd>$10–34 / GB</dd><dt>量级</dt><dd>约 4 TB</dd></dl><div class="who">HiSparse、ECHO 把完整历史放这里</div></div>
+    <div class="tier"><div class="meta">本馆书库</div><div class="name">本机 SSD</div><dl><dt>单价</dt><dd>$1.25 / GB</dd><dt>量级</dt><dd>约 10 TB</dd></dl><div class="who">Janus 面向的是这一档</div></div>
+    <div class="tier"><div class="meta">跨馆联合书库</div><div class="name">跨节点的 SSD 池</div><dl><dt>单价</dt><dd>$1.25 / GB</dd><dt>量级</dt><dd>可到 PB</dd></dl><div class="who">MFlashKV 的目标：容量在这一档，速度在第一档</div></div>
+  </div>
+  <p class="note">单价和量级取自论文图 1。</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <span class="num">2 · 难点</span>
+  <h2>书库远，而且书单出得太晚</h2>
+  <h3>远：一趟一趟跑，一层的时间就没了</h3>
+  <p>attention 必须等这一层选中的块<b>全部</b>到齐才能开始。下图是论文实测的远端 4 KiB 读延迟（中位数），最下面一条是一层 decode 的计算时间，用来当尺子。</p>
+  <div class="card">
+    <h4>从远端 SSD 读 4 KiB 块要多久</h4>
+    <p class="sub">中位延迟，微秒（µs）。经 RoCEv2 访问一块远端 SSD</p>
+    <div class="bars" id="chart-lat"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-lat"></div></details>
+  </div>
+  <p class="note">这几个数取自论文的同一张表，测量条件不完全相同：逐个读 16 块折合每块约 50 µs，比单独读一块的 65.6 µs 还短，论文没有解释。“一层 decode 约 812 µs”也没有标明 batch 大小。</p>
+  <p>16 个块一个接一个地读要 802 µs，几乎等于一整层。同样的读打成一批发出去，64 个块 137 µs 就全回来了。所以<b>必须成批读</b>，而成批的前提是提前知道整批要读什么。</p>
+  <h3>晚：读什么，要到用之前一刻才知道</h3>
+  <p>普通的块稀疏注意力用<b>本层</b>的 hidden state 来选块，选完马上就要用。从“知道读什么”到“必须读完”之间没有空档，读盘时间无处可藏。</p>
+  <h3>已有的办法：先猜，猜错再补</h3>
+  <p>Janus 是上海交通大学等机构 2026 年提出的系统，面向单机上的本地 SSD。它的做法是提前一层，用上一层的状态<b>猜</b>一份书单先去取；到了本层再精确算一遍，把猜漏的补读回来。问题在于：</p>
+  <ul class="plain">
+    <li>论文在 M4 上照这个办法测：提前一层猜，典型的层会漏掉 12.4% 的块；提前两层猜，漏掉 16.0%–18.0%；最差的层接近一半（47–54%）。</li>
+    <li>精确重算和补读都落在关键路径上。端到端测试里，Janus 约 20% 的 decode 时间在等 KV。</li>
+    <li>不补读直接用猜的结果，模型会掉点：RULER-32K 多键检索从 81.8% 掉到 70.0%–74.8%。</li>
+  </ul>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <span class="num">3 · 核心想法</span>
+  <h2>不猜。让模型提前两层把书单定下来</h2>
+  <div class="callout">把“什么时候决定读哪些块”从一个系统问题，变成<b>模型结构的一部分</b>。</div>
+  <ul class="plain">
+    <li>第 ℓ 层的选块器（indexer）不再看本层的输入，改看<b>第 ℓ−2 层 attention 之后、MoE 之前</b>的状态，并且模型经过继续训练来适应这个改动。</li>
+    <li>它选出的 Top-k 就是 attention <b>最终使用</b>的集合。没有第二次选块，也没有补读。</li>
+    <li>选块和第 ℓ−2 层的 MoE 同时进行，但不和它抢算力：MoE 的 expert 分布在多个 GPU 上，中间有 <b>all-to-all 通信</b>阶段，这时 GPU 的计算单元在等网络，indexer 就跑在这些空档里。</li>
+    <li>从书单确定到真正要用，中间隔着第 ℓ−2 层的 MoE 和整个第 ℓ−1 层，大约 <b>1.5 层</b>的时间。</li>
+  </ul>
+  <h3>为什么模型能提前两层就定</h3>
+  <p>相邻几层的 hidden state 本来就很像：早两层的状态与目标层输入的余弦相似度在 0.85 到 0.90 以上。但“像”不等于“能直接换”，不训练就换会掉点（见第 2 节）。所以 MFlashKV 用继续训练让 indexer 学会从早两层的状态做出准确选择，训练细节这一讲先不展开。</p>
+
+  <p>下面三种做法放在同一条时间线上对比。切换三个选项，看第 ℓ 层的 attention 什么时候才能开工；点“重播”可以再看一遍。</p>
+
+  <div class="ctl">
+    <div class="seg" id="tl-tabs" role="group" aria-label="选块时机">
+      <button data-m="none" aria-pressed="false">当层才选</button>
+      <button data-m="janus" aria-pressed="false">Janus：先猜后补</button>
+      <button data-m="mfk" aria-pressed="true">MFlashKV：提前两层定</button>
+    </div>
+    <button class="btn" id="tl-play">▶ 重播</button>
+  </div>
+  <div class="card">
+    <h4>第 ℓ 层要用的 KV，是怎么赶到显存里的</h4>
+    <p class="sub">示意图，方块长度不按真实比例。finish 的具体时刻论文没有给，图里按最晚的画法。真实测量见后面的柱状图</p>
+    <div class="legend">
+      <span><i class="sw comp"></i>主路径上的计算</span>
+      <span><i class="sw sel"></i>给第 ℓ 层选块</span>
+      <span><i class="sw io"></i>从 SSD 读块</span>
+      <span><i class="sw target"></i>第 ℓ 层 attention</span>
+      <span><i class="sw wait"></i>主路径干等</span>
+    </div>
+    <div class="scroll-x">
+      <svg id="tl" viewBox="0 0 920 268" role="img" aria-labelledby="tl-title">
+        <title id="tl-title">三种选块时机下的执行时间线</title>
+        <defs>
+          <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="7" height="7" style="fill:var(--crit-wash)"/>
+            <rect width="2" height="7" style="fill:var(--crit)"/>
+          </pattern>
+          <clipPath id="tl-clip"><rect id="tl-clip-r" x="0" y="0" width="920" height="268"/></clipPath>
+        </defs>
+        <text class="t-lane" x="4" y="71">主路径计算</text>
+        <text class="t-lane" x="4" y="139">给第 ℓ 层选块</text>
+        <text class="t-lane" x="4" y="191">读 SSD</text>
+        <g id="tl-ghost" opacity=".2"></g>
+        <g id="tl-live" clip-path="url(#tl-clip)"></g>
+        <line id="tl-cursor" class="l-cursor" x1="0" x2="0" y1="34" y2="210"/>
+        <g id="tl-anno"></g>
+      </svg>
+    </div>
+    <div class="mode-desc" id="tl-desc" aria-live="polite"></div>
+  </div>
+
+  <h3>这个窗口有多大</h3>
+  <div class="formula">
+    <div class="f">
+      <p class="eq">A<sub>ℓ</sub> = T<sup>MoE</sup><sub>ℓ−2</sub> + T<sup>layer</sup><sub>ℓ−1</sub></p>
+      <p class="ex">留给第 ℓ 层的预算：第 ℓ−2 层 MoE 的时间，加上整个第 ℓ−1 层的时间。</p>
+    </div>
+    <div class="f">
+      <p class="eq">T<sup>sel</sup><sub>ℓ</sub> ≤ T<sup>MoE</sup><sub>ℓ−2</sub>，&nbsp; T<sup>fetch</sup><sub>ℓ</sub> ≤ T<sup>layer</sup><sub>ℓ−1</sub></p>
+      <p class="ex">一个充分条件：选块藏在 ℓ−2 层的 MoE 后面，读盘藏在整个 ℓ−1 层后面。</p>
+    </div>
+  </div>
+  <p>这个预算只影响快慢，不影响对错。读得慢了，attention 就等一下再开始；它不会少读，也不会换一批块。</p>
+
+  <h3>为什么取的是第 ℓ−2 层 MoE 之前的状态</h3>
+  <ul class="plain">
+    <li><b>再晚一点不行。</b>如果取第 ℓ−1 层 attention 之前的状态，选块只能和 attention 并行，那里没有 all-to-all 空档；而且选块和读盘得挤在同一层里。</li>
+    <li><b>再早一点没好处。</b>如果取第 ℓ−2 层 attention 之前的状态（也就是第 ℓ−3 层的输出），离第 ℓ 层真正的输入多隔一个 attention，选得更不准：不训练直接换时，典型的层漏选 18.0%，现在这个位置是 16.0%。调度上却换不来什么，因为一整层的读盘窗口已经够用。</li>
+    <li><b>所以现在的位置，是能对上 MoE 空档的最晚位置。</b></li>
+  </ul>
+
+  <h3>最前面几层没有“早两层”，怎么办</h3>
+  <ul class="plain">
+    <li><b>第 0、1 层不提前，decode 时也不从 SSD 读。</b>它们用本层的输入选块，KV 在 decode 期间全部留在显存里。68 层中下沉到 SSD 的是其余 66 层。</li>
+    <li><b>第 2–5 层照常走 SSD，但条件差一些。</b>它们的“早两层”是模型开头的 dense 层，没有 all-to-all 空档可填；它们前面那一层也是计算较短的 dense 层，所以读盘窗口更短。batch 小的时候每层算得更快、窗口更短，而一次读盘的固定耗时不变，所以这时会露出轻微的停顿，batch 变大后消失。这几层的选块在没有空档时具体怎么安排，论文没有说。</li>
+  </ul>
+  <p class="note">M4 开头四层为什么是 dense 层而不是 MoE，技术报告没有解释。</p>
+
+  <h3>提前和不提前，实际差多少</h3>
+  <p>论文做了一个干净的对照：选中的块完全相同，只改变“何时选、何时读”。</p>
+  <p class="note">图里用到的几个词。<b>一步</b>：一次 decode 迭代。草稿模型一次提出 7 个 token，连同当前 token 共 8 个 query 一起过模型，平均约 4 个被接受，所以一步的耗时除以 4 左右才是每个 token 的延迟。<b>rank</b>：decode 实例里并行的一路，评测里有 16 路，每路带一批请求。<b>规划</b>：选完块之后、读盘之前，对照缓存找出哪些块缺、给它们留好显存槽。<b>配额</b>：缓存池平均摊到每个请求每一层的大小。后两个在第二讲细讲。</p>
+  <div class="ctl">
+    <span class="ctl-l">每请求每层的显存缓存配额</span>
+    <div class="seg" id="q-tabs" role="group" aria-label="缓存配额">
+      <button data-q="64K" aria-pressed="true">64K token</button>
+      <button data-q="8K" aria-pressed="false">8K token</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>单步解码耗时，以 MFlashKV 为 1.00×</h4>
+    <p class="sub">越短越好。每个 rank 64 个请求，平均历史长度 114K token</p>
+    <div class="bars" id="chart-step"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-step"></div></details>
+  </div>
+  <ul class="plain">
+    <li>MFlashKV 每步把 28–31 ms 的选块、规划和读盘藏在计算后面，只露出 2.2–2.4 ms。露出的部分里读盘占 0.6–0.9 ms，其余是选块和其他开销。</li>
+    <li>只把选块提前、读盘仍留在当层，收益很小：省下的只是 5.6 ms 的选块时间（模型计算那一段没有因此变长），规划和读盘还在关键路径上，而读盘需要的正是中间那一整层。</li>
+    <li>Janus 最慢有两个原因：补读仍在关键路径上；它的预取读和模型 kernel 同时跑，会拖慢计算本身（8K 配额下 attention 耗时变为 1.5×，MoE 为 1.3×）。Janus 约七成的读盘量是按猜测预取的；MFlashKV 只读 attention 真正会用的块，没有这部分多余的读。</li>
+  </ul>
+
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <span class="num">4 · 两个配套</span>
+  <h2>有了窗口，还得让每次读盘足够便宜</h2>
+  <p>读盘窗口固定只有一层那么长，不随上下文变长。要在里面读完，论文在“读的单位”和“谁来发起读”上各做了一件事。</p>
+
+  <h3>配套一：一本册子正好是一页纸</h3>
+  <p>SSD 一次最少读一页，4 KiB。读 2 KiB 和读 4 KiB 花的时间几乎一样，所以最划算的是让每一页里装满有用的数据。</p>
+  <div class="ctl">
+    <div class="seg" id="pg-tabs" role="group" aria-label="读取粒度">
+      <button data-p="token" aria-pressed="false">按 token 选（每次要 256 B）</button>
+      <button data-p="block" aria-pressed="true">按 block 选（M4 的做法）</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>读回来的这一页 4 KiB 里，有多少是有用的</h4>
+    <p class="sub">每格 256 B，是一个 token 的 KV。蓝色是 attention 真正要用的</p>
+    <div class="page-grid" id="pg"></div>
+    <p class="page-read" id="pg-read" aria-live="polite"></p>
+  </div>
+  <p>M4 能做到正好一页，是因为模型侧做了两件事：</p>
+  <ul class="plain">
+    <li><b>K 和 V 共用一份存储。</b>每个 token 只存一个 256 维向量：全部 256 维当 key（前 64 维带 RoPE 旋转），后 192 维原样当 value。</li>
+    <li><b>用 FP8 存，不带量化 scale。</b>格式是 FP8 E4M3，每个数自带指数位，M4 没有给它配分块 scale。所以一维正好一个字节，一个 token 就是 256 B；16 个 token 一块，16 × 256 = 4,096 B，没有额外的元数据。</li>
+  </ul>
+  <div class="card">
+    <h4>一个 token 存下来的 256 个字节</h4>
+    <p class="sub">所有 128 个 query head 共用这一份</p>
+    <div class="vec"><div class="k">64 维 · 带 RoPE</div><div class="v">192 维 · 无旋转，同时当 value 用</div></div>
+    <p class="note" style="margin:6px 0 0">key = 全部 256 维；value = 后 192 维，同一份字节。</p>
+  </div>
+  <p>结果是三个单位对齐了：模型选块的单位、SSD 读的单位、显存缓存槽的单位，都是同一个 4 KiB。<b>缺一个块，就是一次读、占一个槽。</b></p>
+  <p><b>以上说的都是主 KV。</b>选块用的索引 key 是另一套数据，不走这条路：它每一步都要整份扫一遍，所以活跃 session 的索引全量常驻显存，选块时从不读盘。它用的是带分块 scale 的 FP4：每个池化后的 key 是 64 B 数据加 8 B scale。SSD 上只有它的一份持久副本，在一轮对话开始和结束时整批读写。</p>
+  <p><b>不要求顺序写入，也不怕碎片化。</b>块是定长的 4 KiB，SSD 上任何一个空闲的 4 KiB 位置都能放任何一个块；每个缺块是一次独立的随机读，成本和它旁边放的是什么无关。论文反而故意把同一个 session 的块打散到多块 SSD 上，让一层的缺块分摊到很多盘。没凑满 16 个 token 的尾块留在显存里，凑满才写，所以盘上的页总是满的。块号和 SSD 上位置的对应关系由谁维护，论文没有展开。</p>
+
+  <h3>配套二：GPU 自己下单，到点再取货</h3>
+  <div class="analogy">
+    <span class="tag">打个比方</span>
+    像用取餐柜点外卖。下单之后不用站在门口等，回去接着干活；快到饭点再去柜子里把整单一次拿走。中间没有人替你跑腿，也没有人一直盯着柜子。
+  </div>
+  <p>对应到系统里，一批读被拆成两个 GPU kernel：<b>issue</b> 负责下单，<b>finish</b> 负责取货。两者之间 GPU 去算第 ℓ−1 层。</p>
+  <div class="card">
+    <h4>一批 KV 读，从下单到进显存</h4>
+    <p class="sub">点数字或“下一步”逐步看。门铃是 SSD 上的寄存器，图里没有单独画，用指向存储节点的箭头表示。SQ、CQ、门铃、RDMA 这几个词在第四讲第 1 节有解释</p>
+    <div class="steps" id="io-steps" role="group" aria-label="步骤">
+      <button class="chip" data-s="1" aria-pressed="true">1</button>
+      <button class="chip" data-s="2" aria-pressed="false">2</button>
+      <button class="chip" data-s="3" aria-pressed="false">3</button>
+      <button class="chip" data-s="4" aria-pressed="false">4</button>
+      <button class="chip" data-s="5" aria-pressed="false">5</button>
+      <button class="btn" id="io-next">下一步 →</button>
+    </div>
+    <div class="scroll-x">
+      <svg id="io" viewBox="0 0 920 318" role="img" aria-labelledby="io-title">
+        <title id="io-title">GPU 驱动的异步 SSD 读：issue 与 finish</title>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:context-stroke"/></marker>
+        </defs>
+        <!-- serving node -->
+        <rect class="io-box" x="20" y="24" width="270" height="270" rx="12"/>
+        <text class="io-title" x="36" y="50">服务节点</text>
+        <rect class="io-node" id="n-gpu" x="40" y="66" width="230" height="74" rx="8"/>
+        <text class="io-t" x="155" y="88">GPU 上的 kernel</text>
+        <text class="io-status" id="io-status" x="155" y="116"></text>
+        <text class="io-small" x="40" y="172">显存里预留好的缓存槽（每格 4 KiB）</text>
+        <g id="io-slots"></g>
+        <text class="io-small" x="36" y="278">CPU 不参与每次读写，只管初始化和故障恢复</text>
+        <!-- storage node -->
+        <rect class="io-box" x="560" y="24" width="340" height="270" rx="12"/>
+        <text class="io-title" x="576" y="50">存储节点</text>
+        <rect class="io-node" id="n-sq" x="580" y="70" width="130" height="44" rx="8"/>
+        <text class="io-t" x="645" y="92">提交队列 SQ</text>
+        <rect class="io-node" id="n-cq" x="580" y="134" width="130" height="44" rx="8"/>
+        <text class="io-t" x="645" y="156">完成队列 CQ</text>
+        <rect class="io-node" id="n-st" x="580" y="198" width="130" height="56" rx="8"/>
+        <text class="io-t" x="645" y="218">暂存槽</text>
+        <text class="io-t io-small" x="645" y="238" style="fill:var(--ink-2)">每条命令一格 4 KiB</text>
+        <rect class="io-node" id="n-ssd" x="770" y="70" width="110" height="184" rx="8"/>
+        <text class="io-t" x="825" y="152">NVMe</text>
+        <text class="io-t" x="825" y="172">SSD</text>
+        <text class="io-small" x="576" y="278">CPU 不参与每次读写</text>
+        <!-- arrows across the network -->
+        <text class="io-small" x="425" y="42" text-anchor="middle">网络：单边 RDMA</text>
+        <path class="io-arrow" id="a-sub" d="M290 92 H578" marker-end="url(#ah)"/>
+        <path class="io-arrow" id="a-cq" d="M580 156 H292" marker-end="url(#ah)"/>
+        <path class="io-arrow" id="a-pg" d="M580 226 H292" marker-end="url(#ah)"/>
+        <text class="io-alabel" id="l-sub" x="435" y="82"></text>
+        <text class="io-alabel" id="l-cq" x="435" y="146">读回完成记录</text>
+        <text class="io-alabel" id="l-pg" x="435" y="216">取回 4 KiB 数据页</text>
+        <!-- arrows inside storage -->
+        <path class="io-arrow" id="a-fetch" d="M710 92 H768" marker-end="url(#ah)"/>
+        <path class="io-arrow" id="a-cqe" d="M770 156 H712" marker-end="url(#ah)"/>
+        <path class="io-arrow" id="a-data" d="M770 226 H712" marker-end="url(#ah)"/>
+      </svg>
+    </div>
+    <p class="io-caption" id="io-cap" aria-live="polite"></p>
+  </div>
+  <div class="two">
+    <div class="mini"><h4>为什么不让 CPU 来读</h4><p>小块随机读会把 CPU 吃满：8 块本地 SSD 上，fio 到 20.6 M IOPS 就饱和了，再加线程只多烧核。而且每层都等 CPU 拿到缺块清单再发读，主机就回到了关键路径上。</p></div>
+    <div class="mini"><h4>为什么拆成两个 kernel</h4><p>以往 GPU 直接发 I/O 的做法是发完就原地自旋等结果，读多久就占 GPU 多久。拆开以后，读在途期间 GPU 上没有常驻的轮询 kernel。</p></div>
+  </div>
+
+  <h3>还有两个帮手，这一讲只提一句</h3>
+  <div class="two">
+    <div class="mini"><h4>目录卡片一直放在书桌上</h4><p>选块用的索引被压缩到每块 288 B（原来 4,096 B，小了 14.2 倍），整份常驻显存。所以选块这一步永远不用读盘。</p></div>
+    <div class="mini"><h4>常用的书留在书桌上</h4><p>每个 GPU 有一个所有层、所有请求共用的 LRU 缓存池，并用 prefill 阶段的选择来预热。论文的回放实验里，预热后单请求平均命中率约 90.5%，真正要读盘的只是剩下那一小部分。</p></div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <span class="num">5 · 效果</span>
+  <h2>容量换成了吞吐，质量没掉</h2>
+  <p>测试对象是 3T 参数级的 MiniMax-M4（68 层），KV 历史放在 4 个节点上的 32 块 NVMe SSD 里，回放 429 个真实的编码 agent session。不断加并发 session 数，直到 KV 依次撑爆显存和内存。</p>
+  <div class="ctl">
+    <span class="ctl-l">要求每 token 延迟的中位数</span>
+    <div class="seg" id="t-tabs" role="group" aria-label="延迟目标">
+      <button data-t="25" aria-pressed="true">≤ 25 ms</button>
+      <button data-t="20" aria-pressed="false">≤ 20 ms</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4>满足延迟目标时，能跑到的最高输出吞吐</h4>
+    <p class="sub">千 token / 秒，越长越好</p>
+    <div class="bars" id="chart-tput"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-tput"></div></details>
+  </div>
+  <ul class="plain">
+    <li><b>KV 还放得下显存时，下沉到 SSD 几乎不亏。</b>768 个 session 时 MFlashKV 是全显存方案的 99.3%（38.5K 对 38.8K token/s；这个 38.5K 是 MFlashKV 在该负载下的吞吐，和上图里 HiCache 的数字相同只是巧合），只有 1.7% 的 decode 时间在等读盘；同样的 SSD 上 Janus 要等 23.4%。</li>
+    <li><b>KV 超出显存后，容量直接变成吞吐。</b>全显存方案要把被挤出去的历史重新算一遍，吞吐塌到 2.1K token/s；MFlashKV 的 batch 继续变大，吞吐继续涨。</li>
+    <li><b>MFlashKV 的上限是论文跑过的最大负载</b>（1,920 个 session），不是它自己的瓶颈。</li>
+    <li><b>页首两个数字的出处。</b>“95.1–97.5%”来自固定 batch 的对比：每个 rank 放同样多的请求（10 到 128 个）时，MFlashKV 相对全显存方案的吞吐。“1.5–1.8 倍”是相对 Janus 的输出吞吐：768 个 session 时是 1.71 倍、延迟低 48.9%；1,536 和 1,920 个 session 时是 1.5–1.6 倍、延迟约为一半。</li>
+  </ul>
+
+  <h3>模型质量</h3>
+  <p>改了选块时机、压了索引之后，用同样的配方做完微调再比：</p>
+  <div class="card">
+    <h4>下游任务准确率（%）</h4>
+    <p class="sub">MFlashKV = 提前两层选块 + 索引压缩</p>
+    <table>
+      <thead><tr><th>基准</th><th>上下文长度 P50 / P95</th><th class="n">原模型</th><th class="n">只提前选块</th><th class="n">MFlashKV</th></tr></thead>
+      <tbody>
+        <tr><td>AIME（数学推理）</td><td>6.5K / 58K</td><td class="n">87.39</td><td class="n">91.32</td><td class="n">88.52</td></tr>
+        <tr><td>MMMU-Pro（多模态）</td><td>2.9K / 25K</td><td class="n">73.86</td><td class="n">74.23</td><td class="n">73.37</td></tr>
+        <tr><td>DeepSWE（长程编码）</td><td>294K / 440K</td><td class="n">40.22</td><td class="n">40.22</td><td class="n">43.48</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>短上下文任务基本持平；最考验稀疏选块的长程编码任务上，MFlashKV 在三者中最高。</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <span class="num">6 · 后面几讲</span>
+  <h2>这一讲略过的内容在哪</h2>
+  <div class="todo">
+    <div class="mini"><h4>缓存</h4><p>显存里留什么、丢什么，为什么是全局一个池，怎么预热。<a href="mflashkv-02-cache.html" style="color:inherit">第二讲 →</a></p></div>
+    <div class="mini"><h4>索引压缩和训练</h4><p>选块器怎么打分，索引怎么压到这么小，模型怎么继续训练来适应。<a href="mflashkv-03-index.html" style="color:inherit">第三讲 →</a></p></div>
+    <div class="mini"><h4>GPU 直接读写 SSD</h4><p>队列、门铃、RDMA 的完整流程，写入的时机，对应的代码位置。<a href="mflashkv-04-io.html" style="color:inherit">第四讲 →</a></p></div>
+    <div class="mini"><h4>一轮对话的完整生命周期</h4><p>KV 在 prefill 显存、SSD 池、decode 显存之间怎么流动。<a href="mflashkv-05-lifecycle.html" style="color:inherit">第五讲 →</a></p></div>
+    <div class="mini"><h4>没有单独成讲的</h4><p>完整的评测（扩展曲线、传输微基准、存储扩展性），以及和 HiSparse、ECHO、SolidAttention、BaM 等相关工作的对比。</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>来源：Xu et al.，《MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving》，MiniMax，2026。本地副本在 refs/MFlashKV-MiniMax.pdf。</p>
+  <p>页面里的数字均为论文自报，未经独立复现。时间线和 I/O 流程是示意图；柱状图的数值取自论文表 1、表 3 和 8.3 节。</p>
+</footer>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const params = new URLSearchParams(location.search);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches || params.has('still');
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+function showTip(target, value, label, note, ev) {
+  tip.textContent = '';
+  tip.append(el('span', 'tv', value), el('span', '', label));
+  if (note) { tip.append(document.createElement('br'), el('span', '', note)); }
+  tip.classList.add('show');
+  const r = target.getBoundingClientRect();
+  let x = ev && ev.clientX != null ? ev.clientX + 14 : r.left + 220;
+  let y = ev && ev.clientY != null ? ev.clientY + 14 : r.bottom + 6;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw > innerWidth - 8) x = innerWidth - tw - 8;
+  if (y + th > innerHeight - 8) y = r.top - th - 6;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('show');
+
+/* ---------- bar chart ---------- */
+function barChart(host, tblHost, cfg) {
+  host.textContent = '';
+  for (const r of cfg.rows) {
+    const row = el('div', 'bar-row'); row.tabIndex = 0;
+    const lab = el('div', 'bar-label', r.label);
+    if (r.small) lab.append(el('small', '', r.small));
+    const track = el('div', 'bar-track');
+    const valText = r.value == null ? r.none : cfg.fmt(r.value);
+    if (r.value != null) {
+      const bar = el('div', 'bar' + (r.emph ? ' emph' : ''));
+      bar.style.width = (r.value / cfg.max * 82) + '%';
+      track.append(bar);
+    }
+    track.append(el('span', 'bar-val' + (r.value == null ? ' none' : ''), valText));
+    row.append(lab, track);
+    row.setAttribute('aria-label', r.label + '：' + valText + (r.note ? '。' + r.note : ''));
+    const on = ev => showTip(row, valText, r.label, r.note, ev);
+    row.addEventListener('pointermove', on);
+    row.addEventListener('pointerleave', hideTip);
+    row.addEventListener('focus', () => on(null));
+    row.addEventListener('blur', hideTip);
+    host.append(row);
+  }
+  if (tblHost) {
+    tblHost.textContent = '';
+    const t = el('table'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+    hr.append(el('th', '', cfg.colLabel), el('th', 'n', cfg.colValue), el('th', '', '说明'));
+    th.append(hr);
+    for (const r of cfg.rows) {
+      const tr = el('tr', r.emph ? 'hl' : '');
+      tr.append(el('td', '', r.label), el('td', 'n', r.value == null ? '–' : cfg.fmt(r.value)), el('td', '', r.note || r.none || ''));
+      tb.append(tr);
+    }
+    t.append(th, tb); tblHost.append(t);
+  }
+}
+function segmented(host, attr, cb) {
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of host.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b);
+    cb(b.dataset[attr]);
+  });
+}
+
+/* latency (Table 1) */
+barChart($('#chart-lat'), $('#tbl-lat'), {
+  max: 812, fmt: v => v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 1 : 0 }) + ' µs',
+  colLabel: '读法', colValue: '中位延迟',
+  rows: [
+    { label: '读 1 个块', value: 65.6, emph: true, note: '本地 SSD 上同样的读是 32.3 µs' },
+    { label: '64 个块打成一批读', value: 137.0, emph: true, note: '只有单次读的 2.1 倍，摊到每块约 2.1 µs' },
+    { label: '16 个块一个接一个读', value: 802.1, emph: true, note: '每个块都付一次完整的往返' },
+    { label: '一层 decode 的计算时间', small: '参照', value: 812, note: '读盘必须藏在这个量级的时间里' },
+  ],
+});
+
+/* step time (Sec. 8.3, Fig. 15) */
+const STEP = {
+  '64K': [1.00, 1.23, 1.30, 1.37],
+  '8K':  [1.00, 1.52, 1.59, 1.64],
+};
+function drawStep(q) {
+  const v = STEP[q];
+  barChart($('#chart-step'), $('#tbl-step'), {
+    max: 1.64, fmt: x => x.toFixed(2) + '×', colLabel: '做法', colValue: '单步耗时',
+    rows: [
+      { label: 'MFlashKV', small: '提前 1.5 层选块并读盘', value: v[0], emph: true, note: '基准。选块藏在 ℓ−2 层 MoE 后，读盘藏在 ℓ−1 层后' },
+      { label: '只把选块提前', small: '读盘仍在当层', value: v[1], note: '省掉了露在外面的 5.6 ms 选块时间，规划和读盘仍在关键路径上' },
+      { label: '当层才选、当层才读', small: '没有 lookahead', value: v[2], note: '选块、规划、读盘全部在关键路径上' },
+      { label: 'Janus', small: '先猜后补', value: v[3], note: q === '64K' ? '每步露出 25.5 ms，且预取读会拖慢模型 kernel' : '每步露出 33.5–35.9 ms，且预取读会拖慢模型 kernel' },
+    ],
+  });
+}
+drawStep('64K');
+segmented($('#q-tabs'), 'q', drawStep);
+
+/* throughput (Table 3) */
+const TPUT = {
+  '25': [53.8, 42.9, 38.8, 38.6, null],
+  '20': [47.6, 42.9, 38.8, 38.5, null],
+};
+function drawTput(t) {
+  const v = TPUT[t];
+  barChart($('#chart-tput'), $('#tbl-tput'), {
+    max: 53.8, fmt: x => x.toFixed(1) + 'K', colLabel: '系统', colValue: '最高吞吐（千 token/s）',
+    rows: [
+      { label: 'MFlashKV', small: 'KV 在 SSD 池', value: v[0], emph: true, note: '只受限于论文跑过的最大负载' },
+      { label: 'MFlashKV (DRAM)', small: '同样的 lookahead 和缓存，KV 放主机内存', value: v[1], note: '受限于内存容量。相当于加强版的 HiSparse' },
+      { label: 'All-HBM', small: 'KV 全放显存', value: v[2], note: '受限于显存容量' },
+      { label: 'HiCache', small: '显存 + 主机内存', value: v[3], note: '受限于单步耗时' },
+      { label: 'Janus', small: 'KV 在 SSD，先猜后补', value: v[4], none: '任何负载下都达不到这个延迟目标', note: '受限于等读盘的停顿' },
+    ],
+  });
+}
+drawTput('25');
+segmented($('#t-tabs'), 't', drawTput);
+
+/* ---------- timeline ---------- */
+const U = 43, X0 = 108, tx = t => X0 + t * U;
+const LANE = { main: { y: 48, h: 46 }, sel: { y: 118, h: 34 }, io: { y: 170, h: 34 } };
+const MODES = {
+  none: {
+    end: 18.5, ideal: 10, start: 13.5,
+    layers: [[0, 5, '第 ℓ−2 层'], [5, 10, '第 ℓ−1 层'], [10, 18.5, '第 ℓ 层']],
+    segs: [
+      ['main', 0, 2, 'Attn ℓ−2', 'comp'], ['main', 2, 5, 'MoE ℓ−2', 'comp'],
+      ['main', 5, 7, 'Attn ℓ−1', 'comp'], ['main', 7, 10, 'MoE ℓ−1', 'comp'],
+      ['main', 10, 13.5, '干等', 'wait'],
+      ['main', 13.5, 15.5, 'Attn ℓ', 'target'], ['main', 15.5, 18.5, 'MoE ℓ', 'comp'],
+      ['sel', 10, 11.5, '选块', 'sel'], ['io', 11.5, 13.5, '读 SSD', 'io'],
+    ],
+    steps: ['第 ℓ−1 层算完，才用第 ℓ 层自己的输入去选块。', '选完才知道缺哪些块，这时才开始读 SSD。', '主路径在这段时间里什么也做不了。'],
+    verdict: '选块和读盘的时间全部加在了每一层的耗时上。',
+  },
+  janus: {
+    end: 18.3, ideal: 10.5, start: 13.3,
+    layers: [[0, 5, '第 ℓ−2 层'], [5, 10.5, '第 ℓ−1 层'], [10.5, 18.3, '第 ℓ 层']],
+    segs: [
+      ['main', 0, 2, 'Attn ℓ−2', 'comp'], ['main', 2, 5, 'MoE ℓ−2', 'comp'],
+      ['main', 5, 7.2, 'Attn ℓ−1', 'comp'], ['main', 7.2, 10.5, 'MoE ℓ−1', 'comp'],
+      ['main', 10.5, 13.3, '干等', 'wait'],
+      ['main', 13.3, 15.3, 'Attn ℓ', 'target'], ['main', 15.3, 18.3, 'MoE ℓ', 'comp'],
+      ['sel', 5, 6.5, '先猜', 'sel'], ['sel', 10.5, 12, '重算', 'sel'],
+      ['io', 6.5, 10.2, '按猜的结果预取', 'io'], ['io', 12, 13.3, '补读', 'io'],
+    ],
+    steps: ['第 ℓ−1 层一开始，就用它的状态猜第 ℓ 层要读哪些块，边算边预取。', '到了第 ℓ 层，用本层输入再精确选一遍。', '猜漏的块要补读，补完 attention 才能开始。'],
+    verdict: '预取帮了一部分忙，但重算和补读仍在关键路径上；预取读还会和第 ℓ−1 层的计算抢资源（图里把第 ℓ−1 层画长了一点来表示）。',
+  },
+  mfk: {
+    end: 15, ideal: 10, start: 10,
+    layers: [[0, 5, '第 ℓ−2 层'], [5, 10, '第 ℓ−1 层'], [10, 15, '第 ℓ 层']],
+    segs: [
+      ['main', 0, 2, 'Attn ℓ−2', 'comp'], ['main', 2, 5, 'MoE ℓ−2', 'comp'],
+      ['main', 5, 7, 'Attn ℓ−1', 'comp'], ['main', 7, 10, 'MoE ℓ−1', 'comp'],
+      ['main', 10, 12, 'Attn ℓ', 'target'], ['main', 12, 15, 'MoE ℓ', 'comp'],
+      ['sel', 2, 4.5, '选块＋规划', 'sel'],
+      ['io', 4.6, 9.8, 'SSD 自己在读 · GPU 不轮询', 'io'],
+    ],
+    marks: [[4.6, 'issue 下单'], [9.8, 'finish 取货']],
+    steps: ['第 ℓ−2 层的 attention 一算完，就用这个状态给第 ℓ 层选块，和 ℓ−2 层的 MoE 同时进行，用的是 MoE 做 all-to-all 通信时空出来的算力。', '书单确定后 issue 把读请求发出去，然后整个第 ℓ−1 层照常计算。', '第 ℓ 层开始前 finish 把数据收进显存，attention 直接开工。'],
+    verdict: '选块和读盘都躲在了本来就要做的计算后面，主路径几乎不用等。',
+  },
+};
+const svgNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs, text) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+let tlMode = 'mfk', tlRaf = 0;
+
+function buildBody(g, m) {
+  g.textContent = '';
+  for (const [a, b, name] of m.layers) {
+    g.append(sv('line', { class: 'l-layer', x1: tx(a) + 3, x2: tx(b) - 3, y1: 34, y2: 34 }));
+    g.append(sv('text', { class: 't-layer', x: (tx(a) + tx(b)) / 2, y: 26 }, name));
+  }
+  for (const [lane, a, b, label, kind] of m.segs) {
+    const L = LANE[lane];
+    g.append(sv('rect', { class: 's-' + kind, x: tx(a) + 1, y: L.y, width: tx(b) - tx(a) - 2, height: L.h, rx: 5 }));
+    const filled = kind === 'target' || kind === 'sel' || kind === 'io';
+    if (kind === 'wait') g.append(sv('rect', { x: (tx(a) + tx(b)) / 2 - 24, y: L.y + L.h / 2 - 11, width: 48, height: 22, rx: 11, style: 'fill:var(--surface)' }));
+    g.append(sv('text', { class: 't-seg' + (filled ? ' on-fill' : ''), x: (tx(a) + tx(b)) / 2, y: L.y + L.h / 2 }, label));
+  }
+}
+function buildAnno(g, m) {
+  g.textContent = '';
+  if (m.start > m.ideal) {
+    g.append(sv('line', { class: 'l-ideal', x1: tx(m.ideal), x2: tx(m.ideal), y1: 40, y2: 226 }));
+    g.append(sv('line', { class: 'l-start', x1: tx(m.start), x2: tx(m.start), y1: 40, y2: 226 }));
+    g.append(sv('text', { class: 't-anno', x: tx(m.ideal) - 6, y: 224, 'text-anchor': 'end' }, 'MoE ℓ−1 结束'));
+    g.append(sv('text', { class: 't-anno strong', x: tx(m.start) + 6, y: 224 }, 'Attention ℓ 才开始'));
+    g.append(sv('line', { class: 'l-gap', x1: tx(m.ideal) + 2, x2: tx(m.start) - 2, y1: 240, y2: 240 }));
+    g.append(sv('text', { class: 't-anno strong', x: (tx(m.ideal) + tx(m.start)) / 2, y: 258, 'text-anchor': 'middle' }, '主路径多等的时间'));
+  } else {
+    g.append(sv('line', { class: 'l-start', x1: tx(m.start), x2: tx(m.start), y1: 40, y2: 226 }));
+    g.append(sv('text', { class: 't-anno strong', x: tx(m.start) + 6, y: 224 }, 'MoE ℓ−1 一结束，Attention ℓ 立刻开始'));
+  }
+  for (const [t, label] of (m.marks || [])) {
+    g.append(sv('path', { d: `M${tx(t)} ${LANE.io.y + LANE.io.h + 2} l-5 8 h10 z`, style: 'fill:var(--ink)' }));
+    g.append(sv('text', { class: 't-anno', x: tx(t), y: 250, 'text-anchor': t < 6 ? 'start' : 'end' }, label));
+    g.append(sv('line', { class: 'l-layer', x1: tx(t), x2: tx(t), y1: LANE.io.y + LANE.io.h + 10, y2: 238 }));
+  }
+}
+function drawTimeline(mode, animate) {
+  tlMode = mode;
+  const m = MODES[mode];
+  buildBody($('#tl-ghost'), m);
+  buildBody($('#tl-live'), m);
+  buildAnno($('#tl-anno'), m);
+  const desc = $('#tl-desc'); desc.textContent = '';
+  const ol = el('ol'); for (const s of m.steps) ol.append(el('li', '', s));
+  desc.append(ol, el('p', 'verdict', m.verdict));
+  const clip = $('#tl-clip-r'), cur = $('#tl-cursor'), anno = $('#tl-anno');
+  cancelAnimationFrame(tlRaf);
+  const xEnd = tx(m.end) + 4;
+  const finish = () => { clip.setAttribute('width', 920); cur.style.display = 'none'; anno.classList.add('show'); };
+  if (!animate || reduceMotion) return finish();
+  anno.classList.remove('show'); cur.style.display = '';
+  clip.setAttribute('width', X0); cur.setAttribute('x1', X0); cur.setAttribute('x2', X0);
+  const dur = m.end * 210, t0 = performance.now();
+  const frame = now => {
+    const p = Math.min(1, (now - t0) / dur), x = X0 + (xEnd - X0) * p;
+    clip.setAttribute('width', x); cur.setAttribute('x1', x); cur.setAttribute('x2', x);
+    if (p < 1) tlRaf = requestAnimationFrame(frame); else finish();
+  };
+  tlRaf = requestAnimationFrame(frame);
+}
+segmented($('#tl-tabs'), 'm', m => drawTimeline(m, true));
+$('#tl-play').addEventListener('click', () => drawTimeline(tlMode, true));
+const tl0 = MODES[params.get('tl')] ? params.get('tl') : 'mfk';
+for (const b of document.querySelectorAll('#tl-tabs button')) b.setAttribute('aria-pressed', b.dataset.m === tl0);
+drawTimeline(tl0, false);
+let tlSeen = false;
+new IntersectionObserver((es, ob) => {
+  if (es[0].isIntersecting && !tlSeen) { tlSeen = true; drawTimeline(tlMode, true); ob.disconnect(); }
+}, { threshold: .6 }).observe($('#tl'));
+
+/* ---------- page widget ---------- */
+const pg = $('#pg');
+for (let i = 0; i < 16; i++) pg.append(document.createElement('i'));
+function drawPage(mode) {
+  const cells = pg.children, used = mode === 'block' ? 16 : 1;
+  for (let i = 0; i < 16; i++) cells[i].classList.toggle('used', mode === 'block' || i === 5);
+  const p = $('#pg-read'); p.textContent = '';
+  const waste = ((16 - used) / 16 * 100).toFixed(1).replace('.0', '');
+  p.append(el('b', '', `${(used * 256).toLocaleString('en-US')} B 有用`), document.createTextNode(` / 读回 4,096 B，白读了 ${waste}%。`),
+    document.createTextNode(mode === 'block' ? '选中的是连续 16 个 token，正好填满一页。' : '只想要 1 个 token 的 KV，SSD 也只能整页给。'));
+}
+const pg0 = params.get('pg') === 'token' ? 'token' : 'block';
+for (const b of document.querySelectorAll('#pg-tabs button')) b.setAttribute('aria-pressed', b.dataset.p === pg0);
+drawPage(pg0);
+segmented($('#pg-tabs'), 'p', drawPage);
+
+/* ---------- io stepper ---------- */
+const slotsG = $('#io-slots');
+for (let i = 0; i < 8; i++) slotsG.append(sv('rect', { class: 'io-slot', x: 40 + i * 29, y: 184, width: 25, height: 34, rx: 4 }));
+const IO = {
+  1: { on: ['a-sub', 'l-sub', 'n-gpu', 'n-sq'], sub: '写入一批 NVMe 读命令', status: 'issue：下单', full: 0, kernel: 'issue',
+       cap: 'GPU 线程为每个缺的块拼一条 64 字节的 NVMe 读命令，写明要读哪个块、读到哪个暂存槽，然后用一次 RDMA 写把整批命令放进远端的提交队列。' },
+  2: { on: ['a-sub', 'l-sub', 'a-fetch', 'n-gpu', 'n-ssd'], sub: '敲一次门铃（4 字节）', status: 'issue：敲门铃后返回', full: 0, kernel: 'issue',
+       cap: '同一条 RDMA 请求链的末尾写 SSD 的 SQ-tail 门铃寄存器。这次写直接到达 SSD 控制器，SSD 开始取命令。每个队列的一批只敲一次，issue kernel 随即返回。' },
+  3: { on: ['a-cqe', 'a-data', 'n-ssd', 'n-st', 'n-cq'], sub: '', status: '在算第 ℓ−1 层，不轮询', full: 0, kernel: '无',
+       cap: 'SSD 自己把每个 4 KiB 页读进暂存槽，并在完成队列里记一笔。这期间 GPU 在算第 ℓ−1 层，上面没有任何等 I/O 的 kernel；两端的 CPU 也都没参与。' },
+  4: { on: ['a-cq', 'a-pg', 'l-cq', 'l-pg', 'n-gpu', 'n-cq', 'n-st'], sub: '', status: 'finish：取货', full: 8, kernel: 'finish',
+       cap: '第 ℓ 层开始前，finish kernel 用一条 RDMA 请求链同时读回完成记录和数据页，页直接落进缓存规划器事先预留的显存槽。逐条核对命令号和状态后，数据才对 attention 可见。' },
+  5: { on: ['a-sub', 'l-sub', 'n-gpu'], sub: '敲 CQ-head 门铃，回收这一批', status: 'Attention ℓ 开工', full: 8, kernel: 'finish',
+       cap: '最后写一次 CQ-head 门铃，把这批队列项还给 SSD。所有队列都就绪后，第 ℓ 层的 attention 开始。如果有读还没完成，finish 会等它，不会放行半批数据。' },
+};
+let ioStep = 1;
+function drawIO(s) {
+  ioStep = +s;
+  const c = IO[ioStep];
+  for (const e of document.querySelectorAll('#io .on')) e.classList.remove('on');
+  for (const id of c.on) $('#' + id).classList.add('on');
+  $('#l-sub').textContent = c.sub;
+  $('#io-status').textContent = c.status;
+  [...slotsG.children].forEach((r, i) => r.classList.toggle('full', i < c.full));
+  for (const b of document.querySelectorAll('#io-steps .chip')) b.setAttribute('aria-pressed', +b.dataset.s === ioStep);
+  const cap = $('#io-cap'); cap.textContent = '';
+  cap.append(el('b', '', `第 ${ioStep} 步`), document.createTextNode(c.cap));
+  $('#io-next').textContent = ioStep === 5 ? '↺ 从头看' : '下一步 →';
+}
+$('#io-steps').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (b) drawIO(b.dataset.s);
+});
+$('#io-next').addEventListener('click', () => drawIO(ioStep === 5 ? 1 : ioStep + 1));
+drawIO(IO[params.get('io')] ? params.get('io') : 1);
+})();
+</script>
+</body>
+</html>

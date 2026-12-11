@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFlashKV 第四讲：GPU 怎么直接读写 SSD</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --surface-2: #f1f1f1;
+  --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,.10);
+  --c-kv: #257de0; --c-io: #00b894;
+  --muted-bar: #b5b5b5; --accent-wash: #eaf3fd;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --surface-2: #262626;
+    --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,.10);
+    --c-kv: #338ced; --c-io: #00a888;
+    --muted-bar: #5c5c5c; --accent-wash: #14273d;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px; line-height: 1.75; }
+.wrap { max-width: 940px; margin: 0 auto; padding: 0 20px; }
+header.hero { padding: 48px 0 24px; }
+.kicker { font-size: 13px; color: var(--ink-2); letter-spacing: .06em; }
+.kicker a, footer a { color: var(--ink-2); }
+h1 { font-size: 34px; line-height: 1.3; margin: 10px 0 16px; font-weight: 700; }
+.lead { font-size: 18px; max-width: 46em; margin: 0 0 22px; }
+b { font-weight: 650; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .88em; background: var(--surface-2); border-radius: 5px; padding: 1px 6px; }
+section { padding: 34px 0 10px; border-top: 1px solid var(--grid); margin-top: 26px; }
+.num { display: inline-block; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--axis); border-radius: 999px; padding: 0 10px; line-height: 22px; }
+h2 { font-size: 25px; line-height: 1.35; margin: 10px 0 14px; }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 0 0 14px; max-width: 46em; }
+ul.plain, ol.plain { max-width: 46em; padding-left: 1.3em; margin: 0 0 14px; }
+ul.plain li, ol.plain li { margin-bottom: 6px; }
+.note { font-size: 13.5px; color: var(--ink-2); }
+.callout { background: var(--accent-wash); border-left: 3px solid var(--c-kv); border-radius: 0 10px 10px 0; padding: 14px 18px; margin: 18px 0; max-width: 46em; font-size: 17px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 16px 0 20px; box-shadow: var(--shadow); }
+.card h4 { margin: 0 0 2px; font-size: 16px; }
+.card .sub { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); max-width: none; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ans { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow); }
+.ans .q { font-size: 13px; color: var(--ink-2); }
+.ans .a { font-size: 15.5px; margin-top: 2px; line-height: 1.6; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 14px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+button:focus-visible, .bar-row:focus-visible { outline: 2px solid var(--c-kv); outline-offset: 2px; }
+.ctl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0 -6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lk { width: 22px; height: 0; border-top: 3px solid; display: inline-block; }
+.lk.rdma { border-color: var(--c-kv); } .lk.ssd { border-color: var(--c-io); }
+
+/* topology */
+.topo { display: grid; grid-template-columns: 1fr 90px 1.5fr; gap: 0; align-items: stretch; }
+.node { border: 1px solid var(--axis); border-radius: 12px; padding: 12px; }
+.node > .nt { font-weight: 650; font-size: 14.5px; margin: 0 0 8px; }
+.box { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; line-height: 1.45; margin-bottom: 6px; }
+.box small { display: block; color: var(--ink-2); font-size: 12px; }
+.box.r { border-left: 4px solid var(--c-kv); }
+.box.s { border-left: 4px solid var(--c-io); }
+.box.cpu { background: transparent; border: 1px dashed var(--axis); color: var(--ink-2); }
+.wire { display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 12.5px; color: var(--ink-2); text-align: center; line-height: 1.4; }
+.wire::before { content: ""; display: block; width: 100%; border-top: 3px solid var(--c-kv); margin-bottom: 6px; }
+.regions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* sequence */
+.seq-head, .seq-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.seq-head { align-items: end; margin-bottom: 2px; }
+.lanes { position: relative; height: 34px; font-size: 12px; color: var(--ink-2); line-height: 1.25; }
+.lanes span { position: absolute; bottom: 4px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.band { font-size: 12.5px; font-weight: 650; background: var(--surface-2); border-radius: 6px; padding: 3px 10px; margin: 0; }
+.seq-row { align-items: center; }
+.seq-row .txt { font-size: 14px; line-height: 1.5; padding: 6px 0 6px 34px; position: relative; }
+.seq-row .txt i { position: absolute; left: 0; top: 7px; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; text-align: center; font-style: normal; font-size: 12.5px; font-weight: 650; background: var(--ink); color: var(--surface); }
+.seq-row svg { display: block; width: 100%; height: 44px; }
+.seq-row.bandrow svg { height: 28px; }
+.seq-row .lane { stroke: var(--grid); stroke-width: 1; }
+.seq-row .arr { stroke-width: 2.5; fill: none; }
+.seq-row .arr.rdma { stroke: var(--c-kv); } .seq-row .arr.ssd { stroke: var(--c-io); }
+.seq-row .dot.rdma { fill: var(--c-kv); } .seq-row .dot.ssd { fill: var(--c-io); }
+
+/* bars */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 12px; border-radius: 6px; padding: 2px 4px; }
+.bar-row:hover { background: var(--surface-2); }
+.bar-label { font-size: 14px; line-height: 1.35; }
+.bar-label small { display: block; color: var(--ink-2); font-size: 12px; }
+.bar-track { display: flex; align-items: center; gap: 8px; border-left: 1px solid var(--axis); min-height: 26px; }
+.bar { height: 18px; background: var(--muted-bar); border-radius: 0 4px 4px 0; }
+.bar.emph { background: var(--c-kv); }
+.bar-val { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+details.tbl { margin-top: 14px; font-size: 13.5px; }
+details.tbl summary { cursor: pointer; color: var(--ink-2); }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; max-width: 280px; opacity: 0; transition: opacity .12s; }
+#tip.show { opacity: 1; }
+#tip .tv { font-size: 16px; font-weight: 650; display: block; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+.mini { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.mini h4 { margin: 0 0 4px; font-size: 15px; }
+.mini p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: none; }
+footer { color: var(--ink-2); font-size: 13px; padding: 30px 0 60px; border-top: 1px solid var(--grid); margin-top: 36px; }
+footer p { max-width: none; margin: 0 0 6px; }
+@media (max-width: 720px) {
+  h1 { font-size: 27px; }
+  .answers, .two, .three, .regions { grid-template-columns: 1fr; }
+  .topo { grid-template-columns: 1fr; }
+  .wire { padding: 10px 0; }
+  .bar-row { grid-template-columns: 1fr; gap: 2px; }
+  .seq-head { grid-template-columns: 1fr; }
+  .seq-head > div:first-child { display: none; }
+  .seq-row { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+</head>
+<body>
+<div id="tip" role="status" aria-hidden="true"></div>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><a href="mflashkv-explainer.html">第一讲</a> · <a href="mflashkv-02-cache.html">第二讲</a> · <a href="mflashkv-03-index.html">← 第三讲：索引压缩</a> &nbsp;·&nbsp; 论文导读 · 第四讲 &nbsp;·&nbsp; <a href="mflashkv-05-lifecycle.html">第五讲：一轮对话的完整生命周期 →</a></div>
+  <h1>GPU 怎么直接读写 SSD</h1>
+  <p class="lead">前面一直说“GPU 自己发读请求，两端 CPU 都不参与”。这一讲把这条链路拆开：数据怎么从显存到 SSD，又怎么从 SSD 回到显存；为什么能绕开 CPU，绕开是为了什么；写入什么时候发生，会不会和读抢。内容来自论文第 7 节和开源仓库的代码。</p>
+  <div class="answers">
+    <div class="ans"><div class="q">靠什么机制？</div><div class="a">两样东西拼起来：<b>NVMe 的队列本来就是几块内存加两个寄存器</b>；<b>单边 RDMA 能让网卡直接读写对端的内存</b>。把队列和寄存器交给网卡，GPU 就能隔着网络当 SSD 的驱动。</div></div>
+    <div class="ans"><div class="q">绕开 CPU 了吗？</div><div class="a">数据路径上两端的 CPU 都不参与：没有中断，没有轮询线程，没有代理进程。CPU 只做一次性的初始化、建连接和出错后的恢复。</div></div>
+    <div class="ans"><div class="q">是为了低延迟吗？</div><div class="a">只是原因之一。更要紧的两点：CPU 处理小块随机读写的<b>吞吐不够</b>；缺块清单是 GPU 上算出来的，让 CPU 发请求就得<b>每层和 GPU 同步一次</b>。</div></div>
+    <div class="ans"><div class="q">写和读有什么不同？</div><div class="a">同一套流程。写多一步：先把数据送到存储端的暂存槽，命令带<b>强制落盘</b>标志。读多一步：把数据从暂存槽取回显存。</div></div>
+  </div>
+</header>
+
+<main>
+<!-- 1 -->
+<section id="s1">
+  <span class="num">1 · 两块积木</span>
+  <h2>为什么“隔着网络当驱动”是可行的</h2>
+  <h3>NVMe：驱动 SSD，就是读写几块内存、写两个寄存器</h3>
+  <p>NVMe 协议里，主机和 SSD 之间靠一对队列通信，队列就是主机内存里的两个环形数组：</p>
+  <ul class="plain">
+    <li><b>提交队列 SQ</b>：主机往里放命令，每条 64 字节，写明“读还是写、哪个块、数据放在内存的哪个地址”。</li>
+    <li><b>完成队列 CQ</b>：SSD 做完一条命令，往里写一条 16 字节的完成记录。</li>
+    <li><b>两个门铃寄存器</b>：在 SSD 上，各 4 字节。主机写 SQ-tail 门铃，告诉 SSD“有新命令了”；写 CQ-head 门铃，告诉 SSD“这些完成记录我看过了”。</li>
+  </ul>
+  <p>命令里的数据地址由 SSD 自己去访问：读命令，SSD 把数据写到那个地址；写命令，SSD 从那个地址把数据取走。所以操作系统里的 NVMe 驱动做的全部事情，就是往 SQ 写命令、写门铃、读 CQ。</p>
+
+  <h3>单边 RDMA：网卡直接读写对端内存</h3>
+  <p>RDMA 网卡支持“读对端某段内存”和“写对端某段内存”这两种操作。对端只需要事先把这段内存登记给自己的网卡；之后每次读写由两块网卡完成，<b>对端的 CPU 不知道也不参与</b>。</p>
+
+  <div class="callout">把两者拼起来：只要把 SQ、CQ、数据缓冲区和两个门铃寄存器都登记成网卡可以远程读写的区域，<b>任何能发 RDMA 的一方都能驱动这块 SSD</b>。MFlashKV 让 GPU 来当这一方。</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <span class="num">2 · 结构</span>
+  <h2>谁在哪，各管什么</h2>
+  <div class="card">
+    <h4>一条 link：一个 GPU 到一块 SSD 的一对队列</h4>
+    <p class="sub">蓝色边的是 GPU 通过 RDMA 读写的区域，绿色边的是 SSD</p>
+    <div class="topo">
+      <div class="node">
+        <p class="nt">服务节点</p>
+        <div class="box r">GPU 显存<small>要写出的 KV 页、读回来要放的缓存槽，都事先登记给网卡，网卡可以直接读写显存</small></div>
+        <div class="box r">GPU 上的 issue / finish kernel<small>自己拼网卡的请求、自己敲网卡的门铃</small></div>
+        <div class="box">RDMA 网卡</div>
+        <div class="box cpu">CPU：只做初始化和恢复</div>
+      </div>
+      <div class="wire">RoCEv2<br>一条可靠连接</div>
+      <div class="node">
+        <p class="nt">存储节点</p>
+        <div class="box">RDMA 网卡</div>
+        <div class="regions">
+          <div class="box r">提交队列 SQ<small>每条命令 64 B，可读可写</small></div>
+          <div class="box r">完成队列 CQ<small>每条记录 16 B，只读</small></div>
+          <div class="box r">暂存槽<small>每条命令一格 4 KiB，可读可写</small></div>
+          <div class="box r">两个门铃<small>各 4 B，在 SSD 的寄存器上，只写</small></div>
+        </div>
+        <div class="box s">NVMe SSD<small>看到门铃就取命令、读写闪存、写完成记录</small></div>
+        <div class="box cpu">CPU：只做初始化和恢复</div>
+      </div>
+    </div>
+  </div>
+  <p>存储节点上有一个内核模块，它只在开始时干活：</p>
+  <ul class="plain">
+    <li><b>接管 SSD。</b>把这块盘从系统自带的 NVMe 驱动手里拿过来，自己初始化控制器、建队列。并且<b>把 SSD 的中断全部屏蔽</b>，之后 SSD 做完事不会去打扰 CPU。</li>
+    <li><b>登记五个区域。</b>每对队列登记 SQ、CQ、暂存槽、SQ-tail 门铃、CQ-head 门铃，权限各不相同（见上图）。门铃那两个区域各自只覆盖 4 个字节的寄存器。</li>
+    <li><b>建一条连接，然后退场。</b>连上之后模块打印的日志里有一句“no request polling worker”：没有任何线程在等请求。</li>
+  </ul>
+  <p>服务节点这边有三点要注意：</p>
+  <ul class="plain">
+    <li><b>网卡直接读写显存。</b>要读写的显存区域事先登记给网卡，数据不经过主机内存。</li>
+    <li><b>GPU 自己操作网卡。</b>GPU kernel 直接往网卡的发送队列里写请求、敲网卡的门铃，不需要 CPU 代发。这是网卡厂商提供的能力：把网卡的发送队列和门铃映射到 GPU 能访问的地址上。</li>
+    <li><b>一条 link 由一个 warp 独占。</b>每条 link 对应一条 RDMA 连接和 SSD 上的一对队列，由 32 个 GPU 线程负责，不和别人共享，所以不需要加锁。一块 SSD 最多可以建 160 对队列。</li>
+  </ul>
+
+  <h3>暂存槽是什么，在哪</h3>
+  <ul class="plain">
+    <li><b>它是存储节点上的一块内存</b>，每条命令对应一格 4 KiB。读的时候 SSD 把页放进去，写的时候 SSD 从里面把数据取走。</li>
+    <li><b>默认放在存储节点的主机内存里。</b>也可以放在存储节点上一块 GPU 的显存里，这要求 SSD、网卡、GPU 之间支持 PCIe 直连访问。</li>
+    <li><b>大小只由队列深度决定</b>：深度 256 是 1 MiB，深度 2048 是 8 MiB，每对队列一份。它和历史多长无关，所以是中转站，不是缓存。</li>
+    <li><b>它不在服务 GPU 上。</b>SSD 只能访问自己所在机器上的内存，够不到网络另一头的显存，所以数据必须先落在暂存槽，再过网络。服务 GPU 那边接数据的，是缓存池里预留的显存槽。</li>
+    <li><b>SSD 在本机时也走同一条路。</b>这时网卡是自己发给自己，数据照样先经过暂存槽。</li>
+  </ul>
+
+  <h3>GPU 是怎么把数据送进另一台机器的内存的</h3>
+  <p>GPU 并不自己搬数据。它只是给本机的网卡下一条指令，真正搬数据的是两端的网卡。以“把几页显存写到暂存槽”为例：</p>
+  <ol class="plain">
+    <li>GPU 往网卡的发送队列里写一条请求：操作是“远程写”，带上本地的显存地址、对端暂存槽的地址和长度。</li>
+    <li>GPU 敲一下网卡的门铃，告诉它有新请求。GPU 的工作到此结束。</li>
+    <li>服务端网卡通过 PCIe 直接从显存里读出数据，打包发走。</li>
+    <li>存储端网卡收到后核对权限和地址范围，直接写进暂存槽，再回一个确认。</li>
+  </ol>
+  <p>第 3、4 步由两块网卡的硬件完成，没有任何软件参与，所以两端的 CPU 都不知道这次写入发生过。读是反过来的同一套：服务端网卡向存储端网卡要数据，拿到后直接写进显存。</p>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <span class="num">3 · 流程</span>
+  <h2>一批读写，一步一步</h2>
+  <p>读和写都分成两个 GPU kernel：<b>issue</b> 把请求发出去就返回，<b>finish</b> 之后再来收结果。中间那段是 SSD 自己在干活。</p>
+  <div class="ctl">
+    <div class="seg" id="op-tabs" role="group" aria-label="读还是写">
+      <button data-op="read" aria-pressed="true">读：SSD → 显存</button>
+      <button data-op="write" aria-pressed="false">写：显存 → SSD</button>
+    </div>
+  </div>
+  <div class="card">
+    <h4 id="seq-title"></h4>
+    <p class="sub">箭头是数据流动的方向，颜色表示由谁发起。n 是这一批的块数</p>
+    <div class="legend">
+      <span><i class="lk rdma"></i>GPU 发起的 RDMA 读写，经两端网卡</span>
+      <span><i class="lk ssd"></i>SSD 自己做的事</span>
+    </div>
+    <div class="seq-head"><div></div><div class="lanes" id="lanes"></div></div>
+    <div id="seq"></div>
+  </div>
+  <p id="seq-note"></p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <span class="num">4 · 关键细节</span>
+  <h2>四个容易出问题的地方，各自怎么处理</h2>
+
+  <h3>顺序：门铃不能比命令先到</h3>
+  <p>issue 发出去的几次写，目的地不一样：数据进暂存槽，命令进 SQ，门铃进 SSD 的寄存器。如果门铃先生效，SSD 会去读一条还没写好的命令。</p>
+  <p>做法是在写门铃之前插一次<b>很小的读</b>：读回 SQ 里最后一条命令的 8 个字节。读回来的内容不看，它的作用是确认前面的写已经落到内存里了：同一条连接上的请求是按顺序执行的，这次读拿到回应时，排在它前面的写一定已经被存储端的网卡执行完。然后给写门铃这个请求打上“等前一个请求完成再执行”的标记。整串请求一次性交给网卡，由网卡按顺序执行，GPU 不用停下来等。</p>
+  <div class="card">
+    <h4>提交一批读所花的时间</h4>
+    <p class="sub">150 个读、8 块远端 SSD，中位数，微秒（µs）。越短越好</p>
+    <div class="bars" id="chart-chain"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-chain"></div></details>
+  </div>
+  <p>从提交到取回的整批耗时也从 151.39 µs 降到 110.11 µs。</p>
+
+  <h3>完成：没有中断，怎么知道做完了</h3>
+  <p>finish 把 CQ 读回来自己看。每条完成记录都要过几道检查：是不是这一轮新写的（每条记录带一个标志位，队列每绕一圈翻转一次）、队列号对不对、命令号是不是这一批里的、有没有重复出现。通过了才把对应的请求标成成功；SSD 报错的标成 NVMe 错误。</p>
+  <ul class="plain">
+    <li><b>读的时候不多跑一趟。</b>默认做法是把“读 CQ”和“取数据页”放在同一串请求里一起发。如果有些命令那时还没做完，就对剩下的再来一轮。</li>
+    <li><b>超时就整条 link 作废。</b>超过时限（默认 5 秒）还没收齐，这条 link 被标记为故障，不再接受新请求；已经完成的请求结果保留。作废之后这一步怎么继续（重试、换一条路还是让请求失败），论文和代码都没有写。</li>
+    <li><b>只有标成成功的数据才能用。</b>attention 等的是 finish 结束，而不是某个页先到。</li>
+  </ul>
+
+  <h3>落盘：写完成了，数据真的在盘上吗</h3>
+  <p>每条写命令都带<b>强制落盘</b>标志（NVMe 的 FUA）：SSD 必须把数据真正写进闪存之后才能报告完成，不能只放在自己的缓存里。GPU 这边只有读到合法的完成记录，才认为这个块写好了。在那之前，这个块一直钉在显存里不会被驱逐（第二讲）。</p>
+
+  <h3>容量：一批太大怎么办</h3>
+  <p>一对队列一次最多挂“深度减一”条命令。一批请求超过这个数时自动分成几波：issue 发第一波，finish 收完第一波后接着发下一波、收下一波，直到全部做完。</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <span class="num">5 · 为什么</span>
+  <h2>绕开 CPU，不只是为了低延迟</h2>
+  <div class="three">
+    <div class="mini"><h4>一、CPU 的吞吐不够</h4><p>稀疏注意力要的是大量 4 KiB 的随机读。CPU 发这种请求，每个都要付一次软件开销，很快就把核吃满。</p></div>
+    <div class="mini"><h4>二、少一道软件中转</h4><p>让存储节点的 CPU 代办，每个读都要它先收下请求、从 SSD 读出、再发起一次传输把数据送给 GPU。数据同样要在存储节点的内存里停一下，省掉的不是这一站，而是 CPU 的这几次处理和等待。</p></div>
+    <div class="mini"><h4>三、I/O 留在 GPU 的执行图里</h4><p>每层缺哪些块是 GPU 上算出来的。让 CPU 发读请求，就得每层把清单从 GPU 拷回主机、等 CPU 处理，一步解码被切成几十段。</p></div>
+  </div>
+  <div class="card">
+    <h4>8 块本地 SSD 上的 4 KiB 随机读吞吐</h4>
+    <p class="sub">百万次每秒（M IOPS），越长越好</p>
+    <div class="bars" id="chart-iops"></div>
+    <details class="tbl"><summary>数据表</summary><div id="tbl-iops"></div></details>
+  </div>
+  <p>第三点对整体速度的影响最容易被忽略。GPU 自己发请求，读盘就能和模型计算一起被录进同一张执行图，每步原样重放，只是缺块数量不同。主机 CPU 不用等任何一层的读盘，可以提前去准备下一步的调度。</p>
+
+  <h3>为什么还要拆成两个 kernel</h3>
+  <p>以往 GPU 直接发 I/O 的做法是发完就原地等结果，读多久就占 GPU 多久。拆成 issue 和 finish 之后，中间这段 GPU 完全空出来给模型用：</p>
+  <ul class="plain">
+    <li>issue 只占整批耗时的 15%（16.22 µs），发完就走。</li>
+    <li>finish 如果紧跟着 issue 调用，要等 91.52 µs；如果隔 500 µs 再调用，那时 SSD 多半已经做完，只要 43.01 µs。</li>
+    <li>把 finish 推迟到真正要用数据的时候，每层的计算时间少 16–75 µs（2.8–5.6%）。</li>
+  </ul>
+
+  <h3>拆开之后藏掉了什么，藏不掉什么</h3>
+  <ul class="plain">
+    <li><b>藏掉的是 SSD 读闪存的时间。</b>它发生在 issue 和 finish 之间，这段时间 GPU 在算别的。</li>
+    <li><b>藏不掉的是数据过网络的时间。</b>SSD 只会把页放进暂存槽，不会写服务端的显存。把页从暂存槽取回显存是 finish 发起的，这段时间花在 finish 里面，就是上面那 43 µs。它算不算在 attention 的关键路径上，取决于 finish 排得够不够早，见下一条。</li>
+    <li><b>finish 不必排在 attention 的正前面。</b>它是独立的 kernel，每条 link 只占 32 个 GPU 线程，可以和上一层末尾的计算同时跑，attention 只要求它已经结束。论文的时间预算也是这么算的：把“取回显存”算进读盘时间，要求整段在第 ℓ−1 层之内完成。</li>
+    <li><b>具体什么时候触发，论文没有给。</b>原文只说“在使用数据的那一层附近”。</li>
+  </ul>
+  <p class="note">两点如实说明：CPU 并没有完全消失，初始化、登记内存和出错恢复还是它做；数据也不是从 SSD 直接进服务 GPU 的显存，中间要在存储端的暂存槽停一下。</p>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <span class="num">6 · 写入</span>
+  <h2>什么时候写，会不会和读抢</h2>
+  <h3>什么时候写</h3>
+  <ul class="plain">
+    <li><b>decode：块写满之后。</b>一层算完，这一层里刚凑满 16 个 token 的块被异步写到 SSD。没凑满的尾块留在显存里，不写。所以不是每生成一个 token 就写一次，而是每 16 个 token 每层写一个块。</li>
+    <li><b>prefill：一轮算完之后。</b>新算出来的 KV 和索引在这一轮结束后异步写回。</li>
+    <li><b>session 暂停：等写完再放手。</b>显存里的状态要等对应的写入都完成才回收，这样下一轮可以在任何节点上接着跑。</li>
+  </ul>
+  <h3>怎么不和读抢</h3>
+  <p>论文的说法是：写走<b>单独的、低优先级的队列</b>，并且<b>限制同时在途的写入数量</b>，所以不会占用读盘窗口。对应到代码里：</p>
+  <ul class="plain">
+    <li><b>独立的队列。</b>一条 link 就是一对队列，读和写可以各用各的 link，在网卡和 SSD 两头都互不阻塞。</li>
+    <li><b>优先级由 SSD 自己执行。</b>存储端模块支持 NVMe 的加权轮询仲裁：每对队列可以标成“高”或“低”，SSD 控制器按权重从各队列取命令，默认权重是高 16、低 1。大致相当于 SSD 每从写队列取 1 条命令，会先从读队列取 16 条。</li>
+    <li><b>量本来就小。</b>我粗算了一下：每个 rank 64 个请求、每步约 4 个 token，一步新写满的块大约是 4 MB。而论文测得每步的读盘量，从 batch 10 时的约 6 MB 到 batch 128 时的约 206 MB。写入量是我的估算，不是论文的数字。</li>
+  </ul>
+  <h3>论文和代码没说清的</h3>
+  <ul class="plain">
+    <li><b>优先级在评测里开没开。</b>代码里加权轮询是可选项，默认是普通轮询；论文的评测配置写的也是轮询。所以报告的那些数字是不是在开了优先级的情况下测的，看不出来。</li>
+    <li><b>写对读的影响没有单独测。</b>论文没有给出“有写入时读的延迟变化多少”的数据，也没有给出在途写入的上限是多少。</li>
+    <li><b>闪存本身的影响。</b>SSD 在写入和内部整理时，读延迟通常会变差，这是盘的物理特性，队列优先级管不到。论文没有讨论。</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <span class="num">7 · 代码对照</span>
+  <h2>这些东西在仓库里的位置</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>内容</th><th>文件</th></tr></thead>
+      <tbody>
+        <tr><td>一批请求的描述：块号、显存地址、每个请求的结果</td><td><code>include/mflashkv/batch.hpp</code></td></tr>
+        <tr><td>NVMe 命令和完成记录的格式，写命令的强制落盘标志</td><td><code>include/mflashkv/nvme.hpp</code></td></tr>
+        <tr><td>issue 和 finish 两个 kernel，分波逻辑</td><td><code>src/cuda/batch_kernels.cu</code></td></tr>
+        <tr><td>发一波命令、读 CQ 并校验、取回数据页</td><td><code>src/cuda/batch.cuh</code></td></tr>
+        <tr><td>拼 RDMA 请求链、那次用来排序的小读、带等待标记的门铃写</td><td><code>src/cuda/rdma.cuh</code></td></tr>
+        <tr><td>显存登记给网卡、建连接</td><td><code>src/cuda/host.cc</code></td></tr>
+        <tr><td>存储端：接管 SSD、屏蔽中断、建队列</td><td><code>target/mflashkv_target.c</code></td></tr>
+        <tr><td>存储端：登记五个区域及各自的权限</td><td><code>target/transport_verbs.h</code></td></tr>
+        <tr><td>队列优先级（加权轮询仲裁）</td><td><code>target/nvme_qos.h</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">上面讲的是 NVIDIA 后端。仓库里还有一个昇腾后端（<code>src/ascend/</code>），流程相同，传输换成了昇腾自己的 UDMA，存储端在同一台机器上。</p>
+</section>
+</main>
+
+<footer>
+  <p>来源：MFlashKV 论文第 3 节（观察 1）、第 7 节、8.5 节；开源仓库 MFlashKV 的代码。<a href="mflashkv-03-index.html">回到第三讲</a></p>
+  <p>数字均为论文自报。流程和细节以我读到的代码为准，没有编译或运行过。标注“估算”的是我自己算的。</p>
+</footer>
+</div>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const params = new URLSearchParams(location.search);
+const svgNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+const tip = $('#tip');
+function showTip(target, value, label, note, ev) {
+  tip.textContent = '';
+  tip.append(el('span', 'tv', value), el('span', '', label));
+  if (note) tip.append(document.createElement('br'), el('span', '', note));
+  tip.classList.add('show');
+  const r = target.getBoundingClientRect();
+  let x = ev && ev.clientX != null ? ev.clientX + 14 : r.left + 40;
+  let y = ev && ev.clientY != null ? ev.clientY + 14 : r.bottom + 6;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw > innerWidth - 8) x = innerWidth - tw - 8;
+  if (y + th > innerHeight - 8) y = r.top - th - 6;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('show');
+function hover(node, value, label, note) {
+  node.tabIndex = 0;
+  node.setAttribute('aria-label', label + '：' + value + (note ? '。' + note : ''));
+  const on = ev => showTip(node, value, label, note, ev);
+  node.addEventListener('pointermove', on);
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => on(null));
+  node.addEventListener('blur', hideTip);
+}
+function table(host, head, rows) {
+  host.textContent = '';
+  const t = el('table'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+  head.forEach(h => hr.append(el('th', h.n ? 'n' : '', h.t)));
+  th.append(hr);
+  for (const r of rows) { const tr = el('tr'); r.forEach((c, i) => tr.append(el('td', head[i].n ? 'n' : '', c))); tb.append(tr); }
+  t.append(th, tb); host.append(t);
+}
+function simpleBars(host, tblHost, rows, max, fmt, head) {
+  for (const r of rows) {
+    const row = el('div', 'bar-row'), lab = el('div', 'bar-label', r.label); if (r.small) lab.append(el('small', '', r.small));
+    const track = el('div', 'bar-track'), bar = el('div', 'bar' + (r.emph ? ' emph' : ''));
+    bar.style.width = (r.value / max * 82) + '%';
+    track.append(bar, el('span', 'bar-val', fmt(r.value)));
+    row.append(lab, track); hover(row, fmt(r.value), r.label, r.note); host.append(row);
+  }
+  table(tblHost, head, rows.map(r => [r.label, r.small || '–', fmt(r.value), r.note || '']));
+}
+
+/* ---------- sequence ---------- */
+const LANES = [['GPU', 12], ['SQ / CQ', 42], ['暂存槽', 66], ['SSD', 90]];
+for (const [name, x] of LANES) { const s = el('span', '', name); s.style.left = x + '%'; $('#lanes').append(s); }
+const SEQ = {
+  write: {
+    title: '写一批块：从显存到 SSD',
+    note: '写的时候，数据先到暂存槽，命令随后到，门铃最后到。SSD 是从暂存槽里把数据取走的，所以暂存槽里的数据必须在门铃之前就位。',
+    steps: [
+      ['band', 'issue kernel：把请求发出去'],
+      [0, 2, 'rdma', '写数据。n 个 4 KiB 页从显存直接送进暂存槽，一格放一页。'],
+      [0, 1, 'rdma', '写命令。n 条 64 B 的 NVMe 写命令放进 SQ，每条写明目标块号和对应的暂存槽地址，并带强制落盘标志。'],
+      [1, 0, 'rdma', '读回 SQ 里最后一条命令的 8 个字节。内容不看，只为确认前面的写已经落到内存。'],
+      [0, 3, 'rdma', '写 4 个字节到 SQ-tail 门铃。网卡等上一步完成才执行这一步。issue 到此返回。'],
+      ['band', 'SSD 自己执行：GPU 和两端的 CPU 都不参与'],
+      [1, 3, 'ssd', 'SSD 看到门铃，从 SQ 取走命令。'],
+      [2, 3, 'ssd', 'SSD 从暂存槽读走数据，写进闪存，确认落盘。'],
+      [3, 1, 'ssd', 'SSD 在 CQ 里写一条完成记录。'],
+      ['band', 'finish kernel：收结果'],
+      [1, 0, 'rdma', '读回完成记录，逐条校验，给每个请求标上成功或失败。没收齐就再读一轮。'],
+      [0, 3, 'rdma', '写 4 个字节到 CQ-head 门铃，把这批队列项还给 SSD。'],
+    ],
+  },
+  read: {
+    title: '读一批块：从 SSD 到显存',
+    note: '读的时候，issue 只发命令，不带数据。finish 把“读完成记录”和“取数据页”放在同一串请求里，数据直接落到缓存规划器事先为每个块预留的显存槽里。',
+    steps: [
+      ['band', 'issue kernel：把请求发出去'],
+      [0, 1, 'rdma', '写命令。n 条 64 B 的 NVMe 读命令放进 SQ，每条写明要读的块号和数据要放进的暂存槽地址。'],
+      [1, 0, 'rdma', '读回 SQ 里最后一条命令的 8 个字节，只为排序。'],
+      [0, 3, 'rdma', '写 4 个字节到 SQ-tail 门铃。issue 到此返回，GPU 去算下一层。'],
+      ['band', 'SSD 自己执行：GPU 和两端的 CPU 都不参与'],
+      [1, 3, 'ssd', 'SSD 看到门铃，从 SQ 取走命令。'],
+      [3, 2, 'ssd', 'SSD 从闪存读出 4 KiB 页，放进命令指定的暂存槽。'],
+      [3, 1, 'ssd', 'SSD 在 CQ 里写一条完成记录。'],
+      ['band', 'finish kernel：收结果'],
+      [1, 0, 'rdma', '读回完成记录。'],
+      [2, 0, 'rdma', '取回数据页，每页直接落进各自预留的显存槽。和上一步在同一串请求里发出。'],
+      [0, 3, 'rdma', '如果有命令还没做完，第 7、8 步对剩下的再做一轮。全部收齐并校验后，写 4 个字节到 CQ-head 门铃。'],
+    ],
+  },
+};
+function laneSvg(from, to, kind) {
+  const s = sv('svg', { viewBox: '0 0 100 44', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  for (const [, x] of LANES) s.append(sv('line', { class: 'lane', x1: x, x2: x, y1: 0, y2: 44, 'vector-effect': 'non-scaling-stroke' }));
+  if (from != null) {
+    const a = LANES[from][1], b = LANES[to][1], dir = b > a ? 1 : -1;
+    s.append(sv('line', { class: 'arr ' + kind, x1: a, x2: b - dir * 1.2, y1: 22, y2: 22, 'vector-effect': 'non-scaling-stroke' }));
+    s.append(sv('path', { class: 'dot ' + kind, d: `M${b} 22 L${b - dir * 2.6} 15 L${b - dir * 2.6} 29 z` }));
+    s.append(sv('circle', { class: 'dot ' + kind, cx: a, cy: 22, r: 1.1 }));
+  }
+  return s;
+}
+function drawSeq(op) {
+  const d = SEQ[op], host = $('#seq'); host.textContent = '';
+  $('#seq-title').textContent = d.title; $('#seq-note').textContent = d.note;
+  let n = 0;
+  for (const st of d.steps) {
+    const row = el('div', 'seq-row');
+    if (st[0] === 'band') {
+      row.classList.add('bandrow');
+      row.append(el('p', 'band', st[1]), laneSvg(null));
+    } else {
+      const txt = el('div', 'txt'); txt.append(el('i', '', String(++n)), document.createTextNode(st[3]));
+      row.append(txt, laneSvg(st[0], st[1], st[2]));
+    }
+    host.append(row);
+  }
+  for (const b of document.querySelectorAll('#op-tabs button')) b.setAttribute('aria-pressed', b.dataset.op === op);
+}
+$('#op-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) drawSeq(b.dataset.op); });
+drawSeq(params.get('op') === 'write' ? 'write' : 'read');
+
+/* ---------- charts ---------- */
+simpleBars($('#chart-chain'), $('#tbl-chain'), [
+  { label: '等小读返回，再单独发门铃', small: 'GPU 中途要停下来等一次', value: 55.26, note: '对照做法' },
+  { label: '整串请求一次交给网卡', small: 'MFlashKV 的做法，由网卡保证顺序', value: 16.22, emph: true, note: '快 3.4 倍' },
+], 55.26, v => v.toFixed(2) + ' µs', [{ t: '做法' }, { t: '说明' }, { t: '提交耗时', n: 1 }, { t: '备注' }]);
+
+simpleBars($('#chart-iops'), $('#tbl-iops'), [
+  { label: 'CPU 发起（fio）', small: '每块盘 4 个任务，占约 28 个核', value: 20.6, note: '已经饱和：任务数再翻倍，占用涨到约 42 个核，吞吐不再增加' },
+  { label: 'GPU 发起', small: '每块盘 1 个任务', value: 28.2, emph: true, note: '随 SSD 数量接近线性增长' },
+], 28.2, v => v.toFixed(1) + ' M', [{ t: '谁来发请求' }, { t: '配置' }, { t: '吞吐（M IOPS）', n: 1 }, { t: '备注' }]);
+})();
+</script>
+</body>
+</html>

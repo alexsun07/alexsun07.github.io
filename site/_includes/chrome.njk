@@ -1,0 +1,82 @@
+{#- The header and the footer, shared by the normal pages (base.njk) and by the
+    frame that is put around standalone post pages (dive-post.njk). Import with
+    context. `sec` is one of site.sections; `o` holds the options:
+      nav       which item is current ("home", a report type key, …)
+      wordmark  the page opens with the large logo (see app.css)
+      frame     rendered around a post page: no light/dark button, the frame follows the system -#}
+{%- from "logos.njk" import logoShort, logoLong %}
+{%- macro navItems(sec, o) %}
+  <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ sec.base }}/"{% if o.nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
+  {%- for t in reports.types %}
+  <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ t.url }}"{% if o.nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
+  {%- endfor %}
+{%- endmacro %}
+{%- macro siteHeader(sec, o) %}
+{%- set other = site.sections.dive if sec.key == "feed" else site.sections.feed %}
+<header class="vt-header{% if o.wordmark %} has-wm{% endif %} sticky top-0 z-30 w-full bg-base-200/75 backdrop-blur-md">
+<div class="relative mx-auto w-full max-w-6xl px-4">
+  <div class="navbar min-h-14 gap-2 px-0">
+    <div class="navbar-start">
+      <a class="flex h-10 items-center" href="{{ sec.base }}/" aria-label="{{ sec.title }} 首页">
+        <span class="brand-logo{% if o.wordmark %} wm-slot{% endif %}">{{ logoShort(sec.key) }}</span>
+      </a>
+    </div>
+    {%- if sec.key == "feed" %}
+    <nav class="navbar-center hidden md:flex" aria-label="栏目">
+      <ul class="menu menu-horizontal gap-1 rounded-field border border-base-300 bg-base-100 p-1">{{ navItems(sec, o) }}</ul>
+    </nav>
+    {%- endif %}
+    <div class="navbar-end gap-1">
+      {%- if sec.key == "dive" and o.nav != "home" %}
+      <a class="btn btn-ghost btn-sm hidden px-2 font-medium whitespace-nowrap sm:inline-flex" href="{{ sec.base }}/">全部文章</a>
+      {%- endif %}
+      <a class="btn btn-ghost btn-sm gap-1 px-2 font-medium whitespace-nowrap" href="{{ other.base }}/" title="{{ other.title }}：{{ other.description }}">{{ other.shortTitle.replace("AI ", "") }}<svg class="size-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      {%- if sec.key == "feed" %}
+      <a class="btn btn-ghost btn-circle btn-sm sm:btn-md" href="{{ sec.base }}/search/" aria-label="搜索" title="搜索">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </a>
+      {%- endif %}
+      <details class="dropdown dropdown-end" data-style-picker hidden>
+        <summary class="btn btn-ghost btn-sm gap-1 px-2 font-medium whitespace-nowrap" aria-label="选择页面样式">样式<svg class="size-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="menu dropdown-content z-20 mt-2 w-44 rounded-box border border-base-300 bg-base-100 p-2">
+          <li><button type="button" data-style-value="paper"><span class="size-3 rounded-full" style="background:#d97757"></span>暖纸</button></li>
+          <li><button type="button" data-style-value="masthead"><span class="size-3 rounded-full" style="background:#b3261e"></span>报头</button></li>
+          <li><button type="button" data-style-value="terminal"><span class="size-3 rounded-full" style="background:#3fb950"></span>终端</button></li>
+          <li><button type="button" data-style-value="block"><span class="size-3 rounded-full" style="background:#e8341c"></span>色块</button></li>
+        </ul>
+      </details>
+      {%- if not o.frame %}
+      <button class="btn btn-ghost btn-circle btn-sm sm:btn-md" type="button" data-theme-toggle hidden>
+        <svg class="size-5" data-icon="auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg>
+        <svg class="size-5" data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <svg class="size-5" data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      {%- endif %}
+    </div>
+  </div>
+    {%- if o.wordmark %}
+    {#- The large logo with the long name. It belongs to the sticky header and is drawn
+        below it at full size; scrolling shrinks it into the brand slot and shortens the name. -#}
+    <div class="wm" aria-hidden="true">{{ logoLong(sec.key) }}</div>
+    {%- endif %}
+</div>
+</header>
+{%- endmacro %}
+{%- macro siteFooter(sec, o) %}
+{%- set other = site.sections.dive if sec.key == "feed" else site.sections.feed %}
+<footer class="border-t border-base-300">
+  <div class="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-base-content/60">
+    <span>{{ sec.title }}</span>
+    <nav class="flex flex-wrap gap-x-5 gap-y-1" aria-label="页脚">
+      {%- if sec.key == "feed" %}
+      <a class="link link-hover" href="{{ sec.base }}/feed.xml">订阅 Atom</a>
+      <a class="link link-hover" href="{{ sec.base }}/search/">搜索</a>
+      {%- else %}
+      <a class="link link-hover" href="{{ sec.base }}/">全部文章</a>
+      {%- endif %}
+      <a class="link link-hover" href="{{ other.base }}/">{{ other.title }}</a>
+      <a class="link link-hover" href="{{ '#' if o.frame else '#main' }}">回到顶部</a>
+    </nav>
+  </div>
+</footer>
+{%- endmacro %}
