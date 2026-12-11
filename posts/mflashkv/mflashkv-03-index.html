@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MFlashKV 第三讲：索引压缩</title>
+<title>MFlashKV 第三讲 · 索引压缩：合并、量化和训练</title>
 <style>
 :root {
   color-scheme: light;
@@ -164,8 +164,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 <div class="wrap">
 
 <header class="hero">
-  <div class="kicker">论文导读 · 第三讲</div>
-  <h1>索引压缩：目录怎么从 4,096 B 压到 288 B</h1>
+  <div class="kicker">MFlashKV 论文导读 · 第三讲</div>
+  <h1>索引压缩：合并、量化和训练</h1>
   <p class="lead">前两讲反复提到“索引全量常驻显存”“选块藏在 MoE 后面”。这两件事能成立，都靠把索引压小。这一讲说它压的是什么、为什么非压不可、怎么压，以及怎么不掉点。</p>
   <div class="answers">
     <div class="ans"><div class="q">压的是什么？</div><div class="a">选块用的<b>索引 key</b>：每个 token 每层一个 128 维向量。主 KV 不动，attention 用的还是完整的 KV。</div></div>
@@ -178,8 +178,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 <main>
 <!-- 1 -->
 <section id="s1">
-  <span class="num">1 · 基础</span>
-  <h2>先不谈压缩：索引分支是怎么选块的</h2>
+  <span class="num">3.1 · 基础</span>
+  <h2>索引分支怎么选块</h2>
   <p>M4 的每一层有两条分支。<b>主分支</b>做真正的 attention。<b>索引分支</b>是一个小号的 attention：它只算分数、不算输出，唯一的任务是告诉主分支“该看哪些块”。</p>
   <p>为什么要单独设一条小分支：如果用主分支自己去给全部历史打分，就等于做了一遍完整的 attention，稀疏就没有意义了。所以用一套便宜得多的 query 和 key 来打分。</p>
   <div class="card">
@@ -247,8 +247,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 2 -->
 <section id="s2">
-  <span class="num">2 · 为什么</span>
-  <h2>不压缩，时间和显存两头都撑不住</h2>
+  <span class="num">3.2 · 为什么</span>
+  <h2>不压缩的代价：时间和显存</h2>
   <h3>时间：扫描会变成每层最大的开销</h3>
   <div class="card">
     <h4>选块占每层 decode 计算时间的比例</h4>
@@ -279,8 +279,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 3 -->
 <section id="s3">
-  <span class="num">3 · 第一步</span>
-  <h2>4 个 key 合成 1 个：不能简单取平均</h2>
+  <span class="num">3.3 · 第一步</span>
+  <h2>合并：4 个 key 合成 1 个</h2>
   <p>做法是把每 4 个相邻 token 的索引 key 合并成 1 个。窗口不重叠，一个 16-token 的块正好变成 4 个 key，块的边界不变。问题是怎么合。</p>
   <div class="analogy">
     <span class="tag">打个比方</span>
@@ -333,8 +333,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 4 -->
 <section id="s4">
-  <span class="num">4 · 第二步</span>
-  <h2>每个 key 从 16 bit 降到 4 bit</h2>
+  <span class="num">3.4 · 第二步</span>
+  <h2>量化：16 bit 降到 4 bit</h2>
   <p>合并减少的是 key 的个数，量化减小的是每个 key 的大小。索引 key 和索引 query 都用带分块 scale 的 FP4：128 维、每维 4 bit 是 64 B，再加 8 B 的 scale，一共 72 B。4 bit 能表示的数值太少，所以每一小段数要配一个缩放系数（scale）来对齐量级；主 KV 用的 FP8 每个数自带指数位，不需要。</p>
   <div class="card">
     <h4>一个 16-token 块的索引占多少字节</h4>
@@ -349,8 +349,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 5 -->
 <section id="s5">
-  <span class="num">5 · 不掉点</span>
-  <h2>靠继续训练把准确率拿回来</h2>
+  <span class="num">3.5 · 不掉点</span>
+  <h2>训练：把选块准确率找回来</h2>
   <p>不需要从头训练。论文从一个中间检查点接着训，分两个阶段切换：先打开“提前两层选块”，稳定后再打开 4 合 1。优化器状态和学习率计划都原样保留。</p>
   <div class="steps3">
     <div class="mini"><h4>教什么</h4><p>老师是主分支的真实注意力分布：把同一窗口 4 个 token 的注意力概率加起来，作为这个窗口应得的分数。学生是索引分支对合成后的 key 的打分。用 KL 散度让两者对齐。</p></div>
@@ -375,8 +375,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 6 -->
 <section id="s6">
-  <span class="num">6 · 换来了什么</span>
-  <h2>压完之后</h2>
+  <span class="num">3.6 · 换来了什么</span>
+  <h2>压缩之后的效果</h2>
   <ul class="plain">
     <li><b>扫描塞得进 MoE 了。</b>要扫的 key 数量是原来的四分之一，每个 key 的字节数也更少。在第一讲那组实测里（每个 rank 64 个请求、平均历史 114K token），选块每步总共约 5.6 ms，占单步的 7% 左右，而且被 MoE 的空档吸收了。1M 历史下压缩后选块占多少，论文没有给。</li>
     <li><b>索引可以全量常驻显存。</b>1M token 的历史从 4.78 GiB 降到约 1.2 GiB。选块这一步因此永远不用读盘。</li>
@@ -386,8 +386,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 </section>
 
 <section id="s7">
-  <span class="num">7 · 接下来</span>
-  <h2>已经记下、后面要讲的</h2>
+  <span class="num">3.7 · 接下来</span>
+  <h2>相关话题在哪一讲</h2>
   <div class="two">
     <div class="mini"><h4>写回 SSD 是怎么实现的</h4><p>不经过 CPU 的写入链路：数据怎么从显存到暂存槽再到盘上，顺序怎么保证，怎么确认真的落盘了。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>
     <div class="mini"><h4>什么时候写，会不会和读抢带宽</h4><p>是一产生就写，还是攒满再写；写和关键路径上的读怎么隔离。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>

@@ -6,8 +6,9 @@
 }
 ---
 {#- One page of a post. The page's own document is written out unchanged; the
-    site adds three pieces around its body, each inside a shadow root so that
-    neither side's styles reach the other: the header, a sidebar listing the
+    site adds four pieces around its body, each inside a shadow root so that
+    neither side's styles reach the other: the header, the room under it where
+    the large logo stands until the page is scrolled, a sidebar listing the
     pages of the post (frame.js adds the sections of the current page), and the
     footer. See lib/posts.js and lib/frame.js. -#}
 {%- from "chrome.njk" import siteHeader, siteFooter with context %}
@@ -24,22 +25,24 @@
 <link rel="stylesheet" href="{{ css }}/frame-global.css?v={{ build.v }}">
 <link rel="preload" as="style" href="{{ css }}/frame.css?v={{ build.v }}">
 {#- Before the first paint: the sidebar as the reader left it (wide screens only),
-    a fade-in unless the browser cross-fades from the previous page itself, and,
-    per frame, the reader's page style. The logo starts with the long name and
-    shortens after arrival, except when coming from another page of a post. -#}
-<script>(function(){var d=document.documentElement,L=localStorage;try{var s=L.getItem("dive-side");if(innerWidth>=1024&&(s==="on"||s==="off"))d.classList.add("fr-side-"+s)}catch(e){}d.classList.add("fr-in");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.remove("fr-in")});var inPost=false;try{var u=new URL(document.referrer),b="{{ sec.base }}/";inPost=u.origin===location.origin&&u.pathname.indexOf(b)===0&&u.pathname!==b&&u.pathname!==b+"index.html"}catch(e){}window.__fr=function(h){try{var r=h.shadowRoot,t;if(!r&&(t=h.querySelector("template"))){r=h.attachShadow({mode:"open"});r.appendChild(t.content);t.remove()}var w=r.querySelector(".fr"),s=L.getItem("style"),m=h.dataset.mode==="light"?"light":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(s==="masthead"||s==="terminal"||s==="block"){w.dataset.style=s;w.dataset.theme=s+"-"+m}else if(h.dataset.mode==="light")w.dataset.theme="light";if(h.dataset.part==="header"&&(inPost||innerWidth<420))w.classList.add("docked")}catch(e){}}})()</script>
+    a fade-in unless the browser cross-fades from the previous page itself, per
+    frame the reader's page style, and the position of the page's text column
+    (taken from its first h1 as soon as that is parsed), which the logo lines up
+    with. The logo's opening animation is skipped when coming from within the site. -#}
+<script>(function(){var d=document.documentElement,L=localStorage,bar,seen=false;try{var s=L.getItem("dive-side");if(innerWidth>=1024&&(s==="on"||s==="off"))d.classList.add("fr-side-"+s)}catch(e){}d.classList.add("fr-in");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.remove("fr-in")});try{seen=new URL(document.referrer).origin===location.origin}catch(e){}window.__fr=function(h){try{var r=h.shadowRoot,t;if(!r&&(t=h.querySelector("template"))){r=h.attachShadow({mode:"open"});r.appendChild(t.content);t.remove()}var w=r.querySelector(".fr"),p=h.dataset.part,s=L.getItem("style"),m=h.dataset.mode==="light"?"light":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(s==="masthead"||s==="terminal"||s==="block"){w.dataset.style=s;w.dataset.theme=s+"-"+m}else if(h.dataset.mode==="light")w.dataset.theme="light";if(p==="header"||p==="room"){w.classList.add("js");if(seen)w.classList.add("arrived")}if(p==="header")bar=w}catch(e){}};window.__frAlign=function(){try{var t=document.querySelector("h1");if(!t||!bar||!t.getClientRects().length)return false;var a=t.getBoundingClientRect(),p=t.parentElement,b=p.getBoundingClientRect(),c=getComputedStyle(p),f=bar.getRootNode().host.getBoundingClientRect();bar.style.setProperty("--fr-l",a.left-f.left+"px");bar.style.setProperty("--fr-r",f.right-b.right+parseFloat(c.paddingRight)+parseFloat(c.borderRightWidth)+"px");return true}catch(e){return false}};var mo=new MutationObserver(function(){if(__frAlign())mo.disconnect()});mo.observe(d,{childList:true,subtree:true});addEventListener("DOMContentLoaded",function(){mo.disconnect();__frAlign()})})()</script>
 {{ entry.headAfter | safe }}
-<ai-frame data-part="header" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-transparent font-sans text-base-content antialiased" style="display:none">{{ siteHeader(sec, { nav: "post", frame: true }) }}</div></template></ai-frame>{{ go | safe }}
+<ai-frame data-part="header" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-transparent font-sans text-base-content antialiased" style="display:none">{{ siteHeader(sec, { nav: "post", frame: true, wordmark: true }) }}</div></template></ai-frame>{{ go | safe }}
+<ai-frame data-part="room" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-base-200/75 font-sans text-base-content antialiased" style="display:none"><div class="fr-room"></div></div></template></ai-frame>{{ go | safe }}
 <ai-frame data-part="side" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr h-full bg-base-200 font-sans text-base-content antialiased" style="display:none">
 <aside class="flex h-full flex-col border-r border-base-300" aria-label="本文目录">
   <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-5 pb-4">
     <p class="px-3 pb-3 font-display text-base leading-snug text-pretty">{{ entry.post.title }}</p>
-    <ul class="menu menu-sm w-full gap-0.5 p-0">
+    <ul class="menu w-full gap-0.5 p-0">
       {%- for pg in entry.post.pages %}
       <li>
-        <a class="items-baseline gap-2.5 py-1.5 leading-snug{% if pg.file == entry.page.file %} menu-active font-semibold{% endif %}" href="{{ pg.url }}"{% if pg.file == entry.page.file %} aria-current="page"{% endif %}><span class="font-mono text-[0.6875rem] opacity-60">{{ "0" if pg.n < 10 }}{{ pg.n }}</span><span>{{ pg.title }}</span></a>
+        <a class="items-baseline gap-2.5 px-2.5 py-1.5 leading-snug{% if pg.file == entry.page.file %} menu-active font-semibold{% endif %}" href="{{ pg.url }}"{% if pg.file == entry.page.file %} aria-current="page"{% endif %}><span class="font-mono text-xs tabular-nums opacity-60">{{ pg.n }}</span><span>{{ pg.title }}</span></a>
         {%- if pg.file == entry.page.file %}
-        <ul class="my-1" data-toc hidden></ul>
+        <ul class="my-1" data-toc data-n="{{ pg.n }}" hidden></ul>
         {%- endif %}
       </li>
       {%- endfor %}

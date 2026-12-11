@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MFlashKV 第二讲：显存里留什么，丢什么</title>
+<title>MFlashKV 第二讲 · 显存缓存：留什么，丢什么</title>
 <style>
 :root {
   color-scheme: light;
@@ -193,8 +193,8 @@ footer a { color: var(--ink-2); }
 <div class="wrap">
 
 <header class="hero">
-  <div class="kicker">论文导读 · 第二讲</div>
-  <h1>显存里留什么，丢什么</h1>
+  <div class="kicker">MFlashKV 论文导读 · 第二讲</div>
+  <h1>显存缓存：留什么，丢什么</h1>
   <p class="lead">第一讲说的是“怎么把读盘藏起来”。这一讲说的是“怎么让要读的东西尽量少”：显存里哪些东西常驻，哪些可以被挤出去，池子怎么分、多大才够。</p>
   <div class="answers">
     <div class="ans"><div class="q">有几级缓存？</div><div class="a">存储只有<b>两级</b>：显存和 SSD，主机内存不作为缓存层。显存里的缓存池只有<b>一个</b>，每个 GPU 一个，所有层、所有请求共用。</div></div>
@@ -207,8 +207,8 @@ footer a { color: var(--ink-2); }
 <main>
 <!-- 1 -->
 <section id="s1">
-  <span class="num">1 · 地图</span>
-  <h2>一块 decode GPU 的显存里有什么</h2>
+  <span class="num">2.1 · 地图</span>
+  <h2>decode GPU 的显存布局</h2>
   <p>点下面任何一块，看它装的是什么、多大、什么时候离开显存。</p>
   <div class="card">
     <h4>decode GPU 显存分区</h4>
@@ -250,8 +250,8 @@ footer a { color: var(--ink-2); }
 
 <!-- 2 -->
 <section id="s2">
-  <span class="num">2 · 为什么够用</span>
-  <h2>每一步真正要碰的块很少，而且变得慢</h2>
+  <span class="num">2.2 · 为什么够用</span>
+  <h2>每步用到的块少，变化也慢</h2>
   <p>论文回放了 1,533 条生产环境的 decode trace（历史长度 64K 到 512K 以上），统计每个请求、每一层、每一步选了哪些块：</p>
   <div class="tiles">
     <div class="tile"><div class="v">1,024 次</div><div class="l">每层每步的选择次数：8 个 query token，每个选 128 个块</div></div>
@@ -263,8 +263,8 @@ footer a { color: var(--ink-2); }
 
 <!-- 3 -->
 <section id="s3">
-  <span class="num">3 · 池子怎么分</span>
-  <h2>同样多的槽，要不要划成分区各管各的</h2>
+  <span class="num">2.3 · 池子怎么分</span>
+  <h2>缓存池：全局共用还是分区</h2>
   <p>缓存总容量定下来以后，还有一个选择：这些槽是<b>划成分区、各管各的</b>，还是<b>放在一起、谁需要谁用</b>。分区的意思是，某个请求某一层的块只能放进自己的分区；自己的满了就只能驱逐自己的，哪怕隔壁分区空着。</p>
   <p>可以沿两个方向划：按请求划、按层划。组合起来是四种分法。</p>
 
@@ -316,8 +316,8 @@ footer a { color: var(--ink-2); }
 
 <!-- 4 -->
 <section id="s4">
-  <span class="num">4 · 驱逐规则</span>
-  <h2>精确 LRU，外加三条保护</h2>
+  <span class="num">2.4 · 驱逐规则</span>
+  <h2>驱逐规则：LRU 加三条保护</h2>
   <p>“规划”指每一层在选完块之后、读盘之前做的事：对照缓存看选中的块哪些已经在、哪些缺，给缺的块留好槽，再把缺块清单交给读盘。驱逐就发生在“留槽”这一步。</p>
   <ul class="plain">
     <li><b>规则：</b>每规划一层，命中的块和新读入的块都排到“最近使用”一端；缺的块从“最久未用”一端拿槽，原来的内容被驱逐。</li>
@@ -329,8 +329,8 @@ footer a { color: var(--ink-2); }
 
 <!-- 5 -->
 <section id="s5">
-  <span class="num">5 · 多大</span>
-  <h2>索引、常驻 KV 和缓存池各占多少</h2>
+  <span class="num">2.5 · 多大</span>
+  <h2>各部分占多少显存</h2>
   <h3>每个 token 的账</h3>
   <div class="card">
     <table>
@@ -389,8 +389,8 @@ footer a { color: var(--ink-2); }
 
 <!-- 6 -->
 <section id="s6">
-  <span class="num">6 · 冷启动</span>
-  <h2>新请求进来时缓存是空的，用 prefill 的选择来预热</h2>
+  <span class="num">2.6 · 冷启动</span>
+  <h2>冷启动：用 prefill 的选择预热</h2>
   <p>请求从 prefill 转到 decode 时，decode 这边一个它的块都没有。第一步每个选中的历史块都要读盘，读量是稳定状态的 12 倍左右。很多轮对话很短，还没热起来就结束了：不预热时单请求整轮的平均命中率只有 81.6%，稳定状态是 91.5%。这两个数是每个请求单独重放、各用各的分区统计的，和第 3 节的数字口径不同。</p>
   <p>预热就是在第一步之前，先往缓存里放一批块。放什么最有效？</p>
   <div class="card">
@@ -407,8 +407,8 @@ footer a { color: var(--ink-2); }
 </section>
 
 <section id="s7">
-  <span class="num">7 · 接下来</span>
-  <h2>已经记下、后面要讲的</h2>
+  <span class="num">2.7 · 接下来</span>
+  <h2>相关话题在哪一讲</h2>
   <div class="two">
     <div class="mini"><h4>写回 SSD 是怎么实现的</h4><p>不经过 CPU 的写入链路：数据怎么从显存到暂存槽再到盘上，顺序怎么保证，怎么确认真的落盘了。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>
     <div class="mini"><h4>什么时候写，会不会和读抢带宽</h4><p>是一产生就写，还是攒满再写；写和关键路径上的读怎么隔离。<a href="mflashkv-04-io.html" style="color:inherit">已在第四讲 →</a></p></div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MFlashKV 第五讲：一轮对话的完整生命周期</title>
+<title>MFlashKV 第五讲 · 一轮对话的完整生命周期</title>
 <style>
 :root {
   color-scheme: light;
@@ -99,7 +99,7 @@ footer p { max-width: none; margin: 0 0 6px; }
 <div class="wrap">
 
 <header class="hero">
-  <div class="kicker">论文导读 · 第五讲</div>
+  <div class="kicker">MFlashKV 论文导读 · 第五讲</div>
   <h1>一轮对话的完整生命周期</h1>
   <p class="lead">前四讲各讲了一个部件。这一讲跟着一轮对话从头走到尾，看 KV 在 SSD、prefill 的显存、decode 的显存三个地方之间怎么流动，把前面的部件串起来。</p>
   <div class="answers">
@@ -113,8 +113,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 <main>
 <!-- 1 -->
 <section id="s1">
-  <span class="num">1 · 背景</span>
-  <h2>谁在处理，一轮有多大</h2>
+  <span class="num">5.1 · 背景</span>
+  <h2>部署方式和一轮对话的规模</h2>
   <p>论文评测用的部署是 prefill 和 decode 分开：3 个 prefill 实例，1 个 decode 实例（16 个并行的 rank），KV 历史放在 4 个节点上的 32 块 SSD 里。负载是真实的编码 agent 对话：agent 每调用一次工具、拿回结果，就是新的一轮。</p>
   <div class="tiles">
     <div class="tile"><div class="v">约 11.4 万 token</div><div class="l">一轮开始时已有的历史。这是之前各轮攒下来的，KV 都在 SSD 上</div></div>
@@ -127,8 +127,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 2 -->
 <section id="s2">
-  <span class="num">2 · 走一遍</span>
-  <h2>六个时刻，数据各在哪</h2>
+  <span class="num">5.2 · 走一遍</span>
+  <h2>六个阶段：数据在哪里</h2>
   <p>点下面的阶段，看这个 session 的数据此刻放在哪里、正在往哪里搬。</p>
   <div class="stages" id="stages" role="group" aria-label="阶段"></div>
   <div class="card">
@@ -146,8 +146,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 3 -->
 <section id="s3">
-  <span class="num">3 · 分工</span>
-  <h2>prefill 和 decode 为什么用法不同</h2>
+  <span class="num">5.3 · 分工</span>
+  <h2>prefill 和 decode 的差别</h2>
   <p>论文给的理由是：prefill 的瓶颈在计算，能同时处理的请求很少，所以每个请求的完整 KV 放得进显存；decode 要把很多请求拼在一个 GPU 上，每一步选的块还都在变，所以不可能把完整历史都搬进来。</p>
   <div class="card">
     <table>
@@ -168,8 +168,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 4 -->
 <section id="s4">
-  <span class="num">4 · 跨轮</span>
-  <h2>暂停和恢复：为什么状态只放在 SSD 上</h2>
+  <span class="num">5.4 · 跨轮</span>
+  <h2>暂停与恢复：状态只放 SSD</h2>
   <p>agent 对话的特点是轮与轮之间有等待：等工具执行，等用户回复。论文算过，一个两节点的服务单元上同时挂着 1,700–4,000 个这样的 session，需要 9.4–21.9 TB。它们大部分时间在等，却都得把 KV 留着。三种放法的后果不同：</p>
   <div class="three">
     <div class="mini"><h4>留在显存</h4><p>放不下的 session 被挤出去，下一轮回来时整段历史要重新算。论文里并发到 1,152 个 session 时，这种方案的吞吐从 38.8K 塌到 2.1K token/s。</p></div>
@@ -188,8 +188,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 5 -->
 <section id="s5">
-  <span class="num">5 · 量级</span>
-  <h2>这一轮下来，读了多少、写了多少</h2>
+  <span class="num">5.5 · 量级</span>
+  <h2>一轮的读写数据量</h2>
   <div class="card">
     <h4>典型一轮的数据搬运量</h4>
     <p class="sub">除最后一行外都是我的换算，不是论文的实测</p>
@@ -213,8 +213,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 6 -->
 <section id="s6">
-  <span class="num">6 · 没说清的</span>
-  <h2>论文在生命周期上留下的空白</h2>
+  <span class="num">5.6 · 没说清的</span>
+  <h2>论文没有说清的地方</h2>
   <ul class="plain">
     <li><b>decode 的索引和前两层 KV 从哪来。</b>论文写了 prefill 从 SSD 载入索引，也写了 decode 显存里常驻索引和第 0–1 层的 KV，但没说 decode 这两样是从 SSD 读的，还是 prefill 直接传过去的。</li>
     <li><b>没写满的尾块在暂停时怎么办。</b>decode 期间尾块留在显存不写。session 暂停时显存要回收，这个不满 16 个 token 的块怎么落盘，论文没提。</li>

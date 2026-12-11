@@ -5,12 +5,12 @@ sources:
   - label: "Xu et al.，《MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving》，MiniMax，2026"
 pages:
   - file: mflashkv-explainer.html
-    title: "第一讲：提前两层选块"
+    title: "核心思想：提前两层选块"
   - file: mflashkv-02-cache.html
-    title: "第二讲：显存里留什么，丢什么"
+    title: "显存缓存：留什么，丢什么"
   - file: mflashkv-03-index.html
-    title: "第三讲：索引压缩"
+    title: "索引压缩：合并、量化和训练"
   - file: mflashkv-04-io.html
-    title: "第四讲：GPU 怎么直接读写 SSD"
+    title: "GPU 直接读写 SSD"
   - file: mflashkv-05-lifecycle.html
-    title: "第五讲：一轮对话的完整生命周期"
+    title: "一轮对话的完整生命周期"

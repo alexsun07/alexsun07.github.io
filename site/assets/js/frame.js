@@ -1,6 +1,7 @@
 // The header, sidebar and footer around standalone post pages (site/dive-post.njk).
 // Each lives in its own shadow root inside an <ai-frame>; this script connects them:
-// the style menu, the sidebar and its table of contents, and the logo.
+// the style menu, the logo, the alignment with the page, and the sidebar with its
+// table of contents.
 (() => {
   const STYLES = ["paper", "masthead", "terminal", "block"]; // "paper" is the default look
   const root = document.documentElement;
@@ -65,18 +66,37 @@
   dark.addEventListener("change", apply);
   apply();
 
-  // ---- Logo: it arrives with the long name and shortens; pointing at it opens it again.
+  // ---- Logo: large and with the long name while the page is at the top; once
+  // the page has moved it shortens (class "docked", as on the site's own pages;
+  // the CSS does the rest). The slack between the thresholds prevents flicker.
   const header = part("header");
   if (header) {
     const frame = header.shadowRoot.querySelector(".fr");
-    const brand = header.shadowRoot.querySelector("[data-brand]");
-    const roomy = () => window.innerWidth >= 420;
-    if (!frame.classList.contains("docked")) setTimeout(() => frame.classList.add("docked"), 900);
-    if (brand) {
-      brand.addEventListener("pointerenter", (ev) => ev.pointerType === "mouse" && roomy() && frame.classList.remove("docked"));
-      brand.addEventListener("pointerleave", () => frame.classList.add("docked"));
-    }
+    const dock = () => {
+      const y = window.scrollY;
+      if (y > 28) frame.classList.add("docked");
+      else if (y < 10) frame.classList.remove("docked");
+    };
+    window.addEventListener("scroll", dock, { passive: true });
+    dock();
   }
+
+  // ---- The header's content and the large logo line up with the page's text
+  // column. The inline script in the page measures it (window.__frAlign); it has
+  // to be measured again whenever the column may have moved.
+  const align = () => window.__frAlign && window.__frAlign();
+  const follow = (ms) => {
+    const end = performance.now() + ms;
+    const step = () => {
+      align();
+      if (performance.now() < end) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  window.addEventListener("resize", align);
+  window.addEventListener("load", align);
+  if (window.ResizeObserver) new ResizeObserver(align).observe(document.body);
+  align();
 
   // ---- Sidebar: docked beside the page on wide screens, a drawer over it on narrow ones.
   const side = part("side");
@@ -91,18 +111,21 @@
       toggle.setAttribute("aria-expanded", open);
       toggle.classList.toggle("btn-active", open);
       side.inert = !open;
+      // As a drawer it would lie under the large logo: hide that meanwhile.
+      header.shadowRoot.querySelector(".fr").classList.toggle("fr-covered", open && !docks.matches);
     };
     const set = (open, remember = true) => {
       root.classList.toggle("fr-side-on", open);
       root.classList.toggle("fr-side-off", !open);
       if (remember && docks.matches) write("dive-side", open ? "on" : "off");
       sync();
+      follow(450); // the page slides over while the sidebar opens or closes
     };
     toggle.addEventListener("click", () => set(!isOpen()));
     scrim.addEventListener("click", () => set(false, false));
     document.addEventListener("keydown", (ev) => ev.key === "Escape" && !docks.matches && isOpen() && set(false, false));
     // Leaving the wide layout with the drawer open would cover the page: close it.
-    docks.addEventListener("change", () => !docks.matches && set(false, false));
+    docks.addEventListener("change", () => (docks.matches ? sync() : set(false, false)));
     wide.addEventListener("change", sync);
     toggle.hidden = false;
     sync();
@@ -110,14 +133,17 @@
     // Table of contents of this page: its second-level headings, listed under
     // the current page, following the reader down the page.
     const list = side.shadowRoot.querySelector("[data-toc]");
+    const no = list && list.dataset.n ? `${list.dataset.n}.` : "";
     const heads = [...document.querySelectorAll("h2")].filter((h) => h.textContent.trim() && h.getClientRects().length);
     if (list && heads.length > 1) {
       const OFFSET = 76; // clear of the sticky header
       const targets = heads.map((h) => h.closest("section[id]") || h);
       const links = heads.map((h, n) => {
         const target = targets[n];
-        const a = Object.assign(document.createElement("a"), { textContent: h.textContent.trim().replace(/\s+/g, " "), href: target.id ? `#${target.id}` : "#" });
-        a.className = "py-1 leading-snug text-base-content/65";
+        const a = Object.assign(document.createElement("a"), { href: target.id ? `#${target.id}` : "#" });
+        a.className = "items-baseline gap-2 px-2.5 py-1 text-[0.8125rem] leading-snug text-base-content/65";
+        a.appendChild(Object.assign(document.createElement("span"), { className: "font-mono text-[0.6875rem] tabular-nums opacity-70", textContent: `${no}${n + 1}` }));
+        a.appendChild(Object.assign(document.createElement("span"), { textContent: h.textContent.trim().replace(/\s+/g, " ") }));
         a.addEventListener("click", (ev) => {
           ev.preventDefault();
           window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - OFFSET, behavior: "smooth" });

@@ -667,12 +667,19 @@
 
    Without JavaScript the header shows the short logo and the title is
    ordinary text.
+
+   Three knobs for pages that want it smaller or elsewhere (the frame around
+   post pages, lib/frame.js): --wm-s scales it, never below --wm-min times the
+   header logo; --wm-left is where it stands; --wm-dx is how far the brand slot
+   is to the right of that.
    -------------------------------------------------------------------------- */
 
 :root {
   --wm-k: var(--k0);
-  --wm-h: calc(var(--logo-h) * var(--wm-k));
-  --wm-docked: translate(0, calc(-1.75rem - var(--logo-h) / 2 - var(--wm-top))) scale(calc(1 / var(--wm-k)));
+  --wm-kk: max(var(--wm-min, 1), calc(var(--wm-k) * var(--wm-s, 1)));
+  --wm-h: calc(var(--logo-h) * var(--wm-kk));
+  --wm-docked: translate(var(--wm-dx, 0px), calc(-1.75rem - var(--logo-h) / 2 - var(--wm-top)))
+    scale(calc(1 / var(--wm-kk)));
 }
 @media (width >= 22.5rem) {
   :root {
@@ -717,10 +724,10 @@ html.js .wm-slot {
 html.js .wm {
   position: absolute;
   top: calc(100% + var(--wm-top));
-  left: 1rem;
+  left: var(--wm-left, 1rem);
   display: block;
   height: var(--wm-h);
-  max-width: calc(100% - 2rem);
+  max-width: calc(100% - var(--wm-left, 1rem) - 1rem);
   transform-origin: 0 0;
   pointer-events: none;
 }

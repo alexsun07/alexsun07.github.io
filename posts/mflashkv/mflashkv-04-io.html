@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MFlashKV 第四讲：GPU 怎么直接读写 SSD</title>
+<title>MFlashKV 第四讲 · GPU 直接读写 SSD</title>
 <style>
 :root {
   color-scheme: light;
@@ -137,8 +137,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 <div class="wrap">
 
 <header class="hero">
-  <div class="kicker">论文导读 · 第四讲</div>
-  <h1>GPU 怎么直接读写 SSD</h1>
+  <div class="kicker">MFlashKV 论文导读 · 第四讲</div>
+  <h1>GPU 直接读写 SSD</h1>
   <p class="lead">前面一直说“GPU 自己发读请求，两端 CPU 都不参与”。这一讲把这条链路拆开：数据怎么从显存到 SSD，又怎么从 SSD 回到显存；为什么能绕开 CPU，绕开是为了什么；写入什么时候发生，会不会和读抢。内容来自论文第 7 节和开源仓库的代码。</p>
   <div class="answers">
     <div class="ans"><div class="q">靠什么机制？</div><div class="a">两样东西拼起来：<b>NVMe 的队列本来就是几块内存加两个寄存器</b>；<b>单边 RDMA 能让网卡直接读写对端的内存</b>。把队列和寄存器交给网卡，GPU 就能隔着网络当 SSD 的驱动。</div></div>
@@ -151,8 +151,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 <main>
 <!-- 1 -->
 <section id="s1">
-  <span class="num">1 · 两块积木</span>
-  <h2>为什么“隔着网络当驱动”是可行的</h2>
+  <span class="num">4.1 · 两块积木</span>
+  <h2>原理：NVMe 队列加单边 RDMA</h2>
   <h3>NVMe：驱动 SSD，就是读写几块内存、写两个寄存器</h3>
   <p>NVMe 协议里，主机和 SSD 之间靠一对队列通信，队列就是主机内存里的两个环形数组：</p>
   <ul class="plain">
@@ -170,8 +170,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 2 -->
 <section id="s2">
-  <span class="num">2 · 结构</span>
-  <h2>谁在哪，各管什么</h2>
+  <span class="num">4.2 · 结构</span>
+  <h2>链路上的组件和分工</h2>
   <div class="card">
     <h4>一条 link：一个 GPU 到一块 SSD 的一对队列</h4>
     <p class="sub">蓝色边的是 GPU 通过 RDMA 读写的区域，绿色边的是 SSD</p>
@@ -233,8 +233,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 3 -->
 <section id="s3">
-  <span class="num">3 · 流程</span>
-  <h2>一批读写，一步一步</h2>
+  <span class="num">4.3 · 流程</span>
+  <h2>一批读写的完整流程</h2>
   <p>读和写都分成两个 GPU kernel：<b>issue</b> 把请求发出去就返回，<b>finish</b> 之后再来收结果。中间那段是 SSD 自己在干活。</p>
   <div class="ctl">
     <div class="seg" id="op-tabs" role="group" aria-label="读还是写">
@@ -257,8 +257,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 4 -->
 <section id="s4">
-  <span class="num">4 · 关键细节</span>
-  <h2>四个容易出问题的地方，各自怎么处理</h2>
+  <span class="num">4.4 · 关键细节</span>
+  <h2>命令顺序、完成确认、落盘、分批</h2>
 
   <h3>顺序：门铃不能比命令先到</h3>
   <p>issue 发出去的几次写，目的地不一样：数据进暂存槽，命令进 SQ，门铃进 SSD 的寄存器。如果门铃先生效，SSD 会去读一条还没写好的命令。</p>
@@ -288,8 +288,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 5 -->
 <section id="s5">
-  <span class="num">5 · 为什么</span>
-  <h2>绕开 CPU，不只是为了低延迟</h2>
+  <span class="num">4.5 · 为什么</span>
+  <h2>为什么要绕开 CPU</h2>
   <div class="three">
     <div class="mini"><h4>一、CPU 的吞吐不够</h4><p>稀疏注意力要的是大量 4 KiB 的随机读。CPU 发这种请求，每个都要付一次软件开销，很快就把核吃满。</p></div>
     <div class="mini"><h4>二、少一道软件中转</h4><p>让存储节点的 CPU 代办，每个读都要它先收下请求、从 SSD 读出、再发起一次传输把数据送给 GPU。数据同样要在存储节点的内存里停一下，省掉的不是这一站，而是 CPU 的这几次处理和等待。</p></div>
@@ -323,8 +323,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 6 -->
 <section id="s6">
-  <span class="num">6 · 写入</span>
-  <h2>什么时候写，会不会和读抢</h2>
+  <span class="num">4.6 · 写入</span>
+  <h2>写入时机和读写隔离</h2>
   <h3>什么时候写</h3>
   <ul class="plain">
     <li><b>decode：块写满之后。</b>一层算完，这一层里刚凑满 16 个 token 的块被异步写到 SSD。没凑满的尾块留在显存里，不写。所以不是每生成一个 token 就写一次，而是每 16 个 token 每层写一个块。</li>
@@ -348,8 +348,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- 7 -->
 <section id="s7">
-  <span class="num">7 · 代码对照</span>
-  <h2>这些东西在仓库里的位置</h2>
+  <span class="num">4.7 · 代码对照</span>
+  <h2>对应的代码位置</h2>
   <div class="card">
     <table>
       <thead><tr><th>内容</th><th>文件</th></tr></thead>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MFlashKV 核心思想讲解</title>
+<title>MFlashKV 第一讲 · 核心思想：提前两层选块</title>
 <style>
 :root {
   color-scheme: light;
@@ -224,8 +224,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <div class="wrap">
 <header class="hero">
-  <div class="kicker">论文导读 · 第一讲：只讲核心</div>
-  <h1>MFlashKV：把 KV Cache 搬到 SSD 上，速度还和放在显存里差不多</h1>
+  <div class="kicker">MFlashKV 论文导读 · 第一讲</div>
+  <h1>核心思想：提前两层选块</h1>
   <p class="lead">多轮 agent 对话攒下的 KV 历史，显存和内存都装不下。SSD 又大又便宜，但读一次要几十微秒。MFlashKV 的办法不是把 SSD 变快，而是<b>改模型</b>：让每一层提前两层就说出“我待会儿要读哪些块”，读盘就能躲在正常计算的后面完成。</p>
   <div class="tiles">
     <div class="tile"><div class="v">95.1–97.5%</div><div class="l">batch 相同时，相对“KV 全放显存”的吞吐</div></div>
@@ -240,8 +240,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 <main>
 <!-- ============ 1 ============ -->
 <section id="s1">
-  <span class="num">1 · 问题</span>
-  <h2>稀疏注意力省了计算，没省存储</h2>
+  <span class="num">1.1 · 问题</span>
+  <h2>稀疏注意力省计算，不省存储</h2>
   <div class="analogy">
     <span class="tag">打个比方</span>
     把模型想成一位在图书馆里写作的人。上下文里每 16 个 token 订成一本小册子，也就是一个 <b>KV block</b>。100 万 token 的上下文就是 65,536 本册子。
@@ -265,8 +265,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- ============ 2 ============ -->
 <section id="s2">
-  <span class="num">2 · 难点</span>
-  <h2>书库远，而且书单出得太晚</h2>
+  <span class="num">1.2 · 难点</span>
+  <h2>SSD 读得慢，选块又定得晚</h2>
   <h3>远：一趟一趟跑，一层的时间就没了</h3>
   <p>attention 必须等这一层选中的块<b>全部</b>到齐才能开始。下图是论文实测的远端 4 KiB 读延迟（中位数），最下面一条是一层 decode 的计算时间，用来当尺子。</p>
   <div class="card">
@@ -290,8 +290,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- ============ 3 ============ -->
 <section id="s3">
-  <span class="num">3 · 核心想法</span>
-  <h2>不猜。让模型提前两层把书单定下来</h2>
+  <span class="num">1.3 · 核心想法</span>
+  <h2>提前两层选块，给读盘留时间</h2>
   <div class="callout">把“什么时候决定读哪些块”从一个系统问题，变成<b>模型结构的一部分</b>。</div>
   <ul class="plain">
     <li>第 ℓ 层的选块器（indexer）不再看本层的输入，改看<b>第 ℓ−2 层 attention 之后、MoE 之前</b>的状态，并且模型经过继续训练来适应这个改动。</li>
@@ -397,8 +397,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- ============ 4 ============ -->
 <section id="s4">
-  <span class="num">4 · 两个配套</span>
-  <h2>有了窗口，还得让每次读盘足够便宜</h2>
+  <span class="num">1.4 · 两个配套</span>
+  <h2>块对齐 4 KiB，GPU 直接读盘</h2>
   <p>读盘窗口固定只有一层那么长，不随上下文变长。要在里面读完，论文在“读的单位”和“谁来发起读”上各做了一件事。</p>
 
   <h3>配套一：一本册子正好是一页纸</h3>
@@ -506,8 +506,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- ============ 5 ============ -->
 <section id="s5">
-  <span class="num">5 · 效果</span>
-  <h2>容量换成了吞吐，质量没掉</h2>
+  <span class="num">1.5 · 效果</span>
+  <h2>评测：吞吐、延迟和模型质量</h2>
   <p>测试对象是 3T 参数级的 MiniMax-M4（68 层），KV 历史放在 4 个节点上的 32 块 NVMe SSD 里，回放 429 个真实的编码 agent session。不断加并发 session 数，直到 KV 依次撑爆显存和内存。</p>
   <div class="ctl">
     <span class="ctl-l">要求每 token 延迟的中位数</span>
@@ -548,8 +548,8 @@ footer p { max-width: none; margin: 0 0 6px; }
 
 <!-- ============ 6 ============ -->
 <section id="s6">
-  <span class="num">6 · 后面几讲</span>
-  <h2>这一讲略过的内容在哪</h2>
+  <span class="num">1.6 · 后面几讲</span>
+  <h2>后面四讲各讲什么</h2>
   <div class="todo">
     <div class="mini"><h4>缓存</h4><p>显存里留什么、丢什么，为什么是全局一个池，怎么预热。<a href="mflashkv-02-cache.html" style="color:inherit">第二讲 →</a></p></div>
     <div class="mini"><h4>索引压缩和训练</h4><p>选块器怎么打分，索引怎么压到这么小，模型怎么继续训练来适应。<a href="mflashkv-03-index.html" style="color:inherit">第三讲 →</a></p></div>
