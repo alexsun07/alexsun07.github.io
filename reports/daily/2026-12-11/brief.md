@@ -23,9 +23,9 @@ GLM-5.3 的注意力把 KV 压成所有 head 共用的一份，TP 切不开，�
 
 [原文](https://anyscale.com/blog/migrating-claude-code-traffic) · [详细 · Claude](detail-claude.md#a1) · [详细 · Codex](detail-codex.md#a6)
 
-### AMD 在 vLLM 里让投机解码的一组待验证位置共读一次 4-bit KV，低并发时不再比 FP8 KV 慢 {#a3}
+### AMD 让 4-bit KV cache 能和投机解码叠加使用，收益来自显存而不是计算 {#a3}
 
-原先每个待验证位置各起一个 kernel，重复扫同一份缓存，低并发时比 FP8 KV 慢近两成。合并读取后低并发打平；高并发时 4-bit KV 能多放约六成 token，吞吐更高，但单请求的 token 间隔变长。
+此前两者叠加在低并发时比 FP8 KV 慢近两成，现在持平；高并发时同样显存能多放约六成 token，吞吐更高。精度在两项问答测试上与 FP8 KV 无明显差别，代价是高并发时单请求的 token 间隔长约两成。
 
 [原文](https://rocm.blogs.amd.com/software-tools-optimization/spec-decode-ultraquant/README.html) · [详细 · Claude](detail-claude.md#a3) · [详细 · Codex](detail-codex.md#a3)
 
