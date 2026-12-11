@@ -43,6 +43,10 @@
         frame.dataset.theme = `${style}-${mode}`;
       }
     }
+    // The sidebar takes the page's background colour, which may differ in the dark.
+    const page = getComputedStyle(document.body).backgroundColor;
+    const sideFrame = part("side") && part("side").shadowRoot.querySelector(".fr");
+    if (sideFrame && page && page !== "transparent" && page !== "rgba(0, 0, 0, 0)") sideFrame.style.setProperty("--fr-page", page);
     if (icon) icon.href = new URL(style === "paper" ? "favicon.svg" : `logo/${style}-icon.svg`, assets).href;
     for (const p of pickers) p.querySelectorAll("[data-style-value]").forEach((b) => b.classList.toggle("menu-active", b.dataset.styleValue === style));
   };
@@ -141,7 +145,7 @@
       const links = heads.map((h, n) => {
         const target = targets[n];
         const a = Object.assign(document.createElement("a"), { href: target.id ? `#${target.id}` : "#" });
-        a.className = "items-baseline gap-2 px-2.5 py-1 text-[0.8125rem] leading-snug text-base-content/65";
+        a.className = "items-baseline gap-2 px-2.5 py-1 text-[0.8125rem] leading-snug text-base-content/55";
         a.appendChild(Object.assign(document.createElement("span"), { className: "font-mono text-[0.6875rem] tabular-nums opacity-70", textContent: `${no}${n + 1}` }));
         a.appendChild(Object.assign(document.createElement("span"), { textContent: h.textContent.trim().replace(/\s+/g, " ") }));
         a.addEventListener("click", (ev) => {
@@ -167,9 +171,9 @@
         if (link === current) return;
         for (const [a, on] of [[current, false], [link, true]]) {
           if (!a) continue;
-          a.classList.toggle("text-primary", on);
+          a.classList.toggle("text-base-content", on);
           a.classList.toggle("font-medium", on);
-          a.classList.toggle("text-base-content/65", !on);
+          a.classList.toggle("text-base-content/55", !on);
         }
         if (link) link.scrollIntoView({ block: "nearest" });
         current = link;

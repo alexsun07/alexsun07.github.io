@@ -10,7 +10,9 @@
     neither side's styles reach the other: the header, the room under it where
     the large logo stands until the page is scrolled, a sidebar listing the
     pages of the post (frame.js adds the sections of the current page), and the
-    footer. See lib/posts.js and lib/frame.js. -#}
+    footer. The sidebar is kept quiet: it has the page's own background colour
+    (--fr-page, read from <body>) and starts below the room. See lib/posts.js
+    and lib/frame.js. -#}
 {%- from "chrome.njk" import siteHeader, siteFooter with context %}
 {%- set sec = site.sections.dive %}
 {%- set css = site.base + "/assets/css" %}
@@ -29,18 +31,18 @@
     frame the reader's page style, and the position of the page's text column
     (taken from its first h1 as soon as that is parsed), which the logo lines up
     with. The logo's opening animation is skipped when coming from within the site. -#}
-<script>(function(){var d=document.documentElement,L=localStorage,bar,seen=false;try{var s=L.getItem("dive-side");if(innerWidth>=1024&&(s==="on"||s==="off"))d.classList.add("fr-side-"+s)}catch(e){}d.classList.add("fr-in");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.remove("fr-in")});try{seen=new URL(document.referrer).origin===location.origin}catch(e){}window.__fr=function(h){try{var r=h.shadowRoot,t;if(!r&&(t=h.querySelector("template"))){r=h.attachShadow({mode:"open"});r.appendChild(t.content);t.remove()}var w=r.querySelector(".fr"),p=h.dataset.part,s=L.getItem("style"),m=h.dataset.mode==="light"?"light":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(s==="masthead"||s==="terminal"||s==="block"){w.dataset.style=s;w.dataset.theme=s+"-"+m}else if(h.dataset.mode==="light")w.dataset.theme="light";if(p==="header"||p==="room"){w.classList.add("js");if(seen)w.classList.add("arrived")}if(p==="header")bar=w}catch(e){}};window.__frAlign=function(){try{var t=document.querySelector("h1");if(!t||!bar||!t.getClientRects().length)return false;var a=t.getBoundingClientRect(),p=t.parentElement,b=p.getBoundingClientRect(),c=getComputedStyle(p),f=bar.getRootNode().host.getBoundingClientRect();bar.style.setProperty("--fr-l",a.left-f.left+"px");bar.style.setProperty("--fr-r",f.right-b.right+parseFloat(c.paddingRight)+parseFloat(c.borderRightWidth)+"px");return true}catch(e){return false}};var mo=new MutationObserver(function(){if(__frAlign())mo.disconnect()});mo.observe(d,{childList:true,subtree:true});addEventListener("DOMContentLoaded",function(){mo.disconnect();__frAlign()})})()</script>
+<script>(function(){var d=document.documentElement,L=localStorage,bar,seen=false;try{var s=L.getItem("dive-side");if(innerWidth>=1024&&(s==="on"||s==="off"))d.classList.add("fr-side-"+s)}catch(e){}d.classList.add("fr-in");addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.remove("fr-in")});try{seen=new URL(document.referrer).origin===location.origin}catch(e){}window.__fr=function(h){try{var r=h.shadowRoot,t;if(!r&&(t=h.querySelector("template"))){r=h.attachShadow({mode:"open"});r.appendChild(t.content);t.remove()}var w=r.querySelector(".fr"),p=h.dataset.part,s=L.getItem("style"),m=h.dataset.mode==="light"?"light":matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(s==="masthead"||s==="terminal"||s==="block"){w.dataset.style=s;w.dataset.theme=s+"-"+m}else if(h.dataset.mode==="light")w.dataset.theme="light";if(p==="header"||p==="room"||p==="side"){w.classList.add("js");if(seen)w.classList.add("arrived")}if(p==="side"){var c=getComputedStyle(document.body).backgroundColor;if(c&&c!=="transparent"&&c!=="rgba(0, 0, 0, 0)")w.style.setProperty("--fr-page",c)}if(p==="header")bar=w}catch(e){}};window.__frAlign=function(){try{var t=document.querySelector("h1");if(!t||!bar||!t.getClientRects().length)return false;var a=t.getBoundingClientRect(),p=t.parentElement,b=p.getBoundingClientRect(),c=getComputedStyle(p),f=bar.getRootNode().host.getBoundingClientRect();bar.style.setProperty("--fr-l",a.left-f.left+"px");bar.style.setProperty("--fr-r",f.right-b.right+parseFloat(c.paddingRight)+parseFloat(c.borderRightWidth)+"px");return true}catch(e){return false}};var mo=new MutationObserver(function(){if(__frAlign())mo.disconnect()});mo.observe(d,{childList:true,subtree:true});addEventListener("DOMContentLoaded",function(){mo.disconnect();__frAlign()})})()</script>
 {{ entry.headAfter | safe }}
 <ai-frame data-part="header" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-transparent font-sans text-base-content antialiased" style="display:none">{{ siteHeader(sec, { nav: "post", frame: true, wordmark: true }) }}</div></template></ai-frame>{{ go | safe }}
 <ai-frame data-part="room" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-base-200/75 font-sans text-base-content antialiased" style="display:none"><div class="fr-room"></div></div></template></ai-frame>{{ go | safe }}
-<ai-frame data-part="side" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr h-full bg-base-200 font-sans text-base-content antialiased" style="display:none">
-<aside class="flex h-full flex-col border-r border-base-300" aria-label="本文目录">
-  <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-5 pb-4">
-    <p class="px-3 pb-3 font-display text-base leading-snug text-pretty">{{ entry.post.title }}</p>
+<ai-frame data-part="side" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr fr-side h-full font-sans text-base-content antialiased" style="display:none">
+<aside class="flex h-full flex-col" aria-label="本文目录">
+  <div class="fr-side-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-5 pb-4">
+    <p class="px-3 pb-3 font-display text-base leading-snug text-balance">{{ entry.post.title }}</p>
     <ul class="menu w-full gap-0.5 p-0">
       {%- for pg in entry.post.pages %}
       <li>
-        <a class="items-baseline gap-2.5 px-2.5 py-1.5 leading-snug{% if pg.file == entry.page.file %} menu-active font-semibold{% endif %}" href="{{ pg.url }}"{% if pg.file == entry.page.file %} aria-current="page"{% endif %}><span class="font-mono text-xs tabular-nums opacity-60">{{ pg.n }}</span><span>{{ pg.title }}</span></a>
+        <a class="items-baseline gap-2.5 px-2.5 py-1.5 leading-snug {{ "font-semibold text-base-content" if pg.file == entry.page.file else "text-base-content/60" }}" href="{{ pg.url }}"{% if pg.file == entry.page.file %} aria-current="page"{% endif %}><span class="font-mono text-xs tabular-nums opacity-60">{{ pg.n }}</span><span>{{ pg.title }}</span></a>
         {%- if pg.file == entry.page.file %}
         <ul class="my-1" data-toc data-n="{{ pg.n }}" hidden></ul>
         {%- endif %}
@@ -48,7 +50,7 @@
       {%- endfor %}
     </ul>
   </div>
-  <div class="border-t border-base-300 p-2"><a class="btn btn-ghost btn-sm w-full justify-start gap-2 font-medium" href="{{ sec.base }}/"><svg class="size-4 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>全部文章</a></div>
+  <div class="p-2"><a class="btn btn-ghost btn-sm w-full justify-start gap-2 font-normal text-base-content/60" href="{{ sec.base }}/"><svg class="size-4 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>全部文章</a></div>
 </aside></div></template></ai-frame>{{ go | safe }}
 {{ entry.body | safe }}
 <ai-frame data-part="footer" data-mode="{{ mode }}"><template shadowrootmode="open">{{ sheet | safe }}<div class="fr bg-base-200 font-sans text-base-content antialiased" style="display:none">{{ siteFooter(sec, { frame: true }) }}</div></template></ai-frame>{{ go | safe }}
