@@ -14,7 +14,7 @@ model: "Claude Opus 5.5"
 ### vLLM 与 Dynamo 在 Vera Rubin NVL72 上服务 Kimi K3.1 Pro，同等交互速度下每卡吞吐达到 GB300 NVL72 的 8.08 倍 {#a1}
 
 - 来源：[vLLM Blog: Kimi K3.1 Pro on Vera Rubin](https://vllm.ai/blog/2026-12-10-kimi-k31-pro-vera-rubin) · 发布时间 2026-12-10 · 博客
-- 其他链接：[日报 12-14 简报 a1](../../daily/2026-12-14/brief.md#a1)、[日报 12-14 简报 a2](../../daily/2026-12-14/brief.md#a2)、[详细 · Claude a1–a4](../../daily/2026-12-14/detail-claude.md#a1)、[详细 · Codex a1](../../daily/2026-12-14/detail-codex.md#a1)、[vLLM PR #54240（MultiConnector 分段加载）](https://github.com/vllm-project/vllm/pull/54240)
+- 其他链接：[vLLM PR #54240（MultiConnector 分段加载）](https://github.com/vllm-project/vllm/pull/54240)
 
 NVIDIA、Inferact 和 vLLM 团队发文，介绍用 vLLM + NVIDIA Dynamo 在 Vera Rubin NVL72 上服务 Kimi K3.1 Pro（2.78T 参数 MoE，约 105B 激活，KDA 线性注意力与稀疏注意力约 3:1 混合）的整套优化。负载是 SemiAnalysis AgentX/InferenceX 的 agentic trace，会话上下文常超过 100K。
 
@@ -29,7 +29,6 @@ NVIDIA、Inferact 和 vLLM 团队发文，介绍用 vLLM + NVIDIA Dynamo 在 Ver
 ### Anyscale 把 Claude Code 流量迁到自托管 GLM-5.3，用 decode context parallel 解决 MLA 在 TP 下每卡复制 KV cache 的问题 {#a2}
 
 - 来源：[Anyscale Blog: Migrating Claude Code traffic](https://anyscale.com/blog/migrating-claude-code-traffic) · 发布时间 2026-12-10 · 博客
-- 其他链接：[日报 12-11 简报 a2](../../daily/2026-12-11/brief.md#a2)、[详细 · Claude a1](../../daily/2026-12-11/detail-claude.md#a1)、[详细 · Codex a6](../../daily/2026-12-11/detail-codex.md#a6)
 
 Anyscale 把内部工程师的 Claude Code 流量从 Opus 5.5 切到在 8×B200 上自托管的 GLM-5.3（NVFP4，未微调），栈是 Ray Serve LLM + vLLM 0.31.0 + LiteLLM 网关，Opus 5.5 保留为兜底。
 
@@ -43,7 +42,7 @@ Anyscale 把内部工程师的 Claude Code 流量从 Opus 5.5 切到在 8×B200 
 ### RL 训推共置时把显存完整让给另一阶段：vLLM sleep 借 CUDA checkpoint 压到 3 MiB，Clasp 释放通信缓冲但保留地址和 RDMA key {#a3}
 
 - 来源：[vLLM Blog: vLLM Sleep Now Gives the Trainer the Whole GPU](https://vllm.ai/blog/2026-12-07-sleep-whole-gpu) · 发布时间 2026-12-07 · 博客
-- 其他链接：[Clasp 论文 arXiv:2612.14743](https://arxiv.org/abs/2612.14743)、[日报 12-10 简报 a7](../../daily/2026-12-10/brief.md#a7)、[详细 · Claude a8（vLLM sleep）](../../daily/2026-12-10/detail-claude.md#a8)、[详细 · Claude a5（Clasp）](../../daily/2026-12-10/detail-claude.md#a5)、[详细 · Codex a7（Clasp）](../../daily/2026-12-10/detail-codex.md#a7)
+- 其他链接：[Clasp 论文 arXiv:2612.14743](https://arxiv.org/abs/2612.14743)
 
 两项工作解决同一个问题：rollout 和训练轮流使用同一批 GPU 时，闲置一方仍占着大量显存。
 
@@ -63,7 +62,7 @@ Clasp（论文，12-09）：
 ### TorchTitan 在一个 Vera Rubin NVL72 机柜上训练 816B MoE，每卡吞吐达到 GB300 初始基线的 4 倍 {#a4}
 
 - 来源：[PyTorch Blog: Meta and NVIDIA accelerate a Muse Spark Open pretraining workload 4x on Vera Rubin NVL72 with TorchTitan](https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/) · 发布时间 2026-12-10 · 博客
-- 其他链接：[日报 12-11 简报 a7](../../daily/2026-12-11/brief.md#a7)、[详细 · Claude a6](../../daily/2026-12-11/detail-claude.md#a6)、[详细 · Codex a8](../../daily/2026-12-11/detail-codex.md#a8)、[torchtitan 草稿 PR #6346](https://github.com/pytorch/torchtitan/pull/6346)
+- 其他链接：[torchtitan 草稿 PR #6346](https://github.com/pytorch/torchtitan/pull/6346)
 
 Meta 的 PyTorch 团队和 NVIDIA 用 TorchTitan 在单个 Vera Rubin NVL72 机柜（64 卡）上跑按 Muse Spark Open 816B-A42B 构造的预训练负载。
 
@@ -76,7 +75,7 @@ Meta 的 PyTorch 团队和 NVIDIA 用 TorchTitan 在单个 Vera Rubin NVL72 机�
 ### FlashInfer 的 batch-invariant 模式扩展到 DeepSeek block-FP8 MoE 和 FP8/NVFP4 KV cache 注意力，低比特下也能逐位复现 {#a5}
 
 - 来源：[FlashInfer v0.7.7](https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.7) · 发布时间 2026-12-10 · 版本发布
-- 其他链接：[FlashInfer v0.7.8rc1](https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8rc1)、[PR #10256（MoE）](https://github.com/flashinfer-ai/flashinfer/pull/10256)、[PR #9290（注意力）](https://github.com/flashinfer-ai/flashinfer/pull/9290)、[日报 12-10 简报 a8](../../daily/2026-12-10/brief.md#a8)、[详细 · Codex a2（12-10）](../../daily/2026-12-10/detail-codex.md#a2)、[详细 · Claude a7（12-11）](../../daily/2026-12-11/detail-claude.md#a7)
+- 其他链接：[FlashInfer v0.7.8rc1](https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8rc1)、[PR #10256（MoE）](https://github.com/flashinfer-ai/flashinfer/pull/10256)、[PR #9290（注意力）](https://github.com/flashinfer-ai/flashinfer/pull/9290)
 
 本周 FlashInfer 的两个版本分别补齐了 MoE 和注意力两侧的低比特 batch-invariant 支持，即同一个 token 或请求无论和谁同批、排在哪里，输出都逐位相同。需求来自 RL：rollout 用低比特可以放更多 token，训练端需要逐位复算 rollout 的 log-prob。
 
@@ -87,7 +86,7 @@ Meta 的 PyTorch 团队和 NVIDIA 用 TorchTitan 在单个 Vera Rubin NVL72 机�
 ### HiDraft 让滑动窗口 drafter 借目标模型的注意力去读远处上下文，256K 长度下补回投机解码的接受长度 {#a6}
 
 - 来源：[arXiv: HiDraft: Long Context Speculative Decoding with Hierarchical Drafter KV](https://arxiv.org/abs/2612.14420) · 发布时间 2026-12-09 · 论文
-- 其他链接：[代码](https://github.com/sharar-project/HiDraft)、[日报 12-10 简报 a6](../../daily/2026-12-10/brief.md#a6)、[详细 · Claude a7](../../daily/2026-12-10/detail-claude.md#a7)
+- 其他链接：[代码](https://github.com/sharar-project/HiDraft)
 
 近来的 drafter 普遍用滑动窗口注意力限制长上下文下的显存和起草时间，代价是看不到远处上下文，论文称 256K token 时接受长度最多下降 43%。
 
@@ -99,7 +98,7 @@ Meta 的 PyTorch 团队和 NVIDIA 用 TorchTitan 在单个 Vera Rubin NVL72 机�
 ### TensorRT-LLM v1.4.0rc6 用 TurboQuant 压缩 offload 到主机和磁盘的冷 KV 页，4-bit 下页比 NVFP4 更小且多次往返不漂移 {#a7}
 
 - 来源：[NVIDIA/TensorRT-LLM v1.4.0rc6](https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc6) · 发布时间 2026-12-09 · 版本发布
-- 其他链接：[PR #22095](https://github.com/NVIDIA/TensorRT-LLM/pull/22095)、[详细 · Claude a3](../../daily/2026-12-10/detail-claude.md#a3)
+- 其他链接：[PR #22095](https://github.com/NVIDIA/TensorRT-LLM/pull/22095)
 
 KV cache manager V2 把页迁到 Host 或 Disk 层时，可以用 TurboQuant 把页压到 2、3 或 4 bit，搬回 GPU 时解码；GPU 上活跃的 KV 和 attention kernel 不变。此前冷页量化只有 NVFP4（仍为默认）。
 
@@ -112,7 +111,6 @@ KV cache manager V2 把页迁到 Host 或 Disk 层时，可以用 TurboQuant 把
 ### 阿里百炼把线上请求镜像到 CPU 上的全规模仿真集群，持续调优集群内路由策略，上线后平均和 P90 TTFT 降 13% 和 27% {#a8}
 
 - 来源：[arXiv: ShadowSched](https://arxiv.org/abs/2612.14428) · 发布时间 2026-12-09 · 论文
-- 其他链接：[日报 12-10 简报 a3](../../daily/2026-12-10/brief.md#a3)、[详细 · Claude a2](../../daily/2026-12-10/detail-claude.md#a2)、[详细 · Codex a6](../../daily/2026-12-10/detail-codex.md#a6)
 
 论文公开了阿里云百炼集群内 LLM 请求路由的实际情况：没有一种策略能通吃，最优策略随集群规模、SLO 和模型变化，而条件变化比工程师调策略更快。
 
@@ -124,7 +122,6 @@ KV cache manager V2 把页迁到 Host 或 Disk 层时，可以用 TurboQuant 把
 ### vLLM 让 Zyphra 的扩散语言模型 ZAYA1.5-8B-Diffusion 在一次前向里既验证旧草稿又起草新草稿 {#a9}
 
 - 来源：[vLLM Blog: ZAYA1.5-8B-Diffusion](https://vllm.ai/blog/2026-12-10-zaya1.5-8b-diffusion) · 发布时间 2026-12-10 · 博客
-- 其他链接：[日报 12-11 简报 a1](../../daily/2026-12-11/brief.md#a1)、[详细 · Claude a2](../../daily/2026-12-11/detail-claude.md#a2)、[详细 · Codex a1](../../daily/2026-12-11/detail-codex.md#a1)
 
 ZAYA1.5-8B-Diffusion 是“自投机”的扩散语言模型：同一套权重用 masked diffusion 一次预测一整块未来 token 作为草稿，再用自回归方式校验。模型为 8.8B 总参、1.3B 激活的 MoE，注意力是在压缩维度上计算的 GQA（CCA），可直接用 vLLM 的 paged KV cache。
 
@@ -136,7 +133,7 @@ ZAYA1.5-8B-Diffusion 是“自投机”的扩散语言模型：同一套权重�
 ### TensorRT-LLM 的 HALO-R 在每次前向的每个 MoE 层按当前路由临时复制热门专家，EP32 下 MoE 层耗时最低为原方案的 0.55 倍 {#a10}
 
 - 来源：[NVIDIA/TensorRT-LLM v1.4.0rc6](https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.4.0rc6) · 发布时间 2026-12-09 · 版本发布
-- 其他链接：[PR #20887](https://github.com/NVIDIA/TensorRT-LLM/pull/20887)、[日报 12-10 简报 a5](../../daily/2026-12-10/brief.md#a5)、[详细 · Claude a4](../../daily/2026-12-10/detail-claude.md#a4)
+- 其他链接：[PR #20887](https://github.com/NVIDIA/TensorRT-LLM/pull/20887)
 
 HALO-R 是 TensorRT-LLM 第二个逐层动态 EPLB 规划器，服务于 `MEGAMOE_CUTEDSL` 后端，用 `planner: halo_r` 切换（默认仍是 HALO-Q）。
 
@@ -150,7 +147,6 @@ HALO-R 是 TensorRT-LLM 第二个逐层动态 EPLB 规划器，服务于 `MEGAMO
 ### AMD 高层调整：Mark Papermaster 升任总裁兼 CTO，Vamsi Boppana 执掌合并了 GPU 业务和芯片设计的新 AI Group {#b1}
 
 - 来源：[AMD 新闻稿](https://ir.amd.com/news-events/press-releases/detail/1309/amd-announces-executive-appointments-and-leadership-transitions-to-support-next-phase-of-growth) · 发布时间 2026-12-08 · 行业动态
-- 其他链接：[日报 12-14 简报 b3](../../daily/2026-12-14/brief.md#b3)、[详细 · Claude b4](../../daily/2026-12-14/detail-claude.md#b4)、[详细 · Codex b1](../../daily/2026-12-14/detail-codex.md#b1)
 
 AMD 于美东时间 12 月 8 日宣布一组高管任命和交接：
 
@@ -166,7 +162,6 @@ AMD 于美东时间 12 月 8 日宣布一组高管任命和交接：
 ### AMD 的 MOAT 用 coding agent 把 127 个 CUDA 项目移植到 ROCm，向上游提交 119 个 PR、合入 38 个 {#b2}
 
 - 来源：[AMD ROCm Blogs: MOAT: Porting 100+ CUDA Projects to ROCm with AI Agents](https://rocm.blogs.amd.com/software-tools-optimization/moat-agent-ports/README.html) · 发布时间 2026-12-11 · 博客
-- 其他链接：[日报 12-14 简报 b2](../../daily/2026-12-14/brief.md#b2)、[详细 · Claude b1](../../daily/2026-12-14/detail-claude.md#b1)、[详细 · Claude b2](../../daily/2026-12-14/detail-claude.md#b2)、[详细 · Codex b3](../../daily/2026-12-14/detail-codex.md#b3)
 
 MOAT（Migration Orchestration via Automated Translation）是 AMD 2026 年 5 月底启动的开源项目，用现成的 coding agent（Claude Code 或 Codex）把 CUDA 项目经 HIP 移植到 AMD GPU。数据截至 2026-11-30。
 
@@ -180,7 +175,7 @@ MOAT（Migration Orchestration via Automated Translation）是 AMD 2026 年 5 �
 ### DeepSeek-V4.1-Flash 在 AMD Instinct 上的两项引擎进展：vLLM 的 monokernel decode 支持 MI300X TP8，SGLang 在 MI355X 上跑通百万 token 上下文 {#b3}
 
 - 来源：[vllm-project/vllm v0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) · 发布时间 2026-12-08 · 版本发布
-- 其他链接：[vLLM PR #67540](https://github.com/vllm-project/vllm/pull/67540)、[AMD Blog: DeepSeek-V4.1-Flash 1M context on MI355X](https://www.amd.com/en/blogs/2026/deepseek-v4-1-flash-1m-context-on-amd-instinct-mi355x-gpus.html)、[日报 12-10 简报 a2](../../daily/2026-12-10/brief.md#a2)、[日报 12-11 简报 a6](../../daily/2026-12-11/brief.md#a6)、[详细 · Claude a10（12-10）](../../daily/2026-12-10/detail-claude.md#a10)、[详细 · Codex a1（12-10）](../../daily/2026-12-10/detail-codex.md#a1)、[详细 · Codex a4（12-11）](../../daily/2026-12-11/detail-codex.md#a4)
+- 其他链接：[vLLM PR #67540](https://github.com/vllm-project/vllm/pull/67540)、[AMD Blog: DeepSeek-V4.1-Flash 1M context on MI355X](https://www.amd.com/en/blogs/2026/deepseek-v4-1-flash-1m-context-on-amd-instinct-mi355x-gpus.html)
 
 本周两个主流引擎分别在 AMD Instinct 上推进了同一个模型。
 
@@ -200,7 +195,6 @@ SGLang（AMD 与 Sciforium 博客，12-09）：
 ### AMD 的 ReWiND 让只在 4k–16k 上训练的投机解码 drafter 在 400 万 token 上下文下仍有效，单节点 MI355X 上 decode 最快 2.60 倍 {#b4}
 
 - 来源：[AMD ROCm Blogs: ReWiND](https://rocm.blogs.amd.com/artificial-intelligence/rewind-spec-dec/README.html) · 发布时间 2026-12-11 · 博客
-- 其他链接：[日报 12-14 简报 b1](../../daily/2026-12-14/brief.md#b1)、[详细 · Claude b3](../../daily/2026-12-14/detail-claude.md#b3)、[详细 · Codex b2](../../daily/2026-12-14/detail-codex.md#b2)
 
 ReWiND（Rebased Window Drafting）出自 AMD 论文 *Long-Context Drafting Does Not Require Long-Context Drafters*，是推理时方法，不改权重、不重新训练，目标模型仍对照完整前缀校验每个草稿。
 
@@ -212,7 +206,6 @@ ReWiND（Rebased Window Drafting）出自 AMD 论文 *Long-Context Drafting Does
 ### AMD 在 MI355X 上验证 4-bit UltraQuant KV cache 可与 MTP、DSpark、DFlash2 投机解码叠加，高并发 agent 负载下吞吐比 FP8 KV 高 6%–57% {#b5}
 
 - 来源：[AMD ROCm Blogs: Analyzing Speculative Draft Models with UltraQuant on AMD Instinct MI355X](https://rocm.blogs.amd.com/software-tools-optimization/spec-decode-ultraquant/README.html) · 发布时间 2026-12-10 · 博客
-- 其他链接：[日报 12-11 简报 a3](../../daily/2026-12-11/brief.md#a3)、[详细 · Claude a3](../../daily/2026-12-11/detail-claude.md#a3)、[详细 · Codex a3](../../daily/2026-12-11/detail-codex.md#a3)
 
 UltraQuant（UQ）把 K/V 存成 FP4（E2M1）码，每组一个 UE8M0 缩放因子，K 在量化前做 Hadamard 旋转；AMD 上 decode 用 FlyDSL kernel，目前只支持 head size 256。
 
@@ -223,7 +216,6 @@ UltraQuant（UQ）把 K/V 存成 FP4（E2M1）码，每组一个 UE8M0 缩放因
 ### AMD 把训练中偶发的 NaN 追到两处竞争条件：hipBLASLt 一个 TF32 GEMM 少等了 LDS 读取，CK attention 前向缺一个 barrier {#b6}
 
 - 来源：[AMD ROCm Blogs: Improving Training Reliability: A Four-Step Workflow for Intermittent NaN](https://rocm.blogs.amd.com/artificial-intelligence/random-training-nan/README.html) · 发布时间 2026-12-09 · 博客
-- 其他链接：[日报 12-10 简报 a1](../../daily/2026-12-10/brief.md#a1)、[详细 · Claude a1](../../daily/2026-12-10/detail-claude.md#a1)、[详细 · Codex a5](../../daily/2026-12-10/detail-codex.md#a5)
 
 AMD 给出一套排查“偶发、不报错、加日志就消失”的训练 NaN 的四步方法，共同规则是其他都固定、每次只改一件事。
 
@@ -235,14 +227,14 @@ AMD 给出一套排查“偶发、不报错、加日志就消失”的训练 NaN
 ### AMD 把 RCCL 的 AllGather 交给 SDMA 拷贝引擎，PyTorch 训练里通信不再占用四分之一的 CU {#b7}
 
 - 来源：[AMD ROCm Blogs: Introducing DMA-Based Communication for PyTorch LLM Training Workloads](https://rocm.blogs.amd.com/software-tools-optimization/rccl-sdma-pytorch/README.html) · 发布时间 2026-12-10 · 博客
-- 其他链接：[论文 arXiv:2611.05751](https://arxiv.org/abs/2611.05751)、[日报 12-11 简报 a4](../../daily/2026-12-11/brief.md#a4)、[详细 · Claude a4](../../daily/2026-12-11/detail-claude.md#a4)、[详细 · Codex a2](../../daily/2026-12-11/detail-codex.md#a2)
+- 其他链接：[论文 arXiv:2611.05751](https://arxiv.org/abs/2611.05751)
 
 在 MI355X 上，传统 RCCL 搬数据要占 256 个 CU 中的 64 个。现在 AllGather 可以走 GPU 上的 System DMA（SDMA）引擎，跨节点部分走网卡 RDMA，CU 留给计算。博客称计算与通信重叠时平均快 1.16 倍，但没有说明模型、集群规模和消息大小。
 
 - 启用：通过 PyTorch symmetric memory 注册 buffer。FSDP 用 `fsdp_module.set_custom_all_gather(SymmMemAllGather(pg, backend))`，需要 PyTorch 2.12 或更新版本；自定义并行用 `symm_mem.set_backend("NCCL")`、`enable_symm_mem_for_group` 并在 `torch.cuda.use_mem_pool(pool)` 里分配 tensor。原文示例代码有两处错误，照抄前要改。
 - 调用链：RCCL 的 SDMA 路径在 `src/ce_coll.cc`，用 `hipMemcpyBatchAsync` 发起拷贝；ROCr 按消息大小选择广播/多播、多引擎 fan-out 或单引擎连续拷贝。
 - 覆盖范围：明确展示的只有 AllGather；分层 SDMA+RDMA 集合通信还在 ROCm develop 分支；mori 支持跨节点 SDMA+RDMA 集合通信和 EP 通信。较旧 ROCm 上 RCCL `allocator.cc` 有一个未检查的错误码会让 symmetric memory 失败难以定位，临时补丁见 Primus PR #740。
-- 同周 Shanghai Innovation Institute 的训练框架 DModel 在另一平台上用拷贝引擎和 RDMA 承担 FSDP 的 all-gather，266B MoE 训练每卡吞吐为 TorchTitan 的 2.1 倍，思路相同（[arXiv:2612.15224](https://arxiv.org/abs/2612.15224)，[日报 12-11 简报 a5](../../daily/2026-12-11/brief.md#a5)）。
+- 同周 Shanghai Innovation Institute 的训练框架 DModel 在另一平台上用拷贝引擎和 RDMA 承担 FSDP 的 all-gather，266B MoE 训练每卡吞吐为 TorchTitan 的 2.1 倍，思路相同（[arXiv:2612.15224](https://arxiv.org/abs/2612.15224)）。
 
 ### CausalFlow 的 Petit MegaMoE 在 8 张 MI350X 上用 xGMI 直推做 EP8 MoE，接入 vLLM 后可中断 CUDA graph 让 TPOT 降约 36%（本周日报未覆盖） {#b8}
 
@@ -259,7 +251,6 @@ Petit MegaMoE 是 CausalFlow.ai 为 AMD Instinct 开发的 MoE 推理 kernel，�
 ### AITER v0.1.32 在 gfx950 上把 batch prefill 的默认后端从 CK 换成 FlyDSL，并为 gfx1250 加入 MiniMax-M3.1 的 NVFP4 稀疏注意力 kernel {#b9}
 
 - 来源：[ROCm/aiter v0.1.32](https://github.com/ROCm/aiter/releases/tag/v0.1.32) · 发布时间 2026-12-13 · 版本发布
-- 其他链接：[日报 12-14 简报 b4](../../daily/2026-12-14/brief.md#b4)、[详细 · Claude b5](../../daily/2026-12-14/detail-claude.md#b5)、[详细 · Claude b6](../../daily/2026-12-14/detail-claude.md#b6)、[详细 · Codex b6](../../daily/2026-12-14/detail-codex.md#b6)
 
 AITER 每周版本 v0.1.32 的主要改动：
 
@@ -267,12 +258,11 @@ AITER 每周版本 v0.1.32 的主要改动：
 - MoE：MXMOE 对调优过的 1–8 token 行跳过 BM16 排序，最多快 1.35 倍（#9360）；gfx942 的 whole-MoE 后端支持 fp8 per_1x128 block scale（#9251）；MegaMoEV2 的 DeepSeek-V4.1-Flash EP8 草稿小输入路径扩展到每 rank 1,024 token（#9493）。
 - gfx1250：NVFP4 稀疏 prefill v3 kernel 把 tile 行分散到多个 wave，MiniMax-M3.1 prefill 快 1.73 倍（#8819）；新增 NVFP4 prefill 索引块打分和 decode 索引器加 top-k；新增 page-256 布局和滑动窗口的 `pa_decode_bf16`，以及融合 SwiGLU epilogue 的 BF16/FP16 TDM GEMM。
 - 其他：`unified_attention` 加入确定性、batch-invariant 的 decode 选项（#6876），加入 DFlash2 支持（#9110）。
-- 同周 SGLang 也合并了 gfx1250 上 custom all-reduce v2 与残差加法、RMSNorm 的融合（[PR #49506](https://github.com/sgl-project/sglang/pull/49506)），Qwen3.5-397B-A17B-FP8 TP4 并发 4 时总吞吐从 759 增至 774 token/s（[详细 · Codex b4](../../daily/2026-12-14/detail-codex.md#b4)）。
+- 同周 SGLang 也合并了 gfx1250 上 custom all-reduce v2 与残差加法、RMSNorm 的融合（[PR #49506](https://github.com/sgl-project/sglang/pull/49506)），Qwen3.5-397B-A17B-FP8 TP4 并发 4 时总吞吐从 759 增至 774 token/s（[来源](https://github.com/sgl-project/sglang/pull/49506)）。
 
 ### MI455X 的 cluster multicast 合并相邻 workgroup 的 L2 读取，Gluon 写的 8192³ BF16 GEMM 比 AITER 基线快 12% {#b10}
 
 - 来源：[AMD ROCm Blogs: Accelerating GEMM with Multicast on MI455X: A Gluon Walkthrough](https://rocm.blogs.amd.com/software-tools-optimization/triton-gluon-multicast/README.html) · 发布时间 2026-12-08 · 博客
-- 其他链接：[日报 12-10 简报 a4](../../daily/2026-12-10/brief.md#a4)、[详细 · Claude a9](../../daily/2026-12-10/detail-claude.md#a9)、[详细 · Codex a4](../../daily/2026-12-10/detail-codex.md#a4)
 
 MI455X（gfx1250，CDNA5）支持把最多 16 个 workgroup 组成 cluster，同一 Shader Engine 内成员对同一块数据的 L2 请求可以合并，L2 只响应一次再广播。HBM 流量不变，省的是 L2 到 SE 这一段。
 
@@ -286,7 +276,7 @@ MI455X（gfx1250，CDNA5）支持把最多 16 个 workgroup 组成 cluster，同
 ### OpenAI 发布旗舰模型 GPT-6.3 Astra，原生理解音频和视频，Terminal-Bench 4.1 上以约十分之一的单任务成本略超 Claude Fable 5.2 {#c1}
 
 - 来源：[OpenAI: Introducing GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra) · 发布时间 2026-12-11 · 模型发布
-- 其他链接：[GPT-6.3 Astra System Card](https://deploymentsafety.openai.com/gpt-6-3-astra)、[日报 12-14 简报 c1](../../daily/2026-12-14/brief.md#c1)、[详细 · Claude c1](../../daily/2026-12-14/detail-claude.md#c1)、[详细 · Claude a5](../../daily/2026-12-14/detail-claude.md#a5)、[详细 · Codex c1](../../daily/2026-12-14/detail-codex.md#c1)、[详细 · Codex c5](../../daily/2026-12-14/detail-codex.md#c5)
+- 其他链接：[GPT-6.3 Astra System Card](https://deploymentsafety.openai.com/gpt-6-3-astra)
 
 GPT-6.3 Astra 是 GPT-6.2 Astra 的继任者，API 名 `gpt-6.3-astra`。
 
@@ -300,7 +290,7 @@ GPT-6.3 Astra 是 GPT-6.2 Astra 的继任者，API 名 `gpt-6.3-astra`。
 ### Anthropic 把自动化 AI 研发的风险评级从“低”改为“不确定”，并把下一个前沿模型的预训练推迟到 2027 年 1 月 {#c2}
 
 - 来源：[Anthropic: Risk report updates](https://www.anthropic.com/news/risk-report-updates) · 发布时间 2026-12-10 · 行业动态
-- 其他链接：[AI R&D Risk Update](https://www.anthropic.com/dec-2026-aird-risk-update)、[日报 12-14 简报 c2](../../daily/2026-12-14/brief.md#c2)、[详细 · Claude c3](../../daily/2026-12-14/detail-claude.md#c3)、[详细 · Codex c4](../../daily/2026-12-14/detail-codex.md#c4)
+- 其他链接：[AI R&D Risk Update](https://www.anthropic.com/dec-2026-aird-risk-update)
 
 Anthropic 针对其最强的内部模型 “Model 7” 发布了 2026 年 8 月风险报告的两项更新。
 
@@ -308,12 +298,12 @@ Anthropic 针对其最强的内部模型 “Model 7” 发布了 2026 年 8 月�
 - 自动化 AI 研发风险：从“低”改为“不确定”。主要理由是安全：Anthropic 认为目前没有任何前沿开发者能阻止最老练、资源最充足的攻击者窃取模型权重等关键资产；AI 研发尚未完全自动化，但有些情况下模型已端到端做出可直接用于生产的改进。
 - 缓解措施：下一个前沿模型的预训练推迟到 1 月，可能进一步推迟，小规模研发、实验性预训练和现有基座模型的后训练继续；试行新前沿模型用于能力研究前等待 14 天；今后前沿模型在预训练和对外部署前都要做风险评估并由 Responsible Scaling Officer 批准；训练和运行最强模型必须使用高度受限的计算集群。
 - 完整风险报告预计在“未来几个月”发布。
-- 同周 Anthropic 对齐团队还发文称部分失调行为学自预训练语料，过滤约 3% 的高风险文本能明显减少自发失调（[日报 12-11 简报 b4](../../daily/2026-12-11/brief.md#b4)）。
+- 同周 Anthropic 对齐团队还发文称部分失调行为学自预训练语料，过滤约 3% 的高风险文本能明显减少自发失调（[来源](https://alignment.anthropic.com/2026/pretraining-misalignment/)）。
 
 ### AI 写出的数论证明一周内连续出现：Anthropic 的 Alpöge 先称借助 Claude 得到 abc 等结果，OpenAI 随后公开 12 篇由内部模型撰写的预印本 {#c3}
 
 - 来源：[openai/math：The abc conjecture 预印本](https://github.com/openai/math/blob/main/preprints/The-abc-conjecture-December-11-2026/paper.pdf) · 发布时间 2026-12-11 · 论文
-- 其他链接：[MIT Andrew Sutherland 的 ERH 检查页面](https://math.mit.edu/~drew/erh/)、[Levent Alpöge 的 X 账号](https://x.com/__alpoge__)、[explainx.ai 对 Alpöge 声明的梳理](https://explainx.ai/blog/levent-alpoge-abc-conjecture-vojta-claude-lean-statements-only-claimed-vs-verified-december-2026)、[日报 12-14 简报 c3](../../daily/2026-12-14/brief.md#c3)、[详细 · Claude c2](../../daily/2026-12-14/detail-claude.md#c2)、[详细 · Codex c3](../../daily/2026-12-14/detail-codex.md#c3)
+- 其他链接：[MIT Andrew Sutherland 的 ERH 检查页面](https://math.mit.edu/~drew/erh/)、[Levent Alpöge 的 X 账号](https://x.com/__alpoge__)、[explainx.ai 对 Alpöge 声明的梳理](https://explainx.ai/blog/levent-alpoge-abc-conjecture-vojta-claude-lean-statements-only-claimed-vs-verified-december-2026)
 
 本周先后有两家前沿实验室相关的数论证明声明，都尚无数学家完成审阅。
 
@@ -325,7 +315,7 @@ Anthropic 针对其最强的内部模型 “Model 7” 发布了 2026 年 8 月�
 ### Anthropic 禁止用 Claude 研究破解主流密码体系的新方法，约 255 位密码学研究者联名要求两家实验室向密码学界开放模型 {#c4}
 
 - 来源：[Claude Changelog: Updates to our Usage Policy and cyber safeguards for cryptanalysis](https://claude.com/changelog/cyber-safeguards-cryptanalysis) · 发布时间 2026-12-08 · 行业动态
-- 其他链接：[A Statement from Cryptography Researchers](https://cryptography-letter.ai)、[Anthropic 与 OpenAI 联合声明（12-05）](https://www.anthropic.com/news/joint-statement-cryptography)、[日报 12-10 简报 b1](../../daily/2026-12-10/brief.md#b1)、[详细 · Claude b1（12-10）](../../daily/2026-12-10/detail-claude.md#b1)、[详细 · Codex b5（12-10）](../../daily/2026-12-10/detail-codex.md#b5)、[详细 · Claude c7（12-14）](../../daily/2026-12-14/detail-claude.md#c7)
+- 其他链接：[A Statement from Cryptography Researchers](https://cryptography-letter.ai)、[Anthropic 与 OpenAI 联合声明（12-05）](https://www.anthropic.com/news/joint-statement-cryptography)
 
 这件事在一周内从政策变更发展到学界集体回应。
 
@@ -336,7 +326,6 @@ Anthropic 针对其最强的内部模型 “Model 7” 发布了 2026 年 8 月�
 ### 英国 AISI 测得开放权重的 Kimi K3.1 Pro 在新的网络攻击靶场上与 Claude Mythos 5 相当 {#c5}
 
 - 来源：[UK AI Security Institute](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges) · 发布时间 2026-12-08 · 行业动态
-- 其他链接：[日报 12-11 简报 b2](../../daily/2026-12-11/brief.md#b2)、[详细 · Claude b5](../../daily/2026-12-11/detail-claude.md#b5)
 
 AISI 在三个新的网络攻击模拟靶场上测试了 Moonshot 的 Kimi K3.1 Pro 和 Claude Mythos 5，结论是两者相当。AISI 的原话是“2026 年 6 月的前沿能力现在已经公开可得”。
 
@@ -344,23 +333,23 @@ AISI 在三个新的网络攻击模拟靶场上测试了 Moonshot 的 Kimi K3.1 
 - 方法：标准 ReAct agent + Kali 工具，无专门脚手架；Mythos 5 关闭系统级防护，Kimi 按发布状态通过 API 调用。
 - 结果：Doing Life 完整攻破 Kimi 3/10、Mythos 5 2/10；Doing Life Advanced Kimi 1/10 完整攻破，Mythos 最好推进到第 21/23 步；Zero Energy 都是 0/12。Kimi 没有拒绝任何任务，4 次成功攻破平均约 42 美元 API 费用。
 - AISI 认为开源与闭源的 4–7 个月差距本身没有缩小，但闭源前沿最近跳了几大步，同样的时间差意味着更强的能力流入开源。限制：靶场没有主动防守，样本量小。英国 NCSC 据此呼吁尽快补齐基础安全控制。
-- 同周美国两党议员提出 TRACE Act，要求平台在分发部分外国对手国家开发的模型前登记上传者和下载者（[日报 12-11 简报 b5](../../daily/2026-12-11/brief.md#b5)）。
+- 同周美国两党议员提出 TRACE Act，要求平台在分发部分外国对手国家开发的模型前登记上传者和下载者（[来源](https://gottheimer.house.gov/posts/release-gottheimer-moolenaar-introduce-bipartisan-legislation-to-stop-cybercriminals-from-using-open-source-ai-hacking-tools)）。
 
 ### 微软总裁 Brad Smith 呼吁立法让政府有权叫停前沿模型发布，加州州长随后签署行政令为紧急停机和递归自我改进监管做准备 {#c6}
 
 - 来源：[Microsoft On the Issues: AI safety can't wait](https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/) · 发布时间 2026-12-08 · 行业动态
-- 其他链接：[加州州长办公室公告](https://www.gov.ca.gov/2026/12/11/governor-newsom-issues-executive-order-advancing-an-emergency-shutoff-caps-on-rsi-and-stronger-encryption-to-inform-pending-legislation/)、[行政令 N-16-26](https://www.gov.ca.gov/wp-content/uploads/2026/12/N-16-26-AI-Implementation.FINAL-SIGNED.pdf)、[日报 12-10 简报 b2](../../daily/2026-12-10/brief.md#b2)、[详细 · Claude b2（12-10）](../../daily/2026-12-10/detail-claude.md#b2)、[详细 · Codex c2（12-14）](../../daily/2026-12-14/detail-codex.md#c2)
+- 其他链接：[加州州长办公室公告](https://www.gov.ca.gov/2026/12/11/governor-newsom-issues-executive-order-advancing-an-emergency-shutoff-caps-on-rsi-and-stronger-encryption-to-inform-pending-legislation/)、[行政令 N-16-26](https://www.gov.ca.gov/wp-content/uploads/2026/12/N-16-26-AI-Implementation.FINAL-SIGNED.pdf)
 
 两件事的共同点是：让政府拥有叫停前沿模型和限制递归自我改进（RSI）的权力。
 
 - 12-08，微软：Brad Smith 呼吁美国国会在 2027 年上半年通过两党 AI 安全立法，CEO Satya Nadella 同日表态支持。具体建议包括：前沿模型发布前强制接受政府评估，政府有权叫停或推迟危险的发布（低于前沿的模型包括开源权重模型豁免）；禁止私人部署专门用于破解加密的 AI；禁止没有有效人类监督的自主 RSI；考虑对私营部门前沿算力设上限；云服务商对访问前沿规模算力的客户做身份核验。Smith 称前沿实验室出现了“多次 AI 遏制失败”，但原文没有给出具体事件或数据。
 - 12-11，加州：州长 Gavin Newsom 签署行政令 N-16-26，要求州机构为正在审议的前沿 AI 安全立法建立实施能力，包括制定风险遏制与紧急停机程序的指导原则、明确开发商应披露哪些 RSI 指标、更新州政府系统的加密标准。授权州政府在紧急情况下命令立即停机和限制 RSI，属于立法正在考虑的建议。
-- 同周英国 AISI 公布一份供讨论的技术实践，建议前沿开发商定期披露其内部 AI 研发有多少由 AI 完成（[详细 · Codex b7（12-11）](../../daily/2026-12-11/detail-codex.md#b7)）。
+- 同周英国 AISI 公布一份供讨论的技术实践，建议前沿开发商定期披露其内部 AI 研发有多少由 AI 完成（[来源](https://cdn.prod.website-files.com/663bd486c5e4c81588db7a1d/6b1a8f3e77a06ee974ed4f01_Technical_Best_Practice_for_Transparency_into_AI_RD_Automation.pdf)）。
 
 ### Nvidia 承诺向区域云厂商提供整机并终身保留所有权，起因是司法部起诉书把新加坡云公司 Megaspeed 与 GPU 走私案挂钩 {#c7}
 
 - 来源：[The Verge: Jensen Huang 提交众议院情报委员会的证词](https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing) · 发布时间 2026-12-10 · 行业动态
-- 其他链接：[美国司法部替代起诉书公告](https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china)、[CNBC](https://www.cnbc.com/2026/12/10/nvidia-jensen-huang-capitol-hill-classified.html)、[日报 12-11 简报 b1](../../daily/2026-12-11/brief.md#b1)、[详细 · Claude b6（12-10）](../../daily/2026-12-10/detail-claude.md#b6)、[详细 · Claude b1（12-11）](../../daily/2026-12-11/detail-claude.md#b1)、[详细 · Codex b1（12-11）](../../daily/2026-12-11/detail-codex.md#b1)
+- 其他链接：[美国司法部替代起诉书公告](https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china)、[CNBC](https://www.cnbc.com/2026/12/10/nvidia-jensen-huang-capitol-hill-classified.html)
 
 - 12-08：纽约南区检察官办公室公开替代起诉书，新增中国籍商人 Shuwei “Sam” Shao 为被告，指控他与 Super Micro 联合创始人 Wally Liaw 等人合谋，为新加坡公司 Megaspeed 及其客户采购集成 Nvidia GPU 的服务器并转运到中国。这是美国执法部门首次在官方文件中把 Megaspeed 与走私指控联系起来。Supermicro 称 Megaspeed 在 2025 年 2 月就被其合规流程拦下；司法部表示没有证据显示黄仁勋违法。
 - 12-10：黄仁勋在提交众议院情报委员会闭门听证的书面证词中说，Nvidia 将改用“端到端合规的商业模式”：向区域性云厂商提供完整集成系统，并在整个使用寿命内保留所有权；云厂商需披露最终用户并按需取得商务部许可，Nvidia 通过实地检查和名为 Fleet Intelligence 的软件追踪系统位置。证词称从即日起只在这一框架下向区域云商提供 Vera Rubin。黄仁勋直接点名 Megaspeed 案，并承认 Nvidia 芯片“确实被转运到了中国”。
@@ -369,7 +358,7 @@ AISI 在三个新的网络攻击模拟靶场上测试了 Moonshot 的 Kimi K3.1 
 ### Nvidia 季报披露为算力建设方提供的担保最大敞口达 1180 亿美元，Nscale 暂停为 Anthropic 建设的园区并放弃收购 Anyscale {#c8}
 
 - 来源：[Nvidia 2027 财年第三季度 10-Q](https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm) · 发布时间 2026-12-09 · 行业动态
-- 其他链接：[Anyscale Blog: We're staying independent](https://anyscale.com/blog/building-a-multi-cloud-full-stack-ai-platform)、[Nscale 公告](https://www.nscale.com/press-releases/nscale-and-anyscale-end-acquisition-agreement)、[TechCrunch：Nscale 暂停 Monarch 园区](https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/)、[日报 12-10 简报 b8](../../daily/2026-12-10/brief.md#b8)、[日报 12-11 简报 b3](../../daily/2026-12-11/brief.md#b3)、[详细 · Claude b7（12-10）](../../daily/2026-12-10/detail-claude.md#b7)、[详细 · Claude b2（12-11）](../../daily/2026-12-11/detail-claude.md#b2)
+- 其他链接：[Anyscale Blog: We're staying independent](https://anyscale.com/blog/building-a-multi-cloud-full-stack-ai-platform)、[Nscale 公告](https://www.nscale.com/press-releases/nscale-and-anyscale-end-acquisition-agreement)、[TechCrunch：Nscale 暂停 Monarch 园区](https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/)
 
 几件事都指向 AI 算力建设的融资压力。
 
@@ -380,19 +369,19 @@ AISI 在三个新的网络攻击模拟靶场上测试了 Moonshot 的 Kimi K3.1 
 ### Broadcom 第四财季 AI 芯片收入 223 亿美元、同比增长 245%，并把 2027 财年 AI 收入指引上调到 1250 亿美元 {#c9}
 
 - 来源：[Broadcom 第四财季财报](https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026) · 发布时间 2026-12-10 · 行业动态
-- 其他链接：[CNBC](https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html)、[日报 12-14 简报 c5](../../daily/2026-12-14/brief.md#c5)、[详细 · Claude c6](../../daily/2026-12-14/detail-claude.md#c6)
+- 其他链接：[CNBC](https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html)
 
 - 2026 财年第四季度（截至 11 月 1 日）营收 354.4 亿美元，同比增长 97%；AI 芯片收入 223 亿美元，同比增长 245%；定制芯片（XPU）增长 270%，约占 AI 收入的 75%。
 - 全财年营收 1065 亿美元，AI 收入 580 亿美元。
 - 指引：2027 财年第一季度营收约 387 亿美元、AI 收入 260 亿美元；2027 财年 AI 收入指引从 1150 亿美元上调到 1250 亿美元。
 - 管理层预计 2027 财年四款 XPU 为四家前沿模型客户量产，2028 财年至少五款下一代 XPU 供四家客户。
 - 公司向两家客户提供了残值担保，11 月 1 日敞口 15 亿美元，预计到 2027 财年末增至约 500 亿美元。
-- 同周华为轮值董事长徐直军称 2026 年昇腾 AI 计算产品出货超过 100 万，未来五年可能增长十倍（[详细 · Claude c5（12-14）](../../daily/2026-12-14/detail-claude.md#c5)）。
+- 同周华为轮值董事长徐直军称 2026 年昇腾 AI 计算产品出货超过 100 万，未来五年可能增长十倍（[来源](https://www.scmp.com/tech/big-tech/article/3377825/huawei-projects-tenfold-surge-ascend-ai-chip-shipments-despite-us-export-controls)）。
 
 ### 据《华尔街日报》，OpenAI 11 月未完成大部分营收目标，企业产品销售比目标低 42% {#c10}
 
 - 来源：[The Wall Street Journal](https://www.wsj.com/tech/ai/openai-financials-show-just-how-much-it-has-riding-on-new-model-launches-e6b6ac98) · 发布时间 2026-12-13 · 行业动态
-- 其他链接：[TechCrunch](https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/)、[日报 12-14 简报 c4](../../daily/2026-12-14/brief.md#c4)、[详细 · Claude c4](../../daily/2026-12-14/detail-claude.md#c4)
+- 其他链接：[TechCrunch](https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/)
 
 TechCrunch 转述 WSJ 的报道，数字未经 OpenAI 确认：
 
@@ -401,4 +390,4 @@ TechCrunch 转述 WSJ 的报道，数字未经 OpenAI 确认：
 - 此前 WSJ 报道 11 月底年化营收约 500 亿美元，意味着约两个月增长持平。
 - GitHub、Jane Street、OpenRouter 等大客户的支出据称大幅下降；消费者订阅未达目标。
 - 可能原因包括年初的降价和 GPT-6.2 反响不佳，Sam Altman 承认“显然人们不喜欢 6.2 的一些地方”。OpenAI 寄望 GPT-6.3 Astra 扭转趋势。
-- 同周 DeepSeek 据路透社报道计划以约 2500 亿美元估值在上海科创板上市（[日报 12-11 简报 b6](../../daily/2026-12-11/brief.md#b6)）。
+- 同周 DeepSeek 据路透社报道计划以约 2500 亿美元估值在上海科创板上市（[来源](https://www.zawya.com/en/capital-markets/technology-telecom/deepseek-weighs-250bln-ipo-valuation-filing-by-early-february-people-say-2907800)）。

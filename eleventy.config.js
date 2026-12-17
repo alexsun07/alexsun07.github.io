@@ -70,7 +70,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addGlobalData("site", {
     title: "AI News Feed",
     shortTitle: "AI Feed",
-    description: "每日、每周、每月、每季的 AI 技术动态简报。",
+    description: "每周、每月、每季的 AI 技术动态简报。",
     url: SITE_URL,
     base: BASE,
     lang: "zh-CN",
@@ -81,8 +81,8 @@ export default function (eleventyConfig) {
         key: "feed",
         title: "AI News Feed",
         shortTitle: "AI Feed",
-        description: "每日、每周、每月、每季的 AI 技术动态简报。",
-        kicker: "Daily · Weekly · Monthly",
+        description: "每周、每月、每季的 AI 技术动态简报。",
+        kicker: "Weekly · Monthly · Quarterly",
         base: BASE,
       },
       dive: {

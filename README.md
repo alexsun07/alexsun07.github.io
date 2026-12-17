@@ -2,20 +2,19 @@
 
 这个仓库是一个静态站点，有两个板块：
 
-- **AI News Feed**：每日、每周、每月、每季的 AI 技术动态简报，在 <https://alexsun07.github.io/ai-feed/>。内容是 `reports/` 下的 Markdown 文件。
+- **AI News Feed**：每周、每月、每季的 AI 技术动态简报，在 <https://alexsun07.github.io/ai-feed/>。内容是 `reports/` 下的 Markdown 文件。
 - **AI Deep Dive**：把一篇论文或一项技术讲透的长文，带图解和交互，在 <https://alexsun07.github.io/ai-dive/>。内容是 `posts/` 下的 HTML 页面。
 
-推送到 `main` 后，GitHub Actions 会自动构建并发布到 GitHub Pages。`/ai-feed/` 首页始终显示最新一期日报的简报；站点根路径 `/` 是一个列出两个板块的入口页。
+推送到 `main` 后，GitHub Actions 会自动构建并发布到 GitHub Pages。`/ai-feed/` 首页始终显示最新一期报告（任何周期中日期最新的那一期）的简报，下面列出同一周期的近期各期；站点根路径 `/` 是一个列出两个板块的入口页。
 
 ## 内容放在哪里
 
 ```
 reports/
-  daily/YYYY-MM-DD/        例如 daily/2026-12-10/
-    brief.md               简报
-    detail-<writer>.md     零个或多个详细报告，例如 detail-claude.md
-    media/                 可选：报告引用的本地图片、视频、音频
   weekly/YYYY-Www/         ISO 周，例如 weekly/2026-W50/
+    brief.md               简报
+    detail-<writer>.md     零个或多个详细报告，例如 detail-codex.md
+    media/                 可选：报告引用的本地图片、视频、音频
   monthly/YYYY-MM/
   quarterly/YYYY-Qn/       例如 quarterly/2026-Q4/
 ```
@@ -24,14 +23,14 @@ reports/
 
 ```yaml
 ---
-title: "AI News Feed · 2026-12-10"
-period: daily              # daily | weekly | monthly | quarterly
+title: "AI News Feed · 周报 · 2026-W51"
+period: weekly             # weekly | monthly | quarterly
 kind: brief                # brief | detail
-date: 2026-12-10           # 发布日期（UTC+8）
-window_start: 2026-12-09T06:00:00+08:00
-window_end: 2026-12-10T06:00:00+08:00
-writer: claude             # 撰写者；详细报告与文件名 detail-<writer>.md 对应
-model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
+date: 2026-12-21           # 发布日期（UTC+8）
+window_start: 2026-12-14T07:00:00+08:00
+window_end: 2026-12-21T07:00:00+08:00
+writer: codex              # 撰写者；详细报告与文件名 detail-<writer>.md 对应
+model: "GPT-6.2 Sol"       # 撰写该文件的模型的显示名称
 ---
 ```
 
@@ -41,13 +40,13 @@ model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
 
 | 文件 | 页面 |
 | :-- | :-- |
-| `reports/daily/2026-12-10/brief.md` | `/ai-feed/daily/2026-12-10/` |
-| `reports/daily/2026-12-10/detail-claude.md` | `/ai-feed/daily/2026-12-10/detail-claude/` |
-| `reports/daily/2026-12-10/media/x.png` | `/ai-feed/daily/2026-12-10/media/x.png` |
+| `reports/weekly/2026-W50/brief.md` | `/ai-feed/weekly/2026-W50/` |
+| `reports/weekly/2026-W50/detail-codex.md` | `/ai-feed/weekly/2026-W50/detail-codex/` |
+| `reports/weekly/2026-W50/media/x.png` | `/ai-feed/weekly/2026-W50/media/x.png` |
 | `posts/mflashkv/mflashkv-02-cache.html` | `/ai-dive/mflashkv/mflashkv-02-cache.html` |
 | 文章列表 | `/ai-dive/` |
-| 最新一期日报简报 | `/ai-feed/` |
-| 归档 | `/ai-feed/daily/` `/ai-feed/weekly/` `/ai-feed/monthly/` `/ai-feed/quarterly/` |
+| 最新一期简报 | `/ai-feed/` |
+| 归档 | `/ai-feed/weekly/` `/ai-feed/monthly/` `/ai-feed/quarterly/` |
 | 搜索、订阅 | `/ai-feed/search/` `/ai-feed/feed.xml` |
 | 入口页 | `/` |
 
@@ -57,7 +56,7 @@ model: "Claude Opus 5.5"   # 撰写该文件的模型的显示名称
 
 - CommonMark + GFM：表格、任务列表、删除线、自动链接、脚注；
 - 标题锚点：`### 标题 {#a1}` 会生成 `id="a1"`，没有显式 id 的标题自动生成；
-- 报告之间的链接直接写相对路径，例如 `[详细](detail-claude.md#a3)`、`[之前的报道](../2026-12-08/brief.md#a2)`，构建时会改写成对应页面地址并保留锚点；
+- 报告之间的链接直接写相对路径，例如 `[详细](detail-codex.md#a3)`、`[之前的报道](../2026-W50/brief.md#a2)`，构建时会改写成对应页面地址并保留锚点；
 - 代码块语法高亮（围栏代码块标注语言即可）；
 - 数学公式：行内 `$…$`，块级 `$$…$$`（构建时用 KaTeX 渲染）；
 - Mermaid 图：语言标注为 `mermaid` 的围栏代码块；
@@ -129,12 +128,12 @@ site/                       页面模板与样式
   _includes/article.njk     单篇报告的版式
   _includes/period-card.njk 列表里的一期（卡片）
   _includes/logos.njk       两个板块、四种样式的标志（内联 SVG 轮廓，由字体文件生成，不要手改）
-  index.njk                 简报首页（最新日报简报）
+  index.njk                 简报首页（最新一期简报）
   dive-index.njk            AI Deep Dive 的文章列表
   dive-post.njk             文章的每一页：原样输出页面，加上页眉、侧边栏和页脚
   landing.njk               根路径 `/` 的入口页
   report.njk                每个简报 / 详细报告一个页面
-  archive.njk               日报 / 周报 / 月报 / 季报归档
+  archive.njk               周报 / 月报 / 季报归档
   search.njk, search-index.njk, feed.njk, 404.njk
   styles/app.css            样式入口：Tailwind CSS、daisyUI 主题与少量调整
   assets/js/site.js         主题切换、目录高亮、Mermaid 加载

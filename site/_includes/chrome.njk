@@ -8,7 +8,7 @@
                 lib/frame.js), no light/dark button since the frame follows the system -#}
 {%- from "logos.njk" import logoShort, logoLong %}
 {%- macro navItems(sec, o) %}
-  <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ sec.base }}/"{% if o.nav == "home" %} aria-current="page"{% endif %}>今日</a></li>
+  <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ sec.base }}/"{% if o.nav == "home" %} aria-current="page"{% endif %}>最新</a></li>
   {%- for t in reports.types %}
   <li><a class="rounded-field font-medium transition-colors duration-200" href="{{ t.url }}"{% if o.nav == t.key %} aria-current="page"{% endif %}>{{ t.label }}</a></li>
   {%- endfor %}

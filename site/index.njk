@@ -5,30 +5,32 @@
   nav: "home",
   wordmark: true,
   eleventyComputed: {
-    title: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.title : data.site.title),
-    description: (data) => (data.reports.latestDaily ? data.reports.latestDaily.brief.excerpt : ""),
-    canonical: (data) => (data.reports.latestDaily ? data.reports.latestDaily.url : "/"),
-    hasMath: (data) => Boolean(data.reports.latestDaily && data.reports.latestDaily.brief.hasMath),
+    title: (data) => (data.reports.latestReport ? data.reports.latestReport.brief.title : data.site.title),
+    description: (data) => (data.reports.latestReport ? data.reports.latestReport.brief.excerpt : ""),
+    canonical: (data) => (data.reports.latestReport ? data.reports.latestReport.url : "/"),
+    hasMath: (data) => Boolean(data.reports.latestReport && data.reports.latestReport.brief.hasMath),
   },
 }
 ---
 {%- from "period-card.njk" import periodCard %}
-{%- if reports.latestDaily %}
-{%- set entry = reports.latestDaily.page %}
+{%- if reports.latestReport %}
+{%- set entry = reports.latestReport.page %}
 {% include "article.njk" %}
-{%- set recent = reports.recentDaily %}
+{%- set recent = reports.recentReports %}
 <section class="mt-12" aria-label="更多">
   {%- if recent.length > 1 %}
-  <h2 class="mb-3 text-sm font-semibold tracking-widest text-base-content/60">近期日报</h2>
+  <h2 class="mb-3 text-sm font-semibold tracking-widest text-base-content/60">近期{{ reports.latestReport.typeLabel }}</h2>
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {%- for p in recent %}{% if p.url != reports.latestDaily.url %}
+    {%- for p in recent %}{% if p.url != reports.latestReport.url %}
     {{ periodCard(p) }}
     {%- endif %}{% endfor %}
   </div>
   {%- endif %}
   <p class="mt-6 flex flex-wrap gap-2">
-    <a class="btn btn-sm border-base-300 bg-base-100" href="{{ site.base }}/daily/">全部日报</a>
-    {%- for t in reports.types %}{% if t.key != "daily" and t.periods.length %}
+    {%- for t in reports.types %}{% if t.key == reports.latestReport.type %}
+    <a class="btn btn-sm border-base-300 bg-base-100" href="{{ t.url }}">全部{{ t.label }}</a>
+    {%- endif %}{% endfor %}
+    {%- for t in reports.types %}{% if t.key != reports.latestReport.type and t.periods.length %}
     <a class="btn btn-sm border-base-300 bg-base-100" href="{{ t.periods[0].url }}">最新{{ t.label }}<span class="font-normal text-base-content/60">{{ t.periods[0].label }}</span></a>
     {%- endif %}{% endfor %}
   </p>
@@ -38,7 +40,7 @@
   <div class="hero-content text-center">
     <div>
       <h1 class="text-4xl font-extrabold">{{ site.title }}</h1>
-      <p class="mt-4 text-base-content/70">还没有任何日报。新的简报生成后会显示在这里。</p>
+      <p class="mt-4 text-base-content/70">还没有任何报告。新的简报生成后会显示在这里。</p>
     </div>
   </div>
 </div>
