@@ -1,0 +1,11 @@
+title: "深入浅出DeepSeek V4.1系列之CSA2"
+summary: "DeepSeek-V4.1 压缩得更少，KV Cache 却更小。第一讲先回顾 V4 的 CSA：KV 怎样压缩，Indexer 怎样打分，一百万个 token 的缓存要占多少字节。"
+date: 2026-12-24
+sources:
+  - label: "DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence"
+    url: "https://arxiv.org/abs/2606.19348"
+  - label: "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression"
+    url: "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf"
+pages:
+  - file: csa-recall.html
+    title: "回顾 DeepSeek-V4 的 CSA"
